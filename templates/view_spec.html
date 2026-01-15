@@ -1,0 +1,301 @@
+<!doctype html>
+<html>
+<head>
+  <title>View Specification</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .spec-section { 
+      background: white; 
+      padding: 30px; 
+      margin-bottom: 25px; 
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .section-title {
+      color: #495057;
+      border-bottom: 2px solid #0d6efd;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .spec-label {
+      font-weight: 600;
+      color: #6c757d;
+    }
+    .spec-value {
+      color: #212529;
+      margin-bottom: 15px;
+    }
+    .remarks-box {
+      background-color: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    .custom-field-box {
+      background-color: #e7f3ff;
+      border-left: 4px solid #0d6efd;
+      padding: 15px;
+      margin-bottom: 10px;
+    }
+    .custom-fields-divider {
+      border-top: 1px dashed #dee2e6;
+      margin: 25px 0;
+      padding-top: 15px;
+    }
+    .component-display {
+      background-color: #f8f9fa;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+    .subcomponent-display {
+      background-color: #e9ecef;
+      border: 1px solid #ced4da;
+      border-radius: 6px;
+      padding: 15px;
+      margin: 10px 0 10px 20px;
+    }
+    .sub-subcomponent-display {
+      background-color: #dee2e6;
+      border: 1px solid #adb5bd;
+      border-radius: 4px;
+      padding: 12px;
+      margin: 8px 0 8px 20px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container my-5">
+    <h1 class="mb-4">Technical Specification Details</h1>
+
+    {% if spec %}
+      <!-- Basic Information -->
+      <div class="spec-section">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="spec-label">UMDNS Number</div>
+            <div class="spec-value">{{ spec.umdns_number }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="spec-label">UMDNS Term</div>
+            <div class="spec-value">{{ spec.umdns_term }}</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="spec-label">Total Quantity</div>
+            <div class="spec-value">{{ spec.total_quantity }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="spec-label">Location Quantity</div>
+            <div class="spec-value">{{ spec.location_quantity }}</div>
+          </div>
+        </div>
+
+        <div class="spec-label">Description</div>
+        <div class="spec-value">{{ spec.description }}</div>
+
+        {% if spec.general_remarks %}
+        <div class="remarks-box">
+          <div class="spec-label">General Remarks</div>
+          <div class="spec-value mb-0">{{ spec.general_remarks }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Device Information -->
+      <div class="spec-section">
+        <h3 class="section-title">Device Information</h3>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="spec-label">Manufacturer Name</div>
+            <div class="spec-value">{{ spec.manufacturer_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="spec-label">Brand</div>
+            <div class="spec-value">{{ spec.brand }}</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="spec-label">Model Name</div>
+            <div class="spec-value">{{ spec.model_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="spec-label">Year of 1st Production</div>
+            <div class="spec-value">{{ spec.year_first_production }}</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="spec-label">Expected EOL Date</div>
+            <div class="spec-value">{{ spec.expected_eol }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="spec-label">Brochure/Catalogue</div>
+            <div class="spec-value">{{ spec.brochure }}</div>
+          </div>
+        </div>
+
+        <div class="spec-label">Instruction For Use</div>
+        <div class="spec-value">{{ spec.instruction_for_use }}</div>
+
+        <!-- Optional Fields -->
+        {% if spec.has_mda %}
+        <div class="alert alert-info mt-3">
+          <div class="spec-label">Medical Device Authority - Product License</div>
+          <div class="spec-value">{{ spec.mda_license }}</div>
+        </div>
+        {% endif %}
+
+        {% if spec.has_fda %}
+        <div class="alert alert-info mt-3">
+          <div class="spec-label">U.S. FDA Clearance</div>
+          <div class="spec-value">{{ spec.fda_clearance }}</div>
+        </div>
+        {% endif %}
+
+        {% if spec.has_nea %}
+        <div class="alert alert-info mt-3">
+          <div class="spec-label">NEA Licensing Standards</div>
+          <div class="spec-value">{{ spec.nea_standards }}</div>
+        </div>
+        {% endif %}
+
+        {% if spec.has_moh %}
+        <div class="alert alert-info mt-3">
+          <div class="spec-label">MOH Radiation Guidelines and Standards</div>
+          <div class="spec-value">{{ spec.moh_guidelines }}</div>
+        </div>
+        {% endif %}
+
+        {% if spec.has_auth_letter %}
+        <div class="alert alert-info mt-3">
+          <div class="spec-label">Letter of Authorised Distribution</div>
+          <div class="spec-value">{{ spec.auth_letter }}</div>
+        </div>
+        {% endif %}
+
+        {% if spec.model_picture %}
+        <div class="mt-3">
+          <div class="spec-label">Picture of Model Proposed</div>
+          <div class="spec-value">
+            <img src="{{ spec.model_picture.url }}" alt="Model Picture" class="img-fluid" style="max-width: 500px;">
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Custom Fields (Integrated in Device Information) -->
+        {% if spec.custom_fields %}
+        <div class="custom-fields-divider">
+          <p class="text-muted mb-3">
+            <small><i class="bi bi-info-circle"></i> Additional Custom Fields:</small>
+          </p>
+          {% for field in spec.custom_fields %}
+          <div class="custom-field-box">
+            <div class="spec-label">{{ field.name }}</div>
+            <div class="spec-value mb-0">{{ field.value }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if spec.device_remarks %}
+        <div class="remarks-box">
+          <div class="spec-label">Device Information Remarks</div>
+          <div class="spec-value mb-0">{{ spec.device_remarks }}</div>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Clinical Applications -->
+      {% if spec.clinical_applications %}
+      <div class="spec-section">
+        <h3 class="section-title">Clinical Applications/Procedures</h3>
+        {% for field in spec.clinical_applications %}
+        <div class="custom-field-box">
+          <div class="spec-label">{{ field.name }}</div>
+          <div class="spec-value mb-0">{{ field.value }}</div>
+        </div>
+        {% endfor %}
+        
+        {% if spec.clinical_remarks %}
+        <div class="remarks-box">
+          <div class="spec-label">Clinical Applications/Procedures Remarks</div>
+          <div class="spec-value mb-0">{{ spec.clinical_remarks }}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Components Section -->
+      {% if spec.components %}
+      <div class="spec-section">
+        <h3 class="section-title">Components & Specifications</h3>
+        {% for component in spec.components %}
+        <div class="component-display">
+          <div class="spec-label">{{ component.name }}</div>
+          <div class="spec-value">{{ component.description }}</div>
+          
+          {% if component.subcomponents %}
+            {% for subcomponent in component.subcomponents %}
+            <div class="subcomponent-display">
+              <div class="spec-label">{{ subcomponent.name }}</div>
+              <div class="spec-value">{{ subcomponent.description }}</div>
+              
+              {% if subcomponent.subsubcomponents %}
+                {% for subsubcomponent in subcomponent.subsubcomponents %}
+                <div class="sub-subcomponent-display">
+                  <div class="spec-label">{{ subsubcomponent.name }}</div>
+                  <div class="spec-value mb-0">{{ subsubcomponent.description }}</div>
+                </div>
+                {% endfor %}
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Cleaning & Product Demo -->
+      {% if spec.cleaning_instruction or spec.product_demo_available %}
+      <div class="spec-section">
+        {% if spec.cleaning_instruction %}
+        <div class="mb-4">
+          <div class="spec-label">Cleaning Instruction/Guideline for Clinical/Users</div>
+          <div class="spec-value">{{ spec.cleaning_instruction }}</div>
+        </div>
+        {% endif %}
+
+        {% if spec.product_demo_available %}
+        <div>
+          <div class="spec-label">Product Demo Available for Evaluation Upon Request</div>
+          <div class="spec-value">{{ spec.product_demo_available }}</div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="text-center">
+        <a href="{% url 'spec_form_page1' %}" class="btn btn-secondary btn-lg px-5">Create New Specification</a>
+      </div>
+
+    {% else %}
+      <div class="alert alert-warning">
+        No specification data found. <a href="{% url 'spec_form_page1' %}">Create one here</a>.
+      </div>
+    {% endif %}
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

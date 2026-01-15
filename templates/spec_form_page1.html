@@ -1,0 +1,401 @@
+<!doctype html>
+<html>
+<head>
+  <title>webapp – Technical Spec</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .form-section { 
+      background: white; 
+      padding: 30px; 
+      margin-bottom: 25px; 
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .section-title {
+      color: #495057;
+      border-bottom: 2px solid #0d6efd;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+    .optional-field {
+      background-color: #f8f9fa;
+      padding: 15px;
+      border-radius: 5px;
+      margin-top: 10px;
+      display: none;
+    }
+    .custom-field-row {
+      background-color: #f8f9fa;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+    .btn-remove {
+      background-color: #dc3545;
+      color: white;
+    }
+    .custom-fields-divider {
+      border-top: 1px dashed #dee2e6;
+      margin: 25px 0;
+      padding-top: 15px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container my-5">
+    <h1 class="mb-4">Technical Specification Form</h1>
+
+    <div>
+      <label class="mb-4">Bidder shall complete this form to provide responses about their proposed medical equipment. Each response by Bidder shall be supported with reference document,e.g: Catalogue, Equipment Technical Data Sheet, etc., and each reference shall be highlighted and/or labelled. </label>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Before First Section -->
+      <div class="form-section">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">UMDNS Number <span class="text-danger">*</span></label>
+            <input type="number" name="umdns_number" class="form-control" value="{% if spec %}{{ spec.umdns_number }}{% endif %}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">UMDNS Term <span class="text-danger">*</span></label>
+            <input type="text" name="umdns_term" class="form-control" value="{% if spec %}{{ spec.umdns_term }}{% endif %}" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Total Quantity <span class="text-danger">*</span></label>
+            <input type="number" name="total_quantity" class="form-control" value="{% if spec %}{{ spec.total_quantity }}{% endif %}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Location Quantity <span class="text-danger">*</span></label>
+            <input type="text" name="location_quantity" class="form-control" value="{% if spec %}{{ spec.location_quantity }}{% endif %}" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Description <span class="text-danger">*</span></label>
+          <textarea name="description" class="form-control" rows="4" required>{% if spec %}{{ spec.description }}{% endif %}</textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Remarks</label>
+          <textarea name="general_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.general_remarks }}{% endif %}</textarea>
+        </div>
+      </div>
+
+      <!-- Device Information Section -->
+      <div class="form-section">
+        <h3 class="section-title">Device Information</h3>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Manufacturer Name <span class="text-danger">*</span></label>
+            <input type="text" name="manufacturer_name" class="form-control" value="{% if spec %}{{ spec.manufacturer_name }}{% endif %}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Brand <span class="text-danger">*</span></label>
+            <input type="text" name="brand" class="form-control" value="{% if spec %}{{ spec.brand }}{% endif %}" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Model Name <span class="text-danger">*</span></label>
+            <input type="text" name="model_name" class="form-control" value="{% if spec %}{{ spec.model_name }}{% endif %}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Year of 1st Production for Model Proposed <span class="text-danger">*</span></label>
+            <input type="text" name="year_first_production" class="form-control" value="{% if spec %}{{ spec.year_first_production }}{% endif %}" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Expected Date of End of Life (EOL) <span class="text-danger">*</span></label>
+            <input type="text" name="expected_eol" class="form-control" value="{% if spec %}{{ spec.expected_eol }}{% endif %}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Brochure/Catalogue <span class="text-danger">*</span></label>
+            <input type="text" name="brochure" class="form-control" value="{% if spec %}{{ spec.brochure }}{% endif %}" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Instruction For Use <span class="text-danger">*</span></label>
+          <input type="text" name="instruction_for_use" class="form-control" value="{% if spec %}{{ spec.instruction_for_use }}{% endif %}" required>
+        </div>
+
+        <!-- Optional Fields with Toggles -->
+        <div class="mb-3">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="mdaToggle" name="has_mda" {% if spec and spec.has_mda %}checked{% endif %}>
+            <label class="form-check-label" for="mdaToggle">
+              <strong>Include Medical Device Authority - Product License</strong>
+            </label>
+          </div>
+          <div id="mdaBlock" class="optional-field" {% if spec and spec.has_mda %}style="display: block;"{% endif %}>
+            <label class="form-label">Medical Device Authority - Product License</label>
+            <input type="text" name="mda_license" class="form-control" value="{% if spec %}{{ spec.mda_license }}{% endif %}">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="fdaToggle" name="has_fda" {% if spec and spec.has_fda %}checked{% endif %}>
+            <label class="form-check-label" for="fdaToggle">
+              <strong>Include U.S. FDA Clearance</strong>
+            </label>
+          </div>
+          <div id="fdaBlock" class="optional-field" {% if spec and spec.has_fda %}style="display: block;"{% endif %}>
+            <label class="form-label">U.S. FDA Clearance</label>
+            <input type="text" name="fda_clearance" class="form-control" value="{% if spec %}{{ spec.fda_clearance }}{% endif %}">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="neaToggle" name="has_nea" {% if spec and spec.has_nea %}checked{% endif %}>
+            <label class="form-check-label" for="neaToggle">
+              <strong>Include NEA Licensing Standards</strong>
+            </label>
+          </div>
+          <div id="neaBlock" class="optional-field" {% if spec and spec.has_nea %}style="display: block;"{% endif %}>
+            <label class="form-label">NEA Licensing Standards</label>
+            <input type="text" name="nea_standards" class="form-control" value="{% if spec %}{{ spec.nea_standards }}{% endif %}">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="mohToggle" name="has_moh" {% if spec and spec.has_moh %}checked{% endif %}>
+            <label class="form-check-label" for="mohToggle">
+              <strong>Include MOH Radiation Guidelines and Standards</strong>
+            </label>
+          </div>
+          <div id="mohBlock" class="optional-field" {% if spec and spec.has_moh %}style="display: block;"{% endif %}>
+            <label class="form-label">MOH Radiation Guidelines and Standards</label>
+            <input type="text" name="moh_guidelines" class="form-control" value="{% if spec %}{{ spec.moh_guidelines }}{% endif %}">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="authToggle" name="has_auth_letter" {% if spec and spec.has_auth_letter %}checked{% endif %}>
+            <label class="form-check-label" for="authToggle">
+              <strong>Include Letter of Authorised Distribution by Manufacturer</strong>
+            </label>
+          </div>
+          <div id="authBlock" class="optional-field" {% if spec and spec.has_auth_letter %}style="display: block;"{% endif %}>
+            <label class="form-label">Letter of Authorised Distribution by Manufacturer</label>
+            <input type="text" name="auth_letter" class="form-control" value="{% if spec %}{{ spec.auth_letter }}{% endif %}">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Picture of Model Proposed {% if not spec or not spec.model_picture %}<span class="text-danger">*</span>{% endif %}</label>
+          {% if spec and spec.model_picture %}
+            <div class="mb-2">
+              <img src="{{ spec.model_picture.url }}" alt="Current model picture" style="max-width: 200px;" class="img-thumbnail">
+              <p class="text-muted small mt-1">Current image uploaded. Upload a new file to replace it.</p>
+            </div>
+          {% endif %}
+          <input type="file" name="model_picture" class="form-control" accept="image/*" {% if not spec or not spec.model_picture %}required{% endif %}>
+        </div>
+
+        <!-- Custom Fields Section (Integrated) -->
+        <div class="custom-fields-divider">
+          <p class="text-muted mb-3">
+            <small><i class="bi bi-info-circle"></i> Need to add more information? Add custom fields below:</small>
+          </p>
+
+          <div id="customFieldsContainer"></div>
+
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="addCustomField">
+            + Add Custom Field
+          </button>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Remarks</label>
+          <textarea name="device_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.device_remarks }}{% endif %}</textarea>
+        </div>
+      </div>
+
+      <!-- Clinical Applications/Procedures Section -->
+      <div class="form-section">
+        <h3 class="section-title">Clinical Applications/Procedures</h3>
+        
+        <p class="text-muted mb-4">
+          <small>Add clinical applications, procedures, or use cases for this device. You can add as many entries as needed.</small>
+        </p>
+
+        <div id="clinicalFieldsContainer"></div>
+
+        <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="addClinicalField">
+          + Add Clinical Application/Procedure
+        </button>
+
+        <div class="mb-3">
+          <label class="form-label">Remarks</label>
+          <textarea name="clinical_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.clinical_remarks }}{% endif %}</textarea>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <button type="submit" class="btn btn-primary btn-lg px-5">Continue to Page 2 →</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Get existing data from spec object - with proper null handling
+    let existingCustomFields = [];
+    let existingClinicalFields = [];
+    
+    //// IGNORE IF ERROR ////
+    //// used to save custom fields that was entered prior to going to page 2 ////
+    {% if spec and spec.custom_fields %}
+      existingCustomFields = {{ spec.custom_fields|safe }};
+    {% endif %}
+    
+    {% if spec and spec.clinical_applications %}
+      existingClinicalFields = {{ spec.clinical_applications|safe }};
+    {% endif %}
+    //// IGNORE IF ERROR ////
+
+    // Toggle optional fields
+    const toggles = [
+      { toggle: 'mdaToggle', block: 'mdaBlock' },
+      { toggle: 'fdaToggle', block: 'fdaBlock' },
+      { toggle: 'neaToggle', block: 'neaBlock' },
+      { toggle: 'mohToggle', block: 'mohBlock' },
+      { toggle: 'authToggle', block: 'authBlock' }
+    ];
+
+    toggles.forEach(item => {
+      const toggle = document.getElementById(item.toggle);
+      const block = document.getElementById(item.block);
+      
+      toggle.addEventListener('change', () => {
+        block.style.display = toggle.checked ? 'block' : 'none';
+      });
+    });
+
+    // Device Information Custom fields functionality
+    let customFieldCounter = 0;
+    const customFieldsContainer = document.getElementById('customFieldsContainer');
+    const addCustomFieldBtn = document.getElementById('addCustomField');
+
+    // Define remove functions globally BEFORE using them
+    window.removeCustomField = function(id) {
+      const fieldRow = document.getElementById(`customField${id}`);
+      if (fieldRow) {
+        fieldRow.remove();
+      }
+    };
+
+    window.removeClinicalField = function(id) {
+      const fieldRow = document.getElementById(`clinicalField${id}`);
+      if (fieldRow) {
+        fieldRow.remove();
+      }
+    };
+
+    function addCustomFieldWithData(name, value) {
+      customFieldCounter++;
+      const fieldRow = document.createElement('div');
+      fieldRow.className = 'custom-field-row';
+      fieldRow.id = `customField${customFieldCounter}`;
+      
+      // Escape HTML to prevent XSS
+      const escapedName = String(name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const escapedValue = String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      
+      fieldRow.innerHTML = `
+        <div class="row align-items-end">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Field Name</label>
+            <input type="text" name="custom_field_name[]" class="form-control" value="${escapedName}" placeholder="e.g., Warranty Period">
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Field Value</label>
+            <input type="text" name="custom_field_value[]" class="form-control" value="${escapedValue}" placeholder="e.g., 2 years">
+          </div>
+          <div class="col-md-2 mb-2">
+            <button type="button" class="btn btn-remove w-100" onclick="removeCustomField(${customFieldCounter})">
+              Remove
+            </button>
+          </div>
+        </div>
+      `;
+      
+      customFieldsContainer.appendChild(fieldRow);
+    }
+
+    // Load existing custom fields
+    if (Array.isArray(existingCustomFields) && existingCustomFields.length > 0) {
+      existingCustomFields.forEach(field => {
+        addCustomFieldWithData(field.name || '', field.value || '');
+      });
+    }
+
+    addCustomFieldBtn.addEventListener('click', () => {
+      addCustomFieldWithData('', '');
+    });
+
+    // Clinical Applications custom fields functionality
+    let clinicalFieldCounter = 0;
+    const clinicalFieldsContainer = document.getElementById('clinicalFieldsContainer');
+    const addClinicalFieldBtn = document.getElementById('addClinicalField');
+
+    function addClinicalFieldWithData(name, value) {
+      clinicalFieldCounter++;
+      const fieldRow = document.createElement('div');
+      fieldRow.className = 'custom-field-row';
+      fieldRow.id = `clinicalField${clinicalFieldCounter}`;
+      
+      // Escape HTML to prevent XSS
+      const escapedName = String(name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const escapedValue = String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      
+      fieldRow.innerHTML = `
+        <div class="row align-items-end">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Application/Procedure Name</label>
+            <input type="text" name="clinical_field_name[]" class="form-control" value="${escapedName}" placeholder="e.g., Cardiac Imaging">
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Description/Details</label>
+            <input type="text" name="clinical_field_value[]" class="form-control" value="${escapedValue}" placeholder="e.g., Used for routine cardiac scans">
+          </div>
+          <div class="col-md-2 mb-2">
+            <button type="button" class="btn btn-remove w-100" onclick="removeClinicalField(${clinicalFieldCounter})">
+              Remove
+            </button>
+          </div>
+        </div>
+      `;
+      
+      clinicalFieldsContainer.appendChild(fieldRow);
+    }
+
+    // Load existing clinical fields
+    if (Array.isArray(existingClinicalFields) && existingClinicalFields.length > 0) {
+      existingClinicalFields.forEach(field => {
+        addClinicalFieldWithData(field.name || '', field.value || '');
+      });
+    }
+
+    addClinicalFieldBtn.addEventListener('click', () => {
+      addClinicalFieldWithData('', '');
+    });
+  </script>
+</body>
+</html>
