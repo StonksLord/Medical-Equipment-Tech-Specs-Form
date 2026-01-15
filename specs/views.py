@@ -3,11 +3,66 @@ from .models import Specification
 import json
 
 def spec_form_page1(request):
-    # Check if we're editing an existing spec
-    spec_id = request.GET.get('spec_id')
-    spec = None
-    if spec_id:
-        spec = get_object_or_404(Specification, pk=spec_id)
+    # For creating NEW specs only
+    if request.method == "POST":
+        # Collect custom fields
+        custom_fields = []
+        custom_field_names = request.POST.getlist('custom_field_name[]')
+        custom_field_values = request.POST.getlist('custom_field_value[]')
+        
+        for name, value in zip(custom_field_names, custom_field_values):
+            if name and value:
+                custom_fields.append({'name': name, 'value': value})
+        
+        # Collect clinical applications
+        clinical_applications = []
+        clinical_field_names = request.POST.getlist('clinical_field_name[]')
+        clinical_field_values = request.POST.getlist('clinical_field_value[]')
+        
+        for name, value in zip(clinical_field_names, clinical_field_values):
+            if name and value:
+                clinical_applications.append({'name': name, 'value': value})
+        
+        # Create new specification
+        spec = Specification.objects.create(
+            umdns_number=request.POST.get("umdns_number"),
+            umdns_term=request.POST.get("umdns_term"),
+            total_quantity=request.POST.get("total_quantity"),
+            location_quantity=request.POST.get("location_quantity"),
+            description=request.POST.get("description"),
+            general_remarks=request.POST.get("general_remarks", ""),
+            manufacturer_name=request.POST.get("manufacturer_name"),
+            brand=request.POST.get("brand"),
+            model_name=request.POST.get("model_name"),
+            year_first_production=request.POST.get("year_first_production"),
+            expected_eol=request.POST.get("expected_eol"),
+            brochure=request.POST.get("brochure"),
+            instruction_for_use=request.POST.get("instruction_for_use"),
+            device_remarks=request.POST.get("device_remarks", ""),
+            has_mda="has_mda" in request.POST,
+            mda_license=request.POST.get("mda_license", ""),
+            has_fda="has_fda" in request.POST,
+            fda_clearance=request.POST.get("fda_clearance", ""),
+            has_nea="has_nea" in request.POST,
+            nea_standards=request.POST.get("nea_standards", ""),
+            has_moh="has_moh" in request.POST,
+            moh_guidelines=request.POST.get("moh_guidelines", ""),
+            has_auth_letter="has_auth_letter" in request.POST,
+            auth_letter=request.POST.get("auth_letter", ""),
+            model_picture=request.FILES.get("model_picture"),
+            custom_fields=custom_fields if custom_fields else None,
+            clinical_applications=clinical_applications if clinical_applications else None,
+            clinical_remarks=request.POST.get("clinical_remarks", ""),
+        )
+        
+        return redirect("spec_form_page2", spec_id=spec.pk)
+
+    return render(request, "spec_form_page1.html", {"spec": None})
+
+
+def spec_form_page1_edit(request, spec_id):
+    # For EDITING existing specs
+    spec = get_object_or_404(Specification, pk=spec_id)
     
     if request.method == "POST":
         # Collect custom fields
@@ -28,71 +83,37 @@ def spec_form_page1(request):
             if name and value:
                 clinical_applications.append({'name': name, 'value': value})
         
-        # Update existing spec if we have one, otherwise create new
-        if spec:
-            # Update existing specification
-            spec.umdns_number = request.POST.get("umdns_number")
-            spec.umdns_term = request.POST.get("umdns_term")
-            spec.total_quantity = request.POST.get("total_quantity")
-            spec.location_quantity = request.POST.get("location_quantity")
-            spec.description = request.POST.get("description")
-            spec.general_remarks = request.POST.get("general_remarks", "")
-            spec.manufacturer_name = request.POST.get("manufacturer_name")
-            spec.brand = request.POST.get("brand")
-            spec.model_name = request.POST.get("model_name")
-            spec.year_first_production = request.POST.get("year_first_production")
-            spec.expected_eol = request.POST.get("expected_eol")
-            spec.brochure = request.POST.get("brochure")
-            spec.instruction_for_use = request.POST.get("instruction_for_use")
-            spec.device_remarks = request.POST.get("device_remarks", "")
-            spec.has_mda = "has_mda" in request.POST
-            spec.mda_license = request.POST.get("mda_license", "")
-            spec.has_fda = "has_fda" in request.POST
-            spec.fda_clearance = request.POST.get("fda_clearance", "")
-            spec.has_nea = "has_nea" in request.POST
-            spec.nea_standards = request.POST.get("nea_standards", "")
-            spec.has_moh = "has_moh" in request.POST
-            spec.moh_guidelines = request.POST.get("moh_guidelines", "")
-            spec.has_auth_letter = "has_auth_letter" in request.POST
-            spec.auth_letter = request.POST.get("auth_letter", "")
-            if request.FILES.get("model_picture"):
-                spec.model_picture = request.FILES.get("model_picture")
-            spec.custom_fields = custom_fields if custom_fields else None
-            spec.clinical_applications = clinical_applications if clinical_applications else None
-            spec.clinical_remarks = request.POST.get("clinical_remarks", "")
-            spec.save()
-        else:
-            # Create new specification
-            spec = Specification.objects.create(
-                umdns_number=request.POST.get("umdns_number"),
-                umdns_term=request.POST.get("umdns_term"),
-                total_quantity=request.POST.get("total_quantity"),
-                location_quantity=request.POST.get("location_quantity"),
-                description=request.POST.get("description"),
-                general_remarks=request.POST.get("general_remarks", ""),
-                manufacturer_name=request.POST.get("manufacturer_name"),
-                brand=request.POST.get("brand"),
-                model_name=request.POST.get("model_name"),
-                year_first_production=request.POST.get("year_first_production"),
-                expected_eol=request.POST.get("expected_eol"),
-                brochure=request.POST.get("brochure"),
-                instruction_for_use=request.POST.get("instruction_for_use"),
-                device_remarks=request.POST.get("device_remarks", ""),
-                has_mda="has_mda" in request.POST,
-                mda_license=request.POST.get("mda_license", ""),
-                has_fda="has_fda" in request.POST,
-                fda_clearance=request.POST.get("fda_clearance", ""),
-                has_nea="has_nea" in request.POST,
-                nea_standards=request.POST.get("nea_standards", ""),
-                has_moh="has_moh" in request.POST,
-                moh_guidelines=request.POST.get("moh_guidelines", ""),
-                has_auth_letter="has_auth_letter" in request.POST,
-                auth_letter=request.POST.get("auth_letter", ""),
-                model_picture=request.FILES.get("model_picture"),
-                custom_fields=custom_fields if custom_fields else None,
-                clinical_applications=clinical_applications if clinical_applications else None,
-                clinical_remarks=request.POST.get("clinical_remarks", ""),
-            )
+        # Update existing specification
+        spec.umdns_number = request.POST.get("umdns_number")
+        spec.umdns_term = request.POST.get("umdns_term")
+        spec.total_quantity = request.POST.get("total_quantity")
+        spec.location_quantity = request.POST.get("location_quantity")
+        spec.description = request.POST.get("description")
+        spec.general_remarks = request.POST.get("general_remarks", "")
+        spec.manufacturer_name = request.POST.get("manufacturer_name")
+        spec.brand = request.POST.get("brand")
+        spec.model_name = request.POST.get("model_name")
+        spec.year_first_production = request.POST.get("year_first_production")
+        spec.expected_eol = request.POST.get("expected_eol")
+        spec.brochure = request.POST.get("brochure")
+        spec.instruction_for_use = request.POST.get("instruction_for_use")
+        spec.device_remarks = request.POST.get("device_remarks", "")
+        spec.has_mda = "has_mda" in request.POST
+        spec.mda_license = request.POST.get("mda_license", "")
+        spec.has_fda = "has_fda" in request.POST
+        spec.fda_clearance = request.POST.get("fda_clearance", "")
+        spec.has_nea = "has_nea" in request.POST
+        spec.nea_standards = request.POST.get("nea_standards", "")
+        spec.has_moh = "has_moh" in request.POST
+        spec.moh_guidelines = request.POST.get("moh_guidelines", "")
+        spec.has_auth_letter = "has_auth_letter" in request.POST
+        spec.auth_letter = request.POST.get("auth_letter", "")
+        if request.FILES.get("model_picture"):
+            spec.model_picture = request.FILES.get("model_picture")
+        spec.custom_fields = custom_fields if custom_fields else None
+        spec.clinical_applications = clinical_applications if clinical_applications else None
+        spec.clinical_remarks = request.POST.get("clinical_remarks", "")
+        spec.save()
         
         return redirect("spec_form_page2", spec_id=spec.pk)
 
@@ -105,7 +126,11 @@ def spec_form_page2(request, spec_id):
     if request.method == "POST":
         # Get the components data from the hidden input
         components_json = request.POST.get('components_data', '[]')
-        components = json.loads(components_json) if components_json else []
+        
+        try:
+            components = json.loads(components_json) if components_json else []
+        except json.JSONDecodeError:
+            components = []
         
         # Update the specification with page 2 data
         spec.components = components if components else None
@@ -113,6 +138,11 @@ def spec_form_page2(request, spec_id):
         spec.product_demo_available = request.POST.get("product_demo_available", "")
         spec.save()
         
+        # Check if user wants to go back to page 1
+        if 'save_and_back' in request.POST:
+            return redirect('spec_form_page1_edit', spec_id=spec.pk)
+        
+        # Otherwise complete and go to view page
         return redirect("view_spec", pk=spec.pk)
     
     return render(request, "spec_form_page2.html", {"spec": spec})

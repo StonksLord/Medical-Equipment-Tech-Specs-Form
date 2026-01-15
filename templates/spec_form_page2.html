@@ -110,18 +110,18 @@
       <div class="form-section">
         <div class="mb-3">
           <label class="form-label">Cleaning Instruction/Guideline for Clinical/Users <span class="text-danger">*</span></label>
-          <textarea name="cleaning_instruction" class="form-control" rows="4" placeholder="Enter cleaning instructions..." required></textarea>
+          <textarea name="cleaning_instruction" class="form-control" rows="4" placeholder="Enter cleaning instructions...">{% if spec.cleaning_instruction %}{{ spec.cleaning_instruction }}{% endif %}</textarea>
         </div>
 
         <div class="mb-3">
           <label class="form-label">Product Demo Available for Evaluation Upon Request <span class="text-danger">*</span></label>
-          <textarea name="product_demo_available" class="form-control" rows="4" placeholder="Enter product demo details and availability..." required></textarea>
+          <textarea name="product_demo_available" class="form-control" rows="4" placeholder="Enter product demo details and availability...">{% if spec.product_demo_available %}{{ spec.product_demo_available }}{% endif %}</textarea>
         </div>
       </div>
 
       <div class="text-center">
-        <a href="{% url 'spec_form_page1' %}?spec_id={{ spec.pk }}" class="btn btn-secondary btn-lg px-4 me-3">← Back to Page 1</a>
-        <button type="submit" class="btn btn-success btn-lg px-5">Complete Specification</button>
+        <button type="submit" name="save_and_back" class="btn btn-secondary btn-lg px-4 me-3">← Save & Back to Page 1</button>
+        <button type="submit" name="complete" class="btn btn-success btn-lg px-5">Complete Specification</button>
       </div>
 
       </div>
@@ -135,6 +135,29 @@
 
     const componentsContainer = document.getElementById('componentsContainer');
     const addComponentBtn = document.getElementById('addComponent');
+
+    // Load existing components data from the spec
+    {% if spec.components %}
+      componentsData = {{ spec.components|safe }};
+      // Ensure all required properties exist
+      componentsData = componentsData.map(comp => ({
+        id: comp.id || `comp_${Date.now()}_${componentCounter++}`,
+        name: comp.name || '',
+        description: comp.description || '',
+        subcomponents: (comp.subcomponents || []).map(sub => ({
+          id: sub.id || `sub_${Date.now()}`,
+          name: sub.name || '',
+          description: sub.description || '',
+          subsubcomponents: (sub.subsubcomponents || []).map(subsub => ({
+            id: subsub.id || `subsub_${Date.now()}`,
+            name: subsub.name || '',
+            description: subsub.description || ''
+          }))
+        }))
+      }));
+      // Render existing components
+      renderComponents();
+    {% endif %}
 
     // Add main component
     addComponentBtn.addEventListener('click', () => {
@@ -164,6 +187,10 @@
       const div = document.createElement('div');
       div.className = 'component-box';
       
+      // Escape HTML
+      const escapedName = String(component.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const escapedDesc = String(component.description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      
       div.innerHTML = `
         <div class="component-header">
           <span>Component ${index + 1}</span>
@@ -172,11 +199,11 @@
         <div class="row mb-3">
           <div class="col-md-6">
             <label class="form-label">Component Name</label>
-            <input type="text" class="form-control" value="${component.name}" onchange="updateComponentName(${index}, this.value)" placeholder="e.g., Main Unit">
+            <input type="text" class="form-control" value="${escapedName}" onchange="updateComponentName(${index}, this.value)" placeholder="e.g., Main Unit">
           </div>
           <div class="col-md-6">
             <label class="form-label">Description</label>
-            <input type="text" class="form-control" value="${component.description}" onchange="updateComponentDesc(${index}, this.value)" placeholder="e.g., Central processing unit">
+            <input type="text" class="form-control" value="${escapedDesc}" onchange="updateComponentDesc(${index}, this.value)" placeholder="e.g., Central processing unit">
           </div>
         </div>
         <div id="subcomponents_${component.id}"></div>
@@ -200,6 +227,10 @@
       const div = document.createElement('div');
       div.className = 'subcomponent-box';
       
+      // Escape HTML
+      const escapedName = String(subcomponent.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const escapedDesc = String(subcomponent.description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      
       div.innerHTML = `
         <div class="component-header">
           <span>Subcomponent ${subIndex + 1}</span>
@@ -208,11 +239,11 @@
         <div class="row mb-2">
           <div class="col-md-6">
             <label class="form-label">Subcomponent Name</label>
-            <input type="text" class="form-control" value="${subcomponent.name}" onchange="updateSubName(${compIndex}, ${subIndex}, this.value)" placeholder="e.g., Display Panel">
+            <input type="text" class="form-control" value="${escapedName}" onchange="updateSubName(${compIndex}, ${subIndex}, this.value)" placeholder="e.g., Display Panel">
           </div>
           <div class="col-md-6">
             <label class="form-label">Description</label>
-            <input type="text" class="form-control" value="${subcomponent.description}" onchange="updateSubDesc(${compIndex}, ${subIndex}, this.value)" placeholder="e.g., LCD touchscreen">
+            <input type="text" class="form-control" value="${escapedDesc}" onchange="updateSubDesc(${compIndex}, ${subIndex}, this.value)" placeholder="e.g., LCD touchscreen">
           </div>
         </div>
         <div id="subsubcomponents_${subcomponent.id}"></div>
@@ -236,6 +267,10 @@
       const div = document.createElement('div');
       div.className = 'sub-subcomponent-box';
       
+      // Escape HTML
+      const escapedName = String(subsubcomponent.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const escapedDesc = String(subsubcomponent.description || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      
       div.innerHTML = `
         <div class="component-header">
           <span>Sub-subcomponent ${subSubIndex + 1}</span>
@@ -244,11 +279,11 @@
         <div class="row">
           <div class="col-md-6">
             <label class="form-label">Name</label>
-            <input type="text" class="form-control" value="${subsubcomponent.name}" onchange="updateSubSubName(${compIndex}, ${subIndex}, ${subSubIndex}, this.value)" placeholder="e.g., Power Cable">
+            <input type="text" class="form-control" value="${escapedName}" onchange="updateSubSubName(${compIndex}, ${subIndex}, ${subSubIndex}, this.value)" placeholder="e.g., Power Cable">
           </div>
           <div class="col-md-6">
             <label class="form-label">Description</label>
-            <input type="text" class="form-control" value="${subsubcomponent.description}" onchange="updateSubSubDesc(${compIndex}, ${subIndex}, ${subSubIndex}, this.value)" placeholder="e.g., 2m power cable">
+            <input type="text" class="form-control" value="${escapedDesc}" onchange="updateSubSubDesc(${compIndex}, ${subIndex}, ${subSubIndex}, this.value)" placeholder="e.g., 2m power cable">
           </div>
         </div>
       `;
@@ -330,6 +365,21 @@
     function updateHiddenInput() {
       document.getElementById('componentsData').value = JSON.stringify(componentsData);
     }
+
+    // Handle form submission - remove required validation when going back
+    document.querySelector('form').addEventListener('submit', function(e) {
+      if (e.submitter && e.submitter.name === 'save_and_back') {
+        // Remove required attribute when going back
+        document.querySelectorAll('textarea[name="cleaning_instruction"], textarea[name="product_demo_available"]').forEach(field => {
+          field.removeAttribute('required');
+        });
+      } else {
+        // Add required attribute when completing
+        document.querySelectorAll('textarea[name="cleaning_instruction"], textarea[name="product_demo_available"]').forEach(field => {
+          field.setAttribute('required', 'required');
+        });
+      }
+    });
   </script>
 </body>
 </html>
