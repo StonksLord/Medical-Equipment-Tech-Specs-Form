@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
 from .models import Specification
 import json
 
@@ -148,9 +149,22 @@ def spec_form_page2(request, spec_id):
 
 
 def spec_list(request):
-    """View all specifications"""
-    specs = Specification.objects.all()
-    return render(request, "spec_list.html", {"specs": specs})
+    """View all specifications with search functionality"""
+    query = request.GET.get('q', '')
+    
+    if query:
+        # Search by UMDNS number or UMDNS term (case-insensitive)
+        specs = Specification.objects.filter(
+            Q(umdns_number__icontains=query) | 
+            Q(umdns_term__icontains=query)
+        ).order_by('-created_at')
+    else:
+        specs = Specification.objects.all().order_by('-created_at')
+    
+    return render(request, "spec_list.html", {
+        "specs": specs,
+        "query": query
+    })
 
 def view_spec(request, pk):
     spec = get_object_or_404(Specification, pk=pk)
