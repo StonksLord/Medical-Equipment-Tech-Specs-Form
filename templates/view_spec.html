@@ -18,6 +18,15 @@
       padding-bottom: 10px;
       margin-bottom: 20px;
     }
+    .subsection-title {
+      color: #6c757d;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 25px;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #dee2e6;
+    }
     .detail-row {
       margin-bottom: 15px;
       padding: 10px;
@@ -96,9 +105,11 @@
       {% endif %}
     </div>
 
-    <!-- Device Information -->
+    <!-- Device Information (Combined with Regulatory & Custom Fields) -->
     <div class="detail-section">
       <h3 class="section-title">Device Information</h3>
+      
+      <!-- Basic Device Info -->
       <div class="detail-row">
         <div class="detail-label">Manufacturer Name:</div>
         <div class="detail-value">{{ spec.manufacturer_name }}</div>
@@ -139,11 +150,9 @@
         <div class="detail-value">{{ spec.device_remarks }}</div>
       </div>
       {% endif %}
-    </div>
 
-    <!-- Regulatory Information -->
-    <div class="detail-section">
-      <h3 class="section-title">Regulatory Information</h3>
+      <!-- Regulatory Information Subsection -->
+      {% if spec.has_mda or spec.has_fda or spec.has_nea or spec.has_moh or spec.has_auth_letter %}
       
       {% if spec.has_mda %}
       <div class="detail-row">
@@ -179,24 +188,18 @@
         <div class="detail-value">{{ spec.auth_letter }}</div>
       </div>
       {% endif %}
-
-      {% if not spec.has_mda and not spec.has_fda and not spec.has_nea and not spec.has_moh and not spec.has_auth_letter %}
-      <p class="text-muted">No regulatory information provided.</p>
       {% endif %}
-    </div>
 
-    <!-- Custom Fields -->
-    {% if spec.custom_fields %}
-    <div class="detail-section">
-      <h3 class="section-title">Custom Fields</h3>
+      <!-- Custom Fields Subsection -->
+      {% if spec.custom_fields %}
       {% for field in spec.custom_fields %}
       <div class="detail-row">
         <div class="detail-label">{{ field.name }}:</div>
         <div class="detail-value">{{ field.value }}</div>
       </div>
       {% endfor %}
+      {% endif %}
     </div>
-    {% endif %}
 
     <!-- Clinical Applications -->
     {% if spec.clinical_applications %}
@@ -217,10 +220,11 @@
     </div>
     {% endif %}
 
-    <!-- Components -->
-    {% if spec.components %}
+    <!-- Components & Specifications (Combined with Additional Information) -->
     <div class="detail-section">
       <h3 class="section-title">Components & Specifications</h3>
+      
+      {% if spec.components %}
       {% for component in spec.components %}
       <div class="component-item">
         <strong>{{ component.name }}</strong>
@@ -245,23 +249,23 @@
         {% endif %}
       </div>
       {% endfor %}
-    </div>
-    {% endif %}
+      {% endif %}
 
-    <!-- Final Information -->
-    <div class="detail-section">
-      <h3 class="section-title">Additional Information</h3>
+      <!-- Additional Information Subsection -->
+      {% if spec.cleaning_instruction or spec.product_demo_available %}
       {% if spec.cleaning_instruction %}
       <div class="detail-row">
         <div class="detail-label">Cleaning Instruction/Guideline:</div>
         <div class="detail-value">{{ spec.cleaning_instruction }}</div>
       </div>
       {% endif %}
+      
       {% if spec.product_demo_available %}
       <div class="detail-row">
         <div class="detail-label">Product Demo Available:</div>
         <div class="detail-value">{{ spec.product_demo_available }}</div>
       </div>
+      {% endif %}
       {% endif %}
     </div>
 
