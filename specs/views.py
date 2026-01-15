@@ -152,7 +152,17 @@ def spec_list(request):
     specs = Specification.objects.all()
     return render(request, "spec_list.html", {"specs": specs})
 
-
 def view_spec(request, pk):
     spec = get_object_or_404(Specification, pk=pk)
     return render(request, "view_spec.html", {"spec": spec})
+
+def delete_spec(request, pk):
+    """Delete a specification"""
+    spec = get_object_or_404(Specification, pk=pk)
+    
+    if request.method == "POST":
+        spec.delete()
+        return redirect("spec_list")
+    
+    # If GET request, show confirmation page
+    return render(request, "delete_spec.html", {"spec": spec})

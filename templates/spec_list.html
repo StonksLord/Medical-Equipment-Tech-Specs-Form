@@ -18,10 +18,8 @@
         <table class="table table-striped table-hover">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>Manufacturer</th>
-              <th>Model</th>
-              <th>Brand</th>
+              <th>UMDNS Number</th>
+              <th>UMDNS Term</th>
               <th>Created</th>
               <th>Actions</th>
             </tr>
@@ -29,13 +27,13 @@
           <tbody>
             {% for spec in specs %}
             <tr>
-              <td>{{ spec.id }}</td>
-              <td>{{ spec.manufacturer_name }}</td>
-              <td>{{ spec.model_name }}</td>
-              <td>{{ spec.brand }}</td>
+              <td>{{ spec.umdns_number }}</td>
+              <td>{{ spec.umdns_term }}</td>
               <td>{{ spec.created_at|date:"Y-m-d H:i" }}</td>
               <td>
                 <a href="{% url 'view_spec' pk=spec.pk %}" class="btn btn-sm btn-info">View</a>
+                <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-sm btn-danger">Delete</a>
               </td>
             </tr>
             {% endfor %}

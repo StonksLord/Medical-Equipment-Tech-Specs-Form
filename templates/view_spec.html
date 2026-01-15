@@ -5,10 +5,10 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body { background-color: #f8f9fa; }
-    .spec-section { 
-      background: white; 
-      padding: 30px; 
-      margin-bottom: 25px; 
+    .detail-section {
+      background: white;
+      padding: 30px;
+      margin-bottom: 25px;
       border-radius: 8px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
@@ -18,282 +18,270 @@
       padding-bottom: 10px;
       margin-bottom: 20px;
     }
-    .spec-label {
+    .detail-row {
+      margin-bottom: 15px;
+      padding: 10px;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .detail-label {
       font-weight: 600;
       color: #6c757d;
     }
-    .spec-value {
+    .detail-value {
       color: #212529;
-      margin-bottom: 15px;
     }
-    .remarks-box {
-      background-color: #fff3cd;
-      border-left: 4px solid #ffc107;
-      padding: 15px;
-      margin-top: 20px;
-    }
-    .custom-field-box {
-      background-color: #e7f3ff;
-      border-left: 4px solid #0d6efd;
+    .component-item {
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
       padding: 15px;
       margin-bottom: 10px;
     }
-    .custom-fields-divider {
-      border-top: 1px dashed #dee2e6;
-      margin: 25px 0;
-      padding-top: 15px;
-    }
-    .component-display {
-      background-color: #f8f9fa;
-      border: 2px solid #dee2e6;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 15px;
-    }
-    .subcomponent-display {
+    .subcomponent-item {
       background-color: #e9ecef;
       border: 1px solid #ced4da;
-      border-radius: 6px;
-      padding: 15px;
-      margin: 10px 0 10px 20px;
-    }
-    .sub-subcomponent-display {
-      background-color: #dee2e6;
-      border: 1px solid #adb5bd;
       border-radius: 4px;
       padding: 12px;
       margin: 8px 0 8px 20px;
+    }
+    .sub-subcomponent-item {
+      background-color: #dee2e6;
+      border: 1px solid #adb5bd;
+      border-radius: 4px;
+      padding: 10px;
+      margin: 6px 0 6px 20px;
     }
   </style>
 </head>
 
 <body>
   <div class="container my-5">
-    <h1 class="mb-4">Technical Specification Details</h1>
-
-    {% if spec %}
-      <!-- Basic Information -->
-      <div class="spec-section">
-        <div class="row">
-          <div class="col-md-6">
-            <div class="spec-label">UMDNS Number</div>
-            <div class="spec-value">{{ spec.umdns_number }}</div>
-          </div>
-          <div class="col-md-6">
-            <div class="spec-label">UMDNS Term</div>
-            <div class="spec-value">{{ spec.umdns_term }}</div>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-6">
-            <div class="spec-label">Total Quantity</div>
-            <div class="spec-value">{{ spec.total_quantity }}</div>
-          </div>
-          <div class="col-md-6">
-            <div class="spec-label">Location Quantity</div>
-            <div class="spec-value">{{ spec.location_quantity }}</div>
-          </div>
-        </div>
-
-        <div class="spec-label">Description</div>
-        <div class="spec-value">{{ spec.description }}</div>
-
-        {% if spec.general_remarks %}
-        <div class="remarks-box">
-          <div class="spec-label">General Remarks</div>
-          <div class="spec-value mb-0">{{ spec.general_remarks }}</div>
-        </div>
-        {% endif %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1>Specification Details</h1>
+      <div>
+        <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-warning">Edit</a>
+        <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'spec_list' %}" class="btn btn-secondary">Back to List</a>
       </div>
+    </div>
 
-      <!-- Device Information -->
-      <div class="spec-section">
-        <h3 class="section-title">Device Information</h3>
+    <!-- General Information -->
+    <div class="detail-section">
+      <h3 class="section-title">General Information</h3>
+      <div class="detail-row">
+        <div class="detail-label">UMDNS Number:</div>
+        <div class="detail-value">{{ spec.umdns_number }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">UMDNS Term:</div>
+        <div class="detail-value">{{ spec.umdns_term }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Total Quantity:</div>
+        <div class="detail-value">{{ spec.total_quantity }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Location Quantity:</div>
+        <div class="detail-value">{{ spec.location_quantity }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Description:</div>
+        <div class="detail-value">{{ spec.description }}</div>
+      </div>
+      {% if spec.general_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">General Remarks:</div>
+        <div class="detail-value">{{ spec.general_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
 
-        <div class="row">
-          <div class="col-md-6">
-            <div class="spec-label">Manufacturer Name</div>
-            <div class="spec-value">{{ spec.manufacturer_name }}</div>
-          </div>
-          <div class="col-md-6">
-            <div class="spec-label">Brand</div>
-            <div class="spec-value">{{ spec.brand }}</div>
-          </div>
-        </div>
+    <!-- Device Information -->
+    <div class="detail-section">
+      <h3 class="section-title">Device Information</h3>
+      <div class="detail-row">
+        <div class="detail-label">Manufacturer Name:</div>
+        <div class="detail-value">{{ spec.manufacturer_name }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Brand:</div>
+        <div class="detail-value">{{ spec.brand }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Model Name:</div>
+        <div class="detail-value">{{ spec.model_name }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Year First Production:</div>
+        <div class="detail-value">{{ spec.year_first_production }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Expected EOL:</div>
+        <div class="detail-value">{{ spec.expected_eol }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Brochure:</div>
+        <div class="detail-value">{{ spec.brochure }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Instruction for Use:</div>
+        <div class="detail-value">{{ spec.instruction_for_use }}</div>
+      </div>
+      {% if spec.model_picture %}
+      <div class="detail-row">
+        <div class="detail-label">Picture of Model Proposed:</div>
+        <div class="detail-value">{{ spec.model_picture }}</div>
+      </div>
+      {% endif %}
+      {% if spec.device_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Device Remarks:</div>
+        <div class="detail-value">{{ spec.device_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
 
-        <div class="row">
-          <div class="col-md-6">
-            <div class="spec-label">Model Name</div>
-            <div class="spec-value">{{ spec.model_name }}</div>
-          </div>
-          <div class="col-md-6">
-            <div class="spec-label">Year of 1st Production</div>
-            <div class="spec-value">{{ spec.year_first_production }}</div>
-          </div>
-        </div>
+    <!-- Regulatory Information -->
+    <div class="detail-section">
+      <h3 class="section-title">Regulatory Information</h3>
+      
+      {% if spec.has_mda %}
+      <div class="detail-row">
+        <div class="detail-label">MDA License Number:</div>
+        <div class="detail-value">{{ spec.mda_license }}</div>
+      </div>
+      {% endif %}
 
-        <div class="row">
-          <div class="col-md-6">
-            <div class="spec-label">Expected EOL Date</div>
-            <div class="spec-value">{{ spec.expected_eol }}</div>
-          </div>
-          <div class="col-md-6">
-            <div class="spec-label">Brochure/Catalogue</div>
-            <div class="spec-value">{{ spec.brochure }}</div>
-          </div>
-        </div>
+      {% if spec.has_fda %}
+      <div class="detail-row">
+        <div class="detail-label">FDA Clearance:</div>
+        <div class="detail-value">{{ spec.fda_clearance }}</div>
+      </div>
+      {% endif %}
 
-        <div class="spec-label">Instruction For Use</div>
-        <div class="spec-value">{{ spec.instruction_for_use }}</div>
+      {% if spec.has_nea %}
+      <div class="detail-row">
+        <div class="detail-label">NEA Standards:</div>
+        <div class="detail-value">{{ spec.nea_standards }}</div>
+      </div>
+      {% endif %}
 
-        <!-- Optional Fields -->
-        {% if spec.has_mda %}
-        <div class="alert alert-info mt-3">
-          <div class="spec-label">Medical Device Authority - Product License</div>
-          <div class="spec-value">{{ spec.mda_license }}</div>
-        </div>
-        {% endif %}
+      {% if spec.has_moh %}
+      <div class="detail-row">
+        <div class="detail-label">MOH Guidelines:</div>
+        <div class="detail-value">{{ spec.moh_guidelines }}</div>
+      </div>
+      {% endif %}
 
-        {% if spec.has_fda %}
-        <div class="alert alert-info mt-3">
-          <div class="spec-label">U.S. FDA Clearance</div>
-          <div class="spec-value">{{ spec.fda_clearance }}</div>
-        </div>
-        {% endif %}
+      {% if spec.has_auth_letter %}
+      <div class="detail-row">
+        <div class="detail-label">Authorisation Letter:</div>
+        <div class="detail-value">{{ spec.auth_letter }}</div>
+      </div>
+      {% endif %}
 
-        {% if spec.has_nea %}
-        <div class="alert alert-info mt-3">
-          <div class="spec-label">NEA Licensing Standards</div>
-          <div class="spec-value">{{ spec.nea_standards }}</div>
-        </div>
-        {% endif %}
+      {% if not spec.has_mda and not spec.has_fda and not spec.has_nea and not spec.has_moh and not spec.has_auth_letter %}
+      <p class="text-muted">No regulatory information provided.</p>
+      {% endif %}
+    </div>
 
-        {% if spec.has_moh %}
-        <div class="alert alert-info mt-3">
-          <div class="spec-label">MOH Radiation Guidelines and Standards</div>
-          <div class="spec-value">{{ spec.moh_guidelines }}</div>
-        </div>
-        {% endif %}
+    <!-- Custom Fields -->
+    {% if spec.custom_fields %}
+    <div class="detail-section">
+      <h3 class="section-title">Custom Fields</h3>
+      {% for field in spec.custom_fields %}
+      <div class="detail-row">
+        <div class="detail-label">{{ field.name }}:</div>
+        <div class="detail-value">{{ field.value }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
 
-        {% if spec.has_auth_letter %}
-        <div class="alert alert-info mt-3">
-          <div class="spec-label">Letter of Authorised Distribution</div>
-          <div class="spec-value">{{ spec.auth_letter }}</div>
-        </div>
-        {% endif %}
+    <!-- Clinical Applications -->
+    {% if spec.clinical_applications %}
+    <div class="detail-section">
+      <h3 class="section-title">Clinical Applications</h3>
+      {% for app in spec.clinical_applications %}
+      <div class="detail-row">
+        <div class="detail-label">{{ app.name }}:</div>
+        <div class="detail-value">{{ app.value }}</div>
+      </div>
+      {% endfor %}
+      {% if spec.clinical_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Clinical Remarks:</div>
+        <div class="detail-value">{{ spec.clinical_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
 
-        {% if spec.model_picture %}
-        <div class="mt-3">
-          <div class="spec-label">Picture of Model Proposed</div>
-          <div class="spec-value">
-            <img src="{{ spec.model_picture.url }}" alt="Model Picture" class="img-fluid" style="max-width: 500px;">
-          </div>
-        </div>
-        {% endif %}
-
-        <!-- Custom Fields (Integrated in Device Information) -->
-        {% if spec.custom_fields %}
-        <div class="custom-fields-divider">
-          <p class="text-muted mb-3">
-            <small><i class="bi bi-info-circle"></i> Additional Custom Fields:</small>
-          </p>
-          {% for field in spec.custom_fields %}
-          <div class="custom-field-box">
-            <div class="spec-label">{{ field.name }}</div>
-            <div class="spec-value mb-0">{{ field.value }}</div>
+    <!-- Components -->
+    {% if spec.components %}
+    <div class="detail-section">
+      <h3 class="section-title">Components & Specifications</h3>
+      {% for component in spec.components %}
+      <div class="component-item">
+        <strong>{{ component.name }}</strong>
+        <p class="mb-2">{{ component.description }}</p>
+        
+        {% if component.subcomponents %}
+          {% for sub in component.subcomponents %}
+          <div class="subcomponent-item">
+            <strong>{{ sub.name }}</strong>
+            <p class="mb-1">{{ sub.description }}</p>
+            
+            {% if sub.subsubcomponents %}
+              {% for subsub in sub.subsubcomponents %}
+              <div class="sub-subcomponent-item">
+                <strong>{{ subsub.name }}</strong>
+                <p class="mb-0">{{ subsub.description }}</p>
+              </div>
+              {% endfor %}
+            {% endif %}
           </div>
           {% endfor %}
-        </div>
-        {% endif %}
-
-        {% if spec.device_remarks %}
-        <div class="remarks-box">
-          <div class="spec-label">Device Information Remarks</div>
-          <div class="spec-value mb-0">{{ spec.device_remarks }}</div>
-        </div>
         {% endif %}
       </div>
-
-      <!-- Clinical Applications -->
-      {% if spec.clinical_applications %}
-      <div class="spec-section">
-        <h3 class="section-title">Clinical Applications/Procedures</h3>
-        {% for field in spec.clinical_applications %}
-        <div class="custom-field-box">
-          <div class="spec-label">{{ field.name }}</div>
-          <div class="spec-value mb-0">{{ field.value }}</div>
-        </div>
-        {% endfor %}
-        
-        {% if spec.clinical_remarks %}
-        <div class="remarks-box">
-          <div class="spec-label">Clinical Applications/Procedures Remarks</div>
-          <div class="spec-value mb-0">{{ spec.clinical_remarks }}</div>
-        </div>
-        {% endif %}
-      </div>
-      {% endif %}
-
-      <!-- Components Section -->
-      {% if spec.components %}
-      <div class="spec-section">
-        <h3 class="section-title">Components & Specifications</h3>
-        {% for component in spec.components %}
-        <div class="component-display">
-          <div class="spec-label">{{ component.name }}</div>
-          <div class="spec-value">{{ component.description }}</div>
-          
-          {% if component.subcomponents %}
-            {% for subcomponent in component.subcomponents %}
-            <div class="subcomponent-display">
-              <div class="spec-label">{{ subcomponent.name }}</div>
-              <div class="spec-value">{{ subcomponent.description }}</div>
-              
-              {% if subcomponent.subsubcomponents %}
-                {% for subsubcomponent in subcomponent.subsubcomponents %}
-                <div class="sub-subcomponent-display">
-                  <div class="spec-label">{{ subsubcomponent.name }}</div>
-                  <div class="spec-value mb-0">{{ subsubcomponent.description }}</div>
-                </div>
-                {% endfor %}
-              {% endif %}
-            </div>
-            {% endfor %}
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-      {% endif %}
-
-      <!-- Cleaning & Product Demo -->
-      {% if spec.cleaning_instruction or spec.product_demo_available %}
-      <div class="spec-section">
-        {% if spec.cleaning_instruction %}
-        <div class="mb-4">
-          <div class="spec-label">Cleaning Instruction/Guideline for Clinical/Users</div>
-          <div class="spec-value">{{ spec.cleaning_instruction }}</div>
-        </div>
-        {% endif %}
-
-        {% if spec.product_demo_available %}
-        <div>
-          <div class="spec-label">Product Demo Available for Evaluation Upon Request</div>
-          <div class="spec-value">{{ spec.product_demo_available }}</div>
-        </div>
-        {% endif %}
-      </div>
-      {% endif %}
-
-      <div class="text-center">
-        <a href="{% url 'spec_form_page1' %}" class="btn btn-secondary btn-lg px-5">Create New Specification</a>
-      </div>
-
-    {% else %}
-      <div class="alert alert-warning">
-        No specification data found. <a href="{% url 'spec_form_page1' %}">Create one here</a>.
-      </div>
+      {% endfor %}
+    </div>
     {% endif %}
+
+    <!-- Final Information -->
+    <div class="detail-section">
+      <h3 class="section-title">Additional Information</h3>
+      {% if spec.cleaning_instruction %}
+      <div class="detail-row">
+        <div class="detail-label">Cleaning Instruction/Guideline:</div>
+        <div class="detail-value">{{ spec.cleaning_instruction }}</div>
+      </div>
+      {% endif %}
+      {% if spec.product_demo_available %}
+      <div class="detail-row">
+        <div class="detail-label">Product Demo Available:</div>
+        <div class="detail-value">{{ spec.product_demo_available }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Timestamps -->
+    <div class="detail-section">
+      <div class="detail-row">
+        <div class="detail-label">Created At:</div>
+        <div class="detail-value">{{ spec.created_at|date:"Y-m-d H:i:s" }}</div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Last Updated:</div>
+        <div class="detail-value">{{ spec.updated_at|date:"Y-m-d H:i:s" }}</div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-warning btn-lg">Edit Specification</a>
+      <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-danger btn-lg">Delete Specification</a>
+      <a href="{% url 'spec_list' %}" class="btn btn-secondary btn-lg">Back to List</a>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
