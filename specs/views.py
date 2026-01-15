@@ -49,7 +49,7 @@ def spec_form_page1(request):
             moh_guidelines=request.POST.get("moh_guidelines", ""),
             has_auth_letter="has_auth_letter" in request.POST,
             auth_letter=request.POST.get("auth_letter", ""),
-            model_picture=request.FILES.get("model_picture"),
+            model_picture=request.POST.get("model_picture", ""),
             custom_fields=custom_fields if custom_fields else None,
             clinical_applications=clinical_applications if clinical_applications else None,
             clinical_remarks=request.POST.get("clinical_remarks", ""),
@@ -108,8 +108,7 @@ def spec_form_page1_edit(request, spec_id):
         spec.moh_guidelines = request.POST.get("moh_guidelines", "")
         spec.has_auth_letter = "has_auth_letter" in request.POST
         spec.auth_letter = request.POST.get("auth_letter", "")
-        if request.FILES.get("model_picture"):
-            spec.model_picture = request.FILES.get("model_picture")
+        spec.model_picture = request.POST.get("model_picture", "")
         spec.custom_fields = custom_fields if custom_fields else None
         spec.clinical_applications = clinical_applications if clinical_applications else None
         spec.clinical_remarks = request.POST.get("clinical_remarks", "")

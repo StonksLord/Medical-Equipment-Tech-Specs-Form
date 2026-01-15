@@ -198,14 +198,8 @@
         </div>
 
         <div class="mb-3">
-          <label class="form-label">Picture of Model Proposed {% if not spec or not spec.model_picture %}<span class="text-danger">*</span>{% endif %}</label>
-          {% if spec and spec.model_picture %}
-            <div class="mb-2">
-              <img src="{{ spec.model_picture.url }}" alt="Current model picture" style="max-width: 200px;" class="img-thumbnail">
-              <p class="text-muted small mt-1">Current image uploaded. Upload a new file to replace it.</p>
-            </div>
-          {% endif %}
-          <input type="file" name="model_picture" class="form-control" accept="image/*" {% if not spec or not spec.model_picture %}required{% endif %}>
+          <label class="form-label">Picture of Model Proposed <span class="text-danger">*</span></label>
+          <input type="text" name="model_picture" class="form-control" value="{% if spec %}{{ spec.model_picture }}{% endif %}" placeholder="Enter image URL or reference" required>
         </div>
 
         <!-- Custom Fields Section (Integrated) -->
