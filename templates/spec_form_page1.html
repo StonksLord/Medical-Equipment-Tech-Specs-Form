@@ -40,6 +40,32 @@
       margin: 25px 0;
       padding-top: 15px;
     }
+    /* Component styles */
+    .component-item {
+      background-color: #fff;
+      border: 2px solid #0d6efd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .subcomponent-item {
+      background-color: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      padding: 15px;
+      margin: 10px 0 10px 20px;
+    }
+    .subsubcomponent-item {
+      background-color: #e9ecef;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      padding: 12px;
+      margin: 8px 0 8px 20px;
+    }
+    .subcomponents-container,
+    .subsubcomponents-container {
+      margin-top: 10px;
+    }
   </style>
 </head>
 
@@ -54,8 +80,9 @@
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
 
-      <!-- Before First Section -->
+      <!-- General Information Section -->
       <div class="form-section">
+        <h3 class="section-title">General Information</h3>
         <div class="row">
           <div class="col-md-6 mb-3">
             <label class="form-label">UMDNS Number <span class="text-danger">*</span></label>
@@ -131,7 +158,7 @@
           <input type="text" name="instruction_for_use" class="form-control" value="{% if spec %}{{ spec.instruction_for_use }}{% endif %}" required>
         </div>
 
-        <!-- Optional Fields with Toggles - NOW WITH REQUIRED -->
+        <!-- Optional Fields with Toggles -->
         <div class="mb-3">
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" id="mdaToggle" name="has_mda" {% if spec and spec.has_mda %}checked{% endif %}>
@@ -241,8 +268,38 @@
         </div>
       </div>
 
+      <!-- Components & Specifications Section (formerly Page 2) -->
+      <div class="form-section">
+        <h3 class="section-title">Components & Specifications</h3>
+        
+        <p class="text-muted mb-4">
+          <small>Build a hierarchical component structure. You can add main components, subcomponents (up to 2 levels deep), and specify details for each.</small>
+        </p>
+
+        <div id="componentsContainer"></div>
+        
+        <button type="button" class="btn btn-outline-primary btn-sm mb-4" id="addComponent">
+          + Add Main Component
+        </button>
+
+        <!-- Hidden input to store JSON structure -->
+        <input type="hidden" name="components_data" id="componentsData">
+
+        <div class="row mt-4">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Cleaning Instruction/Guideline</label>
+            <textarea name="cleaning_instruction" class="form-control" rows="3" placeholder="Enter cleaning instructions...">{% if spec %}{{ spec.cleaning_instruction }}{% endif %}</textarea>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Product Demo Available</label>
+            <textarea name="product_demo_available" class="form-control" rows="3" placeholder="Enter demo availability details...">{% if spec %}{{ spec.product_demo_available }}{% endif %}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
       <div class="text-center">
-        <button type="submit" class="btn btn-primary btn-lg px-5">Continue to Page 2 →</button>
+        <button type="submit" class="btn btn-success btn-lg px-5">✓ Complete Specification</button>
       </div>
     </form>
   </div>
@@ -253,8 +310,6 @@
     let existingCustomFields = [];
     let existingClinicalFields = [];
     
-    //// IGNORE IF ERROR ////
-    //// used to save custom fields that was entered prior to going to page 2 ////
     {% if spec and spec.custom_fields %}
       existingCustomFields = {{ spec.custom_fields|safe }};
     {% endif %}
@@ -262,9 +317,10 @@
     {% if spec and spec.clinical_applications %}
       existingClinicalFields = {{ spec.clinical_applications|safe }};
     {% endif %}
-    //// IGNORE IF ERROR ////
 
-    // Toggle optional fields with required attribute management
+    // ========================================
+    // TOGGLE OPTIONAL FIELDS
+    // ========================================
     const toggles = [
       { toggle: 'mdaToggle', block: 'mdaBlock', input: 'mdaInput' },
       { toggle: 'fdaToggle', block: 'fdaBlock', input: 'fdaInput' },
@@ -285,34 +341,24 @@
         } else {
           block.style.display = 'none';
           input.removeAttribute('required');
-          input.value = ''; // Clear value when unchecked
+          input.value = '';
         }
       });
       
-      // Set initial required state based on whether toggle is checked
       if (toggle.checked) {
         input.setAttribute('required', 'required');
       }
     });
 
-    // Device Information Custom fields functionality
+    // ========================================
+    // CUSTOM FIELDS (Device Information)
+    // ========================================
     let customFieldCounter = 0;
     const customFieldsContainer = document.getElementById('customFieldsContainer');
     const addCustomFieldBtn = document.getElementById('addCustomField');
 
-    // Define remove functions globally BEFORE using them
     window.removeCustomField = function(id) {
-      const fieldRow = document.getElementById(`customField${id}`);
-      if (fieldRow) {
-        fieldRow.remove();
-      }
-    };
-
-    window.removeClinicalField = function(id) {
-      const fieldRow = document.getElementById(`clinicalField${id}`);
-      if (fieldRow) {
-        fieldRow.remove();
-      }
+      document.getElementById(`customField${id}`)?.remove();
     };
 
     function addCustomFieldWithData(name, value) {
@@ -321,7 +367,6 @@
       fieldRow.className = 'custom-field-row';
       fieldRow.id = `customField${customFieldCounter}`;
       
-      // Escape HTML to prevent XSS
       const escapedName = String(name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       const escapedValue = String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       
@@ -346,7 +391,6 @@
       customFieldsContainer.appendChild(fieldRow);
     }
 
-    // Load existing custom fields
     if (Array.isArray(existingCustomFields) && existingCustomFields.length > 0) {
       existingCustomFields.forEach(field => {
         addCustomFieldWithData(field.name || '', field.value || '');
@@ -357,10 +401,16 @@
       addCustomFieldWithData('', '');
     });
 
-    // Clinical Applications custom fields functionality
+    // ========================================
+    // CLINICAL APPLICATIONS
+    // ========================================
     let clinicalFieldCounter = 0;
     const clinicalFieldsContainer = document.getElementById('clinicalFieldsContainer');
     const addClinicalFieldBtn = document.getElementById('addClinicalField');
+
+    window.removeClinicalField = function(id) {
+      document.getElementById(`clinicalField${id}`)?.remove();
+    };
 
     function addClinicalFieldWithData(name, value) {
       clinicalFieldCounter++;
@@ -368,7 +418,6 @@
       fieldRow.className = 'custom-field-row';
       fieldRow.id = `clinicalField${clinicalFieldCounter}`;
       
-      // Escape HTML to prevent XSS
       const escapedName = String(name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       const escapedValue = String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       
@@ -393,7 +442,6 @@
       clinicalFieldsContainer.appendChild(fieldRow);
     }
 
-    // Load existing clinical fields
     if (Array.isArray(existingClinicalFields) && existingClinicalFields.length > 0) {
       existingClinicalFields.forEach(field => {
         addClinicalFieldWithData(field.name || '', field.value || '');
@@ -402,6 +450,195 @@
 
     addClinicalFieldBtn.addEventListener('click', () => {
       addClinicalFieldWithData('', '');
+    });
+
+    // ========================================
+    // COMPONENTS & SPECIFICATIONS
+    // ========================================
+    let componentCounter = 0;
+    const componentsContainer = document.getElementById('componentsContainer');
+    const addComponentBtn = document.getElementById('addComponent');
+    const componentsDataInput = document.getElementById('componentsData');
+
+    window.removeComponent = function(id) {
+      document.getElementById(`component${id}`)?.remove();
+    };
+
+    window.addSubcomponent = function(parentId) {
+      const parent = document.getElementById(`component${parentId}`);
+      const subContainer = parent.querySelector('.subcomponents-container');
+      const subCounter = Date.now();
+      
+      const subDiv = document.createElement('div');
+      subDiv.className = 'subcomponent-item';
+      subDiv.id = `sub${subCounter}`;
+      subDiv.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>Subcomponent</strong>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeSubcomponent(${subCounter})">Remove</button>
+        </div>
+        <input type="text" class="form-control mb-2 sub-name" placeholder="Subcomponent name">
+        <textarea class="form-control mb-2 sub-description" rows="2" placeholder="Subcomponent description"></textarea>
+        <div class="subsubcomponents-container"></div>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="addSubSubcomponent(${subCounter})">+ Add Sub-subcomponent</button>
+      `;
+      subContainer.appendChild(subDiv);
+    };
+
+    window.removeSubcomponent = function(id) {
+      document.getElementById(`sub${id}`)?.remove();
+    };
+
+    window.addSubSubcomponent = function(parentId) {
+      const parent = document.getElementById(`sub${parentId}`);
+      const subsubContainer = parent.querySelector('.subsubcomponents-container');
+      const subsubCounter = Date.now();
+      
+      const subsubDiv = document.createElement('div');
+      subsubDiv.className = 'subsubcomponent-item';
+      subsubDiv.id = `subsub${subsubCounter}`;
+      subsubDiv.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>Sub-subcomponent</strong>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeSubSubcomponent(${subsubCounter})">Remove</button>
+        </div>
+        <input type="text" class="form-control mb-2 subsub-name" placeholder="Sub-subcomponent name">
+        <textarea class="form-control subsub-description" rows="2" placeholder="Sub-subcomponent description"></textarea>
+      `;
+      subsubContainer.appendChild(subsubDiv);
+    };
+
+    window.removeSubSubcomponent = function(id) {
+      document.getElementById(`subsub${id}`)?.remove();
+    };
+
+    function addComponentWithData(name = '', description = '', subcomponents = []) {
+      componentCounter++;
+      const componentDiv = document.createElement('div');
+      componentDiv.className = 'component-item';
+      componentDiv.id = `component${componentCounter}`;
+      
+      const escapedName = String(name).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const escapedDesc = String(description).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      
+      componentDiv.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Main Component</h5>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeComponent(${componentCounter})">Remove Component</button>
+        </div>
+        <input type="text" class="form-control mb-2 component-name" placeholder="Component name" value="${escapedName}">
+        <textarea class="form-control mb-3 component-description" rows="2" placeholder="Component description">${escapedDesc}</textarea>
+        <div class="subcomponents-container"></div>
+        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addSubcomponent(${componentCounter})">+ Add Subcomponent</button>
+      `;
+      
+      componentsContainer.appendChild(componentDiv);
+      
+      if (Array.isArray(subcomponents) && subcomponents.length > 0) {
+        subcomponents.forEach(sub => {
+          addSubcomponentWithData(componentCounter, sub.name || '', sub.description || '', sub.subsubcomponents || []);
+        });
+      }
+    }
+
+    function addSubcomponentWithData(parentId, name, description, subsubcomponents) {
+      const parent = document.getElementById(`component${parentId}`);
+      const subContainer = parent.querySelector('.subcomponents-container');
+      const subCounter = Date.now() + Math.random();
+      
+      const escapedName = String(name).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const escapedDesc = String(description).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      
+      const subDiv = document.createElement('div');
+      subDiv.className = 'subcomponent-item';
+      subDiv.id = `sub${subCounter}`;
+      subDiv.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>Subcomponent</strong>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeSubcomponent(${subCounter})">Remove</button>
+        </div>
+        <input type="text" class="form-control mb-2 sub-name" placeholder="Subcomponent name" value="${escapedName}">
+        <textarea class="form-control mb-2 sub-description" rows="2" placeholder="Subcomponent description">${escapedDesc}</textarea>
+        <div class="subsubcomponents-container"></div>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" onclick="addSubSubcomponent(${subCounter})">+ Add Sub-subcomponent</button>
+      `;
+      subContainer.appendChild(subDiv);
+      
+      if (Array.isArray(subsubcomponents) && subsubcomponents.length > 0) {
+        subsubcomponents.forEach(subsub => {
+          addSubSubcomponentWithData(subCounter, subsub.name || '', subsub.description || '');
+        });
+      }
+    }
+
+    function addSubSubcomponentWithData(parentId, name, description) {
+      const parent = document.getElementById(`sub${parentId}`);
+      const subsubContainer = parent.querySelector('.subsubcomponents-container');
+      const subsubCounter = Date.now() + Math.random();
+      
+      const escapedName = String(name).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const escapedDesc = String(description).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      
+      const subsubDiv = document.createElement('div');
+      subsubDiv.className = 'subsubcomponent-item';
+      subsubDiv.id = `subsub${subsubCounter}`;
+      subsubDiv.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong>Sub-subcomponent</strong>
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeSubSubcomponent(${subsubCounter})">Remove</button>
+        </div>
+        <input type="text" class="form-control mb-2 subsub-name" placeholder="Sub-subcomponent name" value="${escapedName}">
+        <textarea class="form-control subsub-description" rows="2" placeholder="Sub-subcomponent description">${escapedDesc}</textarea>
+      `;
+      subsubContainer.appendChild(subsubDiv);
+    }
+
+    // Load existing components
+    {% if spec and spec.components %}
+      const existingComponents = {{ spec.components|safe }};
+      if (Array.isArray(existingComponents) && existingComponents.length > 0) {
+        existingComponents.forEach(comp => {
+          addComponentWithData(comp.name || '', comp.description || '', comp.subcomponents || []);
+        });
+      }
+    {% endif %}
+
+    addComponentBtn.addEventListener('click', () => {
+      addComponentWithData('', '', []);
+    });
+
+    // Serialize component structure on form submit
+    document.querySelector('form').addEventListener('submit', (e) => {
+      const components = [];
+      
+      document.querySelectorAll('.component-item').forEach(comp => {
+        const component = {
+          name: comp.querySelector('.component-name').value,
+          description: comp.querySelector('.component-description').value,
+          subcomponents: []
+        };
+        
+        comp.querySelectorAll('.subcomponent-item').forEach(sub => {
+          const subcomponent = {
+            name: sub.querySelector('.sub-name').value,
+            description: sub.querySelector('.sub-description').value,
+            subsubcomponents: []
+          };
+          
+          sub.querySelectorAll('.subsubcomponent-item').forEach(subsub => {
+            subcomponent.subsubcomponents.push({
+              name: subsub.querySelector('.subsub-name').value,
+              description: subsub.querySelector('.subsub-description').value
+            });
+          });
+          
+          component.subcomponents.push(subcomponent);
+        });
+        
+        components.push(component);
+      });
+      
+      componentsDataInput.value = JSON.stringify(components);
     });
   </script>
 </body>
