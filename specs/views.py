@@ -1,3 +1,8 @@
+"""
+Views for managing technical specifications for medical equipment.
+Supports CRUD operations, draft saving, and dynamic field structures.
+"""
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.db.models import Q
@@ -5,13 +10,20 @@ from django.utils import timezone
 from .models import Specification
 import json
 
+
 def spec_form_page1(request):
-    """Single page for creating new specifications"""
+    """
+    Create a new technical specification.
+    
+    Supports both draft saves (AJAX) and final submissions.
+    Custom fields, clinical applications, and components are handled as JSON.
+    
+    POST with 'save_as_draft=true' returns JSON, otherwise redirects to view page.
+    """
     if request.method == "POST":
-        # Check if this is a draft save or final submission
         is_draft = request.POST.get('save_as_draft') == 'true'
         
-        # Collect custom fields
+        # Collect custom fields as JSON array
         custom_fields = []
         custom_field_names = request.POST.getlist('custom_field_name[]')
         custom_field_values = request.POST.getlist('custom_field_value[]')
@@ -29,14 +41,14 @@ def spec_form_page1(request):
             if name and value:
                 clinical_applications.append({'name': name, 'value': value})
         
-        # Get components data from hidden input
+        # Parse component hierarchy from JSON
         components_json = request.POST.get('components_data', '[]')
         try:
             components = json.loads(components_json) if components_json else []
         except json.JSONDecodeError:
             components = []
         
-        # Create new specification with all data
+        # Create specification
         spec = Specification.objects.create(
             umdns_number=request.POST.get("umdns_number") or 0,
             umdns_term=request.POST.get("umdns_term") or "",
@@ -74,7 +86,7 @@ def spec_form_page1(request):
         )
         
         if is_draft:
-            # Return JSON for AJAX request
+            # Return JSON for AJAX draft save
             return JsonResponse({
                 'success': True,
                 'spec_id': spec.pk,
@@ -82,18 +94,22 @@ def spec_form_page1(request):
                 'saved_at': spec.draft_saved_at.strftime('%H:%M:%S')
             })
         else:
-            # Go to view page after final submission
+            # Redirect to view page after final submission
             return redirect("view_spec", pk=spec.pk)
 
     return render(request, "spec_form_page1.html", {"spec": None})
 
 
 def spec_form_page1_edit(request, spec_id):
-    """Single page for editing existing specifications"""
+    """
+    Edit an existing specification.
+    
+    Same behavior as spec_form_page1 but updates existing record.
+    Draft saves update draft_saved_at, final submissions clear is_draft flag.
+    """
     spec = get_object_or_404(Specification, pk=spec_id)
     
     if request.method == "POST":
-        # Check if this is a draft save or final submission
         is_draft = request.POST.get('save_as_draft') == 'true'
         
         # Collect custom fields
@@ -114,7 +130,7 @@ def spec_form_page1_edit(request, spec_id):
             if name and value:
                 clinical_applications.append({'name': name, 'value': value})
         
-        # Get components data from hidden input
+        # Parse components
         components_json = request.POST.get('components_data', '[]')
         try:
             components = json.loads(components_json) if components_json else []
@@ -154,12 +170,13 @@ def spec_form_page1_edit(request, spec_id):
         spec.cleaning_instruction = request.POST.get("cleaning_instruction", "")
         spec.product_demo_available = request.POST.get("product_demo_available", "")
         spec.is_draft = is_draft
+        
         if is_draft:
             spec.draft_saved_at = timezone.now()
+        
         spec.save()
         
         if is_draft:
-            # Return JSON for AJAX request
             return JsonResponse({
                 'success': True,
                 'spec_id': spec.pk,
@@ -167,7 +184,6 @@ def spec_form_page1_edit(request, spec_id):
                 'saved_at': spec.draft_saved_at.strftime('%H:%M:%S')
             })
         else:
-            # Go to view page after final submission
             spec.is_draft = False
             spec.save()
             return redirect("view_spec", pk=spec.pk)
@@ -176,10 +192,17 @@ def spec_form_page1_edit(request, spec_id):
 
 
 def spec_list(request):
-    """View all specifications with search functionality"""
+    """
+    Display all specifications with search and draft filtering.
+    
+    Query params:
+        q: Search by UMDNS number or term
+        drafts: Set to 'true' to show only drafts
+    """
     query = request.GET.get('q', '')
     show_drafts = request.GET.get('drafts', '') == 'true'
     
+    # Build query with search
     if query:
         specs = Specification.objects.filter(
             Q(umdns_number__icontains=query) | 
@@ -188,7 +211,7 @@ def spec_list(request):
     else:
         specs = Specification.objects.all().order_by('-created_at')
     
-    # Only filter by draft status if specifically requested
+    # Apply draft filter if requested
     if show_drafts:
         specs = specs.filter(is_draft=True)
     
@@ -198,12 +221,20 @@ def spec_list(request):
         "show_drafts": show_drafts
     })
 
+
 def view_spec(request, pk):
+    """Display a single specification in detail."""
     spec = get_object_or_404(Specification, pk=pk)
     return render(request, "view_spec.html", {"spec": spec})
 
+
 def delete_spec(request, pk):
-    """Delete a specification"""
+    """
+    Delete a specification with confirmation.
+    
+    GET: Show confirmation page
+    POST: Perform deletion and redirect to list
+    """
     spec = get_object_or_404(Specification, pk=pk)
     
     if request.method == "POST":
