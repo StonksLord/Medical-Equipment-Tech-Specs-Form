@@ -17,12 +17,6 @@ A Django-based web application for managing medical device technical specificati
 - **Frontend**: Bootstrap 5.3, Vanilla JavaScript, HTML, CSS
 - **Python**: 3.14
 
-## Project Status
-🚧 In Development - Version 0.1.0
-
-## Screenshots
-[Add screenshots of your key pages]
-
 ## Installation
 
 ### Prerequisites
