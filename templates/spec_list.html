@@ -1,91 +1,97 @@
 <!doctype html>
 <html>
 <head>
-  <title>All Specifications</title>
+  <title>Specifications List</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
+    body { background-color: #f8f9fa; }
     .search-section {
-      background-color: #f8f9fa;
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .table-container {
+      background: white;
       padding: 20px;
       border-radius: 8px;
-      margin-bottom: 25px;
-    }
-    .search-bar {
-      max-width: 600px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
   </style>
 </head>
 
 <body>
   <div class="container my-5">
-    <h1 class="mb-4">All Technical Specifications</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1>Technical Specifications</h1>
+      <a href="{% url 'spec_form_page1' %}" class="btn btn-primary">+ Create New Specification</a>
+    </div>
 
     <!-- Search Section -->
     <div class="search-section">
-      <form method="get" action="{% url 'spec_list' %}">
-        <div class="row align-items-center">
-          <div class="col-md-8">
-            <div class="input-group search-bar">
-              <input 
-                type="text" 
-                class="form-control" 
-                name="q" 
-                placeholder="Search by UMDNS Number or UMDNS Term..." 
-                value="{{ query }}"
-                autofocus
-              >
-              <button class="btn btn-primary" type="submit">
-                <i class="bi bi-search"></i> Search
-              </button>
-              {% if query %}
-              <a href="{% url 'spec_list' %}" class="btn btn-secondary">Clear</a>
-              {% endif %}
-            </div>
-          </div>
-          <div class="col-md-4 text-md-end mt-3 mt-md-0">
-            <a href="{% url 'spec_form_page1' %}" class="btn btn-success">
-              + Create New Specification
-            </a>
-          </div>
+      <form method="get" class="row g-3">
+        <div class="col-md-8">
+          <input 
+            type="text" 
+            name="q" 
+            class="form-control" 
+            placeholder="Search by UMDNS Number or Term..." 
+            value="{{ query }}"
+          >
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary w-100">Search</button>
+        </div>
+        <div class="col-md-2">
+          <a href="{% url 'spec_list' %}" class="btn btn-secondary w-100">Clear</a>
         </div>
       </form>
-      {% if query %}
-      <div class="mt-2">
-        <small class="text-muted">
-          Showing results for: <strong>"{{ query }}"</strong>
-          {% if specs.count == 0 %}
-          - No matches found
-          {% elif specs.count == 1 %}
-          - 1 result
-          {% else %}
-          - {{ specs.count }} results
-          {% endif %}
-        </small>
+      
+      <!-- Draft Filter Toggle -->
+      <div class="form-check form-switch mt-3">
+        <input 
+          class="form-check-input" 
+          type="checkbox" 
+          id="showDrafts" 
+          {% if show_drafts %}checked{% endif %}
+          onchange="window.location.href='?drafts=' + this.checked"
+        >
+        <label class="form-check-label" for="showDrafts">
+          Show Drafts Only
+        </label>
       </div>
-      {% endif %}
     </div>
 
-    <!-- Results Table -->
-    {% if specs %}
+    <!-- Table Section -->
+    <div class="table-container">
+      {% if specs %}
       <div class="table-responsive">
-        <table class="table table-striped table-hover">
-          <thead>
+        <table class="table table-hover">
+          <thead class="table-light">
             <tr>
               <th>UMDNS Number</th>
               <th>UMDNS Term</th>
-              <th>Created</th>
+              <th>Created At</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {% for spec in specs %}
             <tr>
-              <td>{{ spec.umdns_number }}</td>
+              <td>
+                {{ spec.umdns_number }}
+                {% if spec.is_draft %}
+                <span class="badge bg-warning text-dark ms-2">Draft</span>
+                {% endif %}
+              </td>
               <td>{{ spec.umdns_term }}</td>
               <td>{{ spec.created_at|date:"Y-m-d H:i" }}</td>
               <td>
                 <a href="{% url 'view_spec' pk=spec.pk %}" class="btn btn-sm btn-info">View</a>
-                <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-sm btn-warning">
+                  {% if spec.is_draft %}Continue Draft{% else %}Edit{% endif %}
+                </a>
                 <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-sm btn-danger">Delete</a>
               </td>
             </tr>
@@ -93,17 +99,21 @@
           </tbody>
         </table>
       </div>
-    {% else %}
-      <div class="alert alert-info">
-        {% if query %}
-          No specifications found matching "{{ query }}". 
-          <a href="{% url 'spec_list' %}">View all specifications</a> or 
-          <a href="{% url 'spec_form_page1' %}">create a new one</a>.
-        {% else %}
-          No specifications found. <a href="{% url 'spec_form_page1' %}">Create one here</a>.
-        {% endif %}
+      {% else %}
+      <div class="alert alert-info text-center" role="alert">
+        <h5>No specifications found</h5>
+        <p class="mb-0">
+          {% if query %}
+            No results match your search "{{ query }}". Try a different search term.
+          {% elif show_drafts %}
+            No drafts found. <a href="{% url 'spec_list' %}">View all specifications</a>
+          {% else %}
+            Get started by creating your first specification!
+          {% endif %}
+        </p>
       </div>
-    {% endif %}
+      {% endif %}
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
