@@ -40,13 +40,22 @@ class Specification(models.Model):
     device_remarks = models.TextField(blank=True, default='')
     clinical_remarks = models.TextField(blank=True, default='')
     
-    # Page 2 fields
     components = models.JSONField(null=True, blank=True)
     cleaning_instruction = models.TextField(blank=True, default='')
     product_demo_available = models.TextField(blank=True, default='')
 
-    is_draft = models.BooleanField(default=True)  # New field
-    draft_saved_at = models.DateTimeField(null=True, blank=True)  # New field
+    accessories_required = models.JSONField(null=True, blank=True)
+    accessories_remarks = models.TextField(blank=True)
+
+    startup_consumables = models.JSONField(null=True, blank=True)
+    startup_consumables_remarks = models.TextField(blank=True)
+
+    device_dimension = models.CharField(max_length=255, blank=True)
+    device_weight = models.CharField(max_length=255, blank=True)
+    
+
+    is_draft = models.BooleanField(default=True)
+    draft_saved_at = models.DateTimeField(null=True, blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
