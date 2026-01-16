@@ -44,6 +44,9 @@ class Specification(models.Model):
     components = models.JSONField(null=True, blank=True)
     cleaning_instruction = models.TextField(blank=True, default='')
     product_demo_available = models.TextField(blank=True, default='')
+
+    is_draft = models.BooleanField(default=True)  # New field
+    draft_saved_at = models.DateTimeField(null=True, blank=True)  # New field
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
