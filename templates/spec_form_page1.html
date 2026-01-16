@@ -131,7 +131,7 @@
           <input type="text" name="instruction_for_use" class="form-control" value="{% if spec %}{{ spec.instruction_for_use }}{% endif %}" required>
         </div>
 
-        <!-- Optional Fields with Toggles -->
+        <!-- Optional Fields with Toggles - NOW WITH REQUIRED -->
         <div class="mb-3">
           <div class="form-check form-switch">
             <input class="form-check-input" type="checkbox" id="mdaToggle" name="has_mda" {% if spec and spec.has_mda %}checked{% endif %}>
@@ -140,8 +140,8 @@
             </label>
           </div>
           <div id="mdaBlock" class="optional-field" {% if spec and spec.has_mda %}style="display: block;"{% endif %}>
-            <label class="form-label">Medical Device Authority - Product License</label>
-            <input type="text" name="mda_license" class="form-control" value="{% if spec %}{{ spec.mda_license }}{% endif %}">
+            <label class="form-label">Medical Device Authority - Product License <span class="text-danger">*</span></label>
+            <input type="text" name="mda_license" id="mdaInput" class="form-control" value="{% if spec %}{{ spec.mda_license }}{% endif %}">
           </div>
         </div>
 
@@ -153,8 +153,8 @@
             </label>
           </div>
           <div id="fdaBlock" class="optional-field" {% if spec and spec.has_fda %}style="display: block;"{% endif %}>
-            <label class="form-label">U.S. FDA Clearance</label>
-            <input type="text" name="fda_clearance" class="form-control" value="{% if spec %}{{ spec.fda_clearance }}{% endif %}">
+            <label class="form-label">U.S. FDA Clearance <span class="text-danger">*</span></label>
+            <input type="text" name="fda_clearance" id="fdaInput" class="form-control" value="{% if spec %}{{ spec.fda_clearance }}{% endif %}">
           </div>
         </div>
 
@@ -166,8 +166,8 @@
             </label>
           </div>
           <div id="neaBlock" class="optional-field" {% if spec and spec.has_nea %}style="display: block;"{% endif %}>
-            <label class="form-label">NEA Licensing Standards</label>
-            <input type="text" name="nea_standards" class="form-control" value="{% if spec %}{{ spec.nea_standards }}{% endif %}">
+            <label class="form-label">NEA Licensing Standards <span class="text-danger">*</span></label>
+            <input type="text" name="nea_standards" id="neaInput" class="form-control" value="{% if spec %}{{ spec.nea_standards }}{% endif %}">
           </div>
         </div>
 
@@ -179,8 +179,8 @@
             </label>
           </div>
           <div id="mohBlock" class="optional-field" {% if spec and spec.has_moh %}style="display: block;"{% endif %}>
-            <label class="form-label">MOH Radiation Guidelines and Standards</label>
-            <input type="text" name="moh_guidelines" class="form-control" value="{% if spec %}{{ spec.moh_guidelines }}{% endif %}">
+            <label class="form-label">MOH Radiation Guidelines and Standards <span class="text-danger">*</span></label>
+            <input type="text" name="moh_guidelines" id="mohInput" class="form-control" value="{% if spec %}{{ spec.moh_guidelines }}{% endif %}">
           </div>
         </div>
 
@@ -192,8 +192,8 @@
             </label>
           </div>
           <div id="authBlock" class="optional-field" {% if spec and spec.has_auth_letter %}style="display: block;"{% endif %}>
-            <label class="form-label">Letter of Authorised Distribution by Manufacturer</label>
-            <input type="text" name="auth_letter" class="form-control" value="{% if spec %}{{ spec.auth_letter }}{% endif %}">
+            <label class="form-label">Letter of Authorised Distribution by Manufacturer <span class="text-danger">*</span></label>
+            <input type="text" name="auth_letter" id="authInput" class="form-control" value="{% if spec %}{{ spec.auth_letter }}{% endif %}">
           </div>
         </div>
 
@@ -264,22 +264,35 @@
     {% endif %}
     //// IGNORE IF ERROR ////
 
-    // Toggle optional fields
+    // Toggle optional fields with required attribute management
     const toggles = [
-      { toggle: 'mdaToggle', block: 'mdaBlock' },
-      { toggle: 'fdaToggle', block: 'fdaBlock' },
-      { toggle: 'neaToggle', block: 'neaBlock' },
-      { toggle: 'mohToggle', block: 'mohBlock' },
-      { toggle: 'authToggle', block: 'authBlock' }
+      { toggle: 'mdaToggle', block: 'mdaBlock', input: 'mdaInput' },
+      { toggle: 'fdaToggle', block: 'fdaBlock', input: 'fdaInput' },
+      { toggle: 'neaToggle', block: 'neaBlock', input: 'neaInput' },
+      { toggle: 'mohToggle', block: 'mohBlock', input: 'mohInput' },
+      { toggle: 'authToggle', block: 'authBlock', input: 'authInput' }
     ];
 
     toggles.forEach(item => {
       const toggle = document.getElementById(item.toggle);
       const block = document.getElementById(item.block);
+      const input = document.getElementById(item.input);
       
       toggle.addEventListener('change', () => {
-        block.style.display = toggle.checked ? 'block' : 'none';
+        if (toggle.checked) {
+          block.style.display = 'block';
+          input.setAttribute('required', 'required');
+        } else {
+          block.style.display = 'none';
+          input.removeAttribute('required');
+          input.value = ''; // Clear value when unchecked
+        }
       });
+      
+      // Set initial required state based on whether toggle is checked
+      if (toggle.checked) {
+        input.setAttribute('required', 'required');
+      }
     });
 
     // Device Information Custom fields functionality
@@ -366,7 +379,7 @@
             <input type="text" name="clinical_field_name[]" class="form-control" value="${escapedName}" placeholder="e.g., Cardiac Imaging">
           </div>
           <div class="col-md-5 mb-2">
-            <label class="form-label">Description/Details</label>
+            <label class="form-label">Requirements</label>
             <input type="text" name="clinical_field_value[]" class="form-control" value="${escapedValue}" placeholder="e.g., Used for routine cardiac scans">
           </div>
           <div class="col-md-2 mb-2">
