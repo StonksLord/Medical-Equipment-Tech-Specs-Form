@@ -303,6 +303,62 @@
         </div>
       </div>
 
+      <!-- Accessories Required Section (MOVED AFTER COMPONENTS) -->
+      <div class="form-section">
+        <h3 class="section-title">Accessories Required for Each Clinical Application/Process</h3>
+        
+        <p class="text-muted mb-4">
+          <small>Specify accessories required for different clinical applications or processes. You can add as many entries as needed.</small>
+        </p>
+
+        <div id="accessoriesFieldsContainer"></div>
+
+        <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="addAccessoriesField">
+          + Add Accessory Requirement
+        </button>
+
+        <div class="mb-3">
+          <label class="form-label">Others</label>
+          <textarea name="accessories_remarks" class="form-control" rows="3" placeholder="Optional remarks about accessory requirements...">{% if spec %}{{ spec.accessories_remarks }}{% endif %}</textarea>
+        </div>
+      </div>
+
+      <!-- Start-Up Consumables Section -->
+      <div class="form-section">
+        <h3 class="section-title">Start-Up Consumables</h3>
+        
+        <p class="text-muted mb-4">
+          <small>List consumables required for initial start-up and operation. You can add as many entries as needed.</small>
+        </p>
+
+        <div id="startupFieldsContainer"></div>
+
+        <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="addStartupField">
+          + Add Start-Up Consumable
+        </button>
+
+        <div class="mb-3">
+          <label class="form-label">Others</label>
+          <textarea name="startup_consumables_remarks" class="form-control" rows="3" placeholder="Optional remarks about start-up consumables...">{% if spec %}{{ spec.startup_consumables_remarks }}{% endif %}</textarea>
+        </div>
+      </div>
+
+      <!-- Device Physical Attributes Section -->
+      <div class="form-section">
+        <h3 class="section-title">Device Physical Attributes</h3>
+        
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Maximum Unit Dimension H x W x D, mm</label>
+            <input type="text" name="device_dimension" class="form-control" value="{% if spec %}{{ spec.device_dimension }}{% endif %}" placeholder="e.g., 1500 x 800 x 1200">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Weight, Kg</label>
+            <input type="text" name="device_weight" class="form-control" value="{% if spec %}{{ spec.device_weight }}{% endif %}" placeholder="e.g., 250">
+          </div>
+        </div>
+      </div>
+
       <!-- Submit Buttons Section -->
       <div class="text-center">
         <!-- Draft Status Indicator -->
@@ -348,9 +404,12 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
-    // Get existing data from spec object - with proper null handling
+        // Get existing data from spec object - with proper null handling
+        // Get existing data from spec object - with proper null handling
     let existingCustomFields = [];
     let existingClinicalFields = [];
+    let existingAccessoriesFields = [];
+    let existingStartupFields = [];
     
     {% if spec and spec.custom_fields %}
       existingCustomFields = {{ spec.custom_fields|safe }};
@@ -358,6 +417,14 @@
     
     {% if spec and spec.clinical_applications %}
       existingClinicalFields = {{ spec.clinical_applications|safe }};
+    {% endif %}
+    
+    {% if spec and spec.accessories_required %}
+      existingAccessoriesFields = {{ spec.accessories_required|safe }};
+    {% endif %}
+    
+    {% if spec and spec.startup_consumables %}
+      existingStartupFields = {{ spec.startup_consumables|safe }};
     {% endif %}
 
     // ========================================
@@ -492,6 +559,108 @@
 
     addClinicalFieldBtn.addEventListener('click', () => {
       addClinicalFieldWithData('', '');
+    });
+
+    // ========================================
+    // ACCESSORIES REQUIRED
+    // ========================================
+    let accessoriesFieldCounter = 0;
+    const accessoriesFieldsContainer = document.getElementById('accessoriesFieldsContainer');
+    const addAccessoriesFieldBtn = document.getElementById('addAccessoriesField');
+
+    window.removeAccessoriesField = function(id) {
+      document.getElementById(`accessoriesField${id}`)?.remove();
+    };
+
+    function addAccessoriesFieldWithData(name, value) {
+      accessoriesFieldCounter++;
+      const fieldRow = document.createElement('div');
+      fieldRow.className = 'custom-field-row';
+      fieldRow.id = `accessoriesField${accessoriesFieldCounter}`;
+      
+      const escapedName = String(name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const escapedValue = String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      
+      fieldRow.innerHTML = `
+        <div class="row align-items-end">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Accessory/Application Name</label>
+            <input type="text" name="accessories_field_name[]" class="form-control" value="${escapedName}" placeholder="e.g., Ultrasound Gel for Cardiac Scans">
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Requirements/Specifications</label>
+            <input type="text" name="accessories_field_value[]" class="form-control" value="${escapedValue}" placeholder="e.g., Sterile, 250ml bottles">
+          </div>
+          <div class="col-md-2 mb-2">
+            <button type="button" class="btn btn-remove w-100" onclick="removeAccessoriesField(${accessoriesFieldCounter})">
+              Remove
+            </button>
+          </div>
+        </div>
+      `;
+      
+      accessoriesFieldsContainer.appendChild(fieldRow);
+    }
+
+    if (Array.isArray(existingAccessoriesFields) && existingAccessoriesFields.length > 0) {
+      existingAccessoriesFields.forEach(field => {
+        addAccessoriesFieldWithData(field.name || '', field.value || '');
+      });
+    }
+
+    addAccessoriesFieldBtn.addEventListener('click', () => {
+      addAccessoriesFieldWithData('', '');
+    });
+
+    // ========================================
+    // START-UP CONSUMABLES
+    // ========================================
+    let startupFieldCounter = 0;
+    const startupFieldsContainer = document.getElementById('startupFieldsContainer');
+    const addStartupFieldBtn = document.getElementById('addStartupField');
+
+    window.removeStartupField = function(id) {
+      document.getElementById(`startupField${id}`)?.remove();
+    };
+
+    function addStartupFieldWithData(name, value) {
+      startupFieldCounter++;
+      const fieldRow = document.createElement('div');
+      fieldRow.className = 'custom-field-row';
+      fieldRow.id = `startupField${startupFieldCounter}`;
+      
+      const escapedName = String(name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      const escapedValue = String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      
+      fieldRow.innerHTML = `
+        <div class="row align-items-end">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Consumable Name</label>
+            <input type="text" name="startup_field_name[]" class="form-control" value="${escapedName}" placeholder="e.g., Calibration Kit">
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Quantity/Specifications</label>
+            <input type="text" name="startup_field_value[]" class="form-control" value="${escapedValue}" placeholder="e.g., 1 set, includes standards">
+          </div>
+          <div class="col-md-2 mb-2">
+            <button type="button" class="btn btn-remove w-100" onclick="removeStartupField(${startupFieldCounter})">
+              Remove
+            </button>
+          </div>
+        </div>
+      `;
+      
+      startupFieldsContainer.appendChild(fieldRow);
+    }
+
+    if (Array.isArray(existingStartupFields) && existingStartupFields.length > 0) {
+      existingStartupFields.forEach(field => {
+        addStartupFieldWithData(field.name || '', field.value || '');
+      });
+    }
+
+    addStartupFieldBtn.addEventListener('click', () => {
+      addStartupFieldWithData('', '');
     });
 
     // ========================================
