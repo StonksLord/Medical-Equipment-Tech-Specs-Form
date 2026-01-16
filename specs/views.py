@@ -16,7 +16,7 @@ def spec_form_page1(request):
     Create a new technical specification.
     
     Supports both draft saves (AJAX) and final submissions.
-    Custom fields, clinical applications, and components are handled as JSON.
+    Custom fields, clinical applications, accessories, and components are handled as JSON.
     
     POST with 'save_as_draft=true' returns JSON, otherwise redirects to view page.
     """
@@ -40,6 +40,24 @@ def spec_form_page1(request):
         for name, value in zip(clinical_field_names, clinical_field_values):
             if name and value:
                 clinical_applications.append({'name': name, 'value': value})
+        
+        # Collect accessories required
+        accessories_required = []
+        accessories_field_names = request.POST.getlist('accessories_field_name[]')
+        accessories_field_values = request.POST.getlist('accessories_field_value[]')
+        
+        for name, value in zip(accessories_field_names, accessories_field_values):
+            if name and value:
+                accessories_required.append({'name': name, 'value': value})
+
+        # Collect startup consumables
+        startup_consumables = []
+        startup_field_names = request.POST.getlist('startup_field_name[]')
+        startup_field_values = request.POST.getlist('startup_field_value[]')
+        
+        for name, value in zip(startup_field_names, startup_field_values):
+            if name and value:
+                startup_consumables.append({'name': name, 'value': value})
         
         # Parse component hierarchy from JSON
         components_json = request.POST.get('components_data', '[]')
@@ -77,10 +95,16 @@ def spec_form_page1(request):
             model_picture=request.POST.get("model_picture", ""),
             custom_fields=custom_fields if custom_fields else None,
             clinical_applications=clinical_applications if clinical_applications else None,
-            clinical_remarks=request.POST.get("clinical_remarks", ""),
             components=components if components else None,
             cleaning_instruction=request.POST.get("cleaning_instruction", ""),
             product_demo_available=request.POST.get("product_demo_available", ""),
+            clinical_remarks=request.POST.get("clinical_remarks", ""),
+            accessories_required=accessories_required if accessories_required else None,
+            accessories_remarks=request.POST.get("accessories_remarks", ""),
+            startup_consumables=startup_consumables if startup_consumables else None,
+            startup_consumables_remarks=request.POST.get("startup_consumables_remarks", ""),
+            device_dimension=request.POST.get("device_dimension", ""),
+            device_weight=request.POST.get("device_weight", ""),
             is_draft=is_draft,
             draft_saved_at=timezone.now() if is_draft else None,
         )
@@ -130,6 +154,24 @@ def spec_form_page1_edit(request, spec_id):
             if name and value:
                 clinical_applications.append({'name': name, 'value': value})
         
+        # Collect accessories required
+        accessories_required = []
+        accessories_field_names = request.POST.getlist('accessories_field_name[]')
+        accessories_field_values = request.POST.getlist('accessories_field_value[]')
+        
+        for name, value in zip(accessories_field_names, accessories_field_values):
+            if name and value:
+                accessories_required.append({'name': name, 'value': value})
+
+        # Collect startup consumables
+        startup_consumables = []
+        startup_field_names = request.POST.getlist('startup_field_name[]')
+        startup_field_values = request.POST.getlist('startup_field_value[]')
+        
+        for name, value in zip(startup_field_names, startup_field_values):
+            if name and value:
+                startup_consumables.append({'name': name, 'value': value})
+        
         # Parse components
         components_json = request.POST.get('components_data', '[]')
         try:
@@ -169,6 +211,12 @@ def spec_form_page1_edit(request, spec_id):
         spec.components = components if components else None
         spec.cleaning_instruction = request.POST.get("cleaning_instruction", "")
         spec.product_demo_available = request.POST.get("product_demo_available", "")
+        spec.accessories_required = accessories_required if accessories_required else None
+        spec.accessories_remarks = request.POST.get("accessories_remarks", "")
+        spec.startup_consumables = startup_consumables if startup_consumables else None
+        spec.startup_consumables_remarks = request.POST.get("startup_consumables_remarks", "")
+        spec.device_dimension = request.POST.get("device_dimension", "")
+        spec.device_weight = request.POST.get("device_weight", "")
         spec.is_draft = is_draft
         
         if is_draft:
