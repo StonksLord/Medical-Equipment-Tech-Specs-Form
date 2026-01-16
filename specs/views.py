@@ -4,7 +4,7 @@ from .models import Specification
 import json
 
 def spec_form_page1(request):
-    # For creating NEW specs only
+    """Single page for creating new specifications"""
     if request.method == "POST":
         # Collect custom fields
         custom_fields = []
@@ -24,7 +24,14 @@ def spec_form_page1(request):
             if name and value:
                 clinical_applications.append({'name': name, 'value': value})
         
-        # Create new specification
+        # Get components data from hidden input
+        components_json = request.POST.get('components_data', '[]')
+        try:
+            components = json.loads(components_json) if components_json else []
+        except json.JSONDecodeError:
+            components = []
+        
+        # Create new specification with all data
         spec = Specification.objects.create(
             umdns_number=request.POST.get("umdns_number"),
             umdns_term=request.POST.get("umdns_term"),
@@ -54,15 +61,20 @@ def spec_form_page1(request):
             custom_fields=custom_fields if custom_fields else None,
             clinical_applications=clinical_applications if clinical_applications else None,
             clinical_remarks=request.POST.get("clinical_remarks", ""),
+            # Page 2 fields now included
+            components=components if components else None,
+            cleaning_instruction=request.POST.get("cleaning_instruction", ""),
+            product_demo_available=request.POST.get("product_demo_available", ""),
         )
         
-        return redirect("spec_form_page2", spec_id=spec.pk)
+        # Go directly to view page after creation
+        return redirect("view_spec", pk=spec.pk)
 
     return render(request, "spec_form_page1.html", {"spec": None})
 
 
 def spec_form_page1_edit(request, spec_id):
-    # For EDITING existing specs
+    """Single page for editing existing specifications"""
     spec = get_object_or_404(Specification, pk=spec_id)
     
     if request.method == "POST":
@@ -84,7 +96,14 @@ def spec_form_page1_edit(request, spec_id):
             if name and value:
                 clinical_applications.append({'name': name, 'value': value})
         
-        # Update existing specification
+        # Get components data from hidden input
+        components_json = request.POST.get('components_data', '[]')
+        try:
+            components = json.loads(components_json) if components_json else []
+        except json.JSONDecodeError:
+            components = []
+        
+        # Update all fields
         spec.umdns_number = request.POST.get("umdns_number")
         spec.umdns_term = request.POST.get("umdns_term")
         spec.total_quantity = request.POST.get("total_quantity")
@@ -113,47 +132,24 @@ def spec_form_page1_edit(request, spec_id):
         spec.custom_fields = custom_fields if custom_fields else None
         spec.clinical_applications = clinical_applications if clinical_applications else None
         spec.clinical_remarks = request.POST.get("clinical_remarks", "")
-        spec.save()
-        
-        return redirect("spec_form_page2", spec_id=spec.pk)
-
-    return render(request, "spec_form_page1.html", {"spec": spec})
-
-
-def spec_form_page2(request, spec_id):
-    spec = get_object_or_404(Specification, pk=spec_id)
-    
-    if request.method == "POST":
-        # Get the components data from the hidden input
-        components_json = request.POST.get('components_data', '[]')
-        
-        try:
-            components = json.loads(components_json) if components_json else []
-        except json.JSONDecodeError:
-            components = []
-        
-        # Update the specification with page 2 data
+        # Page 2 fields
         spec.components = components if components else None
         spec.cleaning_instruction = request.POST.get("cleaning_instruction", "")
         spec.product_demo_available = request.POST.get("product_demo_available", "")
         spec.save()
         
-        # Check if user wants to go back to page 1
-        if 'save_and_back' in request.POST:
-            return redirect('spec_form_page1_edit', spec_id=spec.pk)
-        
-        # Otherwise complete and go to view page
+        # Go directly to view page after editing
         return redirect("view_spec", pk=spec.pk)
-    
-    return render(request, "spec_form_page2.html", {"spec": spec})
+
+    return render(request, "spec_form_page1.html", {"spec": spec})
 
 
+# Keep these views as they are
 def spec_list(request):
     """View all specifications with search functionality"""
     query = request.GET.get('q', '')
     
     if query:
-        # Search by UMDNS number or UMDNS term (case-insensitive)
         specs = Specification.objects.filter(
             Q(umdns_number__icontains=query) | 
             Q(umdns_term__icontains=query)
@@ -178,5 +174,4 @@ def delete_spec(request, pk):
         spec.delete()
         return redirect("spec_list")
     
-    # If GET request, show confirmation page
     return render(request, "delete_spec.html", {"spec": spec})
