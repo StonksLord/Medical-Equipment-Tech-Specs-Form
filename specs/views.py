@@ -1,11 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import JsonResponse
 from django.db.models import Q
+from django.utils import timezone
 from .models import Specification
 import json
 
 def spec_form_page1(request):
     """Single page for creating new specifications"""
     if request.method == "POST":
+        # Check if this is a draft save or final submission
+        is_draft = request.POST.get('save_as_draft') == 'true'
+        
         # Collect custom fields
         custom_fields = []
         custom_field_names = request.POST.getlist('custom_field_name[]')
@@ -33,19 +38,19 @@ def spec_form_page1(request):
         
         # Create new specification with all data
         spec = Specification.objects.create(
-            umdns_number=request.POST.get("umdns_number"),
-            umdns_term=request.POST.get("umdns_term"),
-            total_quantity=request.POST.get("total_quantity"),
-            location_quantity=request.POST.get("location_quantity"),
-            description=request.POST.get("description"),
+            umdns_number=request.POST.get("umdns_number") or 0,
+            umdns_term=request.POST.get("umdns_term") or "",
+            total_quantity=request.POST.get("total_quantity") or 0,
+            location_quantity=request.POST.get("location_quantity") or "",
+            description=request.POST.get("description") or "",
             general_remarks=request.POST.get("general_remarks", ""),
-            manufacturer_name=request.POST.get("manufacturer_name"),
-            brand=request.POST.get("brand"),
-            model_name=request.POST.get("model_name"),
-            year_first_production=request.POST.get("year_first_production"),
-            expected_eol=request.POST.get("expected_eol"),
-            brochure=request.POST.get("brochure"),
-            instruction_for_use=request.POST.get("instruction_for_use"),
+            manufacturer_name=request.POST.get("manufacturer_name") or "",
+            brand=request.POST.get("brand") or "",
+            model_name=request.POST.get("model_name") or "",
+            year_first_production=request.POST.get("year_first_production") or "",
+            expected_eol=request.POST.get("expected_eol") or "",
+            brochure=request.POST.get("brochure") or "",
+            instruction_for_use=request.POST.get("instruction_for_use") or "",
             device_remarks=request.POST.get("device_remarks", ""),
             has_mda="has_mda" in request.POST,
             mda_license=request.POST.get("mda_license", ""),
@@ -61,14 +66,24 @@ def spec_form_page1(request):
             custom_fields=custom_fields if custom_fields else None,
             clinical_applications=clinical_applications if clinical_applications else None,
             clinical_remarks=request.POST.get("clinical_remarks", ""),
-            # Page 2 fields now included
             components=components if components else None,
             cleaning_instruction=request.POST.get("cleaning_instruction", ""),
             product_demo_available=request.POST.get("product_demo_available", ""),
+            is_draft=is_draft,
+            draft_saved_at=timezone.now() if is_draft else None,
         )
         
-        # Go directly to view page after creation
-        return redirect("view_spec", pk=spec.pk)
+        if is_draft:
+            # Return JSON for AJAX request
+            return JsonResponse({
+                'success': True,
+                'spec_id': spec.pk,
+                'message': 'Draft saved successfully',
+                'saved_at': spec.draft_saved_at.strftime('%H:%M:%S')
+            })
+        else:
+            # Go to view page after final submission
+            return redirect("view_spec", pk=spec.pk)
 
     return render(request, "spec_form_page1.html", {"spec": None})
 
@@ -78,6 +93,9 @@ def spec_form_page1_edit(request, spec_id):
     spec = get_object_or_404(Specification, pk=spec_id)
     
     if request.method == "POST":
+        # Check if this is a draft save or final submission
+        is_draft = request.POST.get('save_as_draft') == 'true'
+        
         # Collect custom fields
         custom_fields = []
         custom_field_names = request.POST.getlist('custom_field_name[]')
@@ -104,19 +122,19 @@ def spec_form_page1_edit(request, spec_id):
             components = []
         
         # Update all fields
-        spec.umdns_number = request.POST.get("umdns_number")
-        spec.umdns_term = request.POST.get("umdns_term")
-        spec.total_quantity = request.POST.get("total_quantity")
-        spec.location_quantity = request.POST.get("location_quantity")
-        spec.description = request.POST.get("description")
+        spec.umdns_number = request.POST.get("umdns_number") or 0
+        spec.umdns_term = request.POST.get("umdns_term") or ""
+        spec.total_quantity = request.POST.get("total_quantity") or 0
+        spec.location_quantity = request.POST.get("location_quantity") or ""
+        spec.description = request.POST.get("description") or ""
         spec.general_remarks = request.POST.get("general_remarks", "")
-        spec.manufacturer_name = request.POST.get("manufacturer_name")
-        spec.brand = request.POST.get("brand")
-        spec.model_name = request.POST.get("model_name")
-        spec.year_first_production = request.POST.get("year_first_production")
-        spec.expected_eol = request.POST.get("expected_eol")
-        spec.brochure = request.POST.get("brochure")
-        spec.instruction_for_use = request.POST.get("instruction_for_use")
+        spec.manufacturer_name = request.POST.get("manufacturer_name") or ""
+        spec.brand = request.POST.get("brand") or ""
+        spec.model_name = request.POST.get("model_name") or ""
+        spec.year_first_production = request.POST.get("year_first_production") or ""
+        spec.expected_eol = request.POST.get("expected_eol") or ""
+        spec.brochure = request.POST.get("brochure") or ""
+        spec.instruction_for_use = request.POST.get("instruction_for_use") or ""
         spec.device_remarks = request.POST.get("device_remarks", "")
         spec.has_mda = "has_mda" in request.POST
         spec.mda_license = request.POST.get("mda_license", "")
@@ -132,22 +150,35 @@ def spec_form_page1_edit(request, spec_id):
         spec.custom_fields = custom_fields if custom_fields else None
         spec.clinical_applications = clinical_applications if clinical_applications else None
         spec.clinical_remarks = request.POST.get("clinical_remarks", "")
-        # Page 2 fields
         spec.components = components if components else None
         spec.cleaning_instruction = request.POST.get("cleaning_instruction", "")
         spec.product_demo_available = request.POST.get("product_demo_available", "")
+        spec.is_draft = is_draft
+        if is_draft:
+            spec.draft_saved_at = timezone.now()
         spec.save()
         
-        # Go directly to view page after editing
-        return redirect("view_spec", pk=spec.pk)
+        if is_draft:
+            # Return JSON for AJAX request
+            return JsonResponse({
+                'success': True,
+                'spec_id': spec.pk,
+                'message': 'Draft saved successfully',
+                'saved_at': spec.draft_saved_at.strftime('%H:%M:%S')
+            })
+        else:
+            # Go to view page after final submission
+            spec.is_draft = False
+            spec.save()
+            return redirect("view_spec", pk=spec.pk)
 
     return render(request, "spec_form_page1.html", {"spec": spec})
 
 
-# Keep these views as they are
 def spec_list(request):
     """View all specifications with search functionality"""
     query = request.GET.get('q', '')
+    show_drafts = request.GET.get('drafts', '') == 'true'
     
     if query:
         specs = Specification.objects.filter(
@@ -157,9 +188,14 @@ def spec_list(request):
     else:
         specs = Specification.objects.all().order_by('-created_at')
     
+    # Only filter by draft status if specifically requested
+    if show_drafts:
+        specs = specs.filter(is_draft=True)
+    
     return render(request, "spec_list.html", {
         "specs": specs,
-        "query": query
+        "query": query,
+        "show_drafts": show_drafts
     })
 
 def view_spec(request, pk):
