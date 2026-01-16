@@ -1,0 +1,755 @@
+<!doctype html>
+<html>
+<head>
+  <title>View Specification - {{ spec.umdns_term }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { 
+      background-color: #f8f9fa; 
+    }
+    
+    .spec-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 15px;
+    }
+    
+    .spec-header {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    
+    .spec-section {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      color: #0d6efd;
+      border-bottom: 2px solid #0d6efd;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+    
+    .field-group {
+      margin-bottom: 15px;
+    }
+    
+    .field-label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 5px;
+    }
+    
+    .field-value {
+      color: #212529;
+      padding: 8px 12px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      border-left: 3px solid #0d6efd;
+    }
+    
+    .badge-draft {
+      background: #ffc107;
+      color: #000;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.9rem;
+    }
+    
+    .component-tree {
+      margin-left: 20px;
+      border-left: 2px solid #dee2e6;
+      padding-left: 15px;
+    }
+    
+    .component-item {
+      margin-bottom: 15px;
+    }
+    
+    /* ========================================
+       COMPARISON PANEL STYLES
+       ======================================== */
+    
+    #comparisonPanel {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 450px;
+      height: 100vh;
+      background: white;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+      transition: right 0.3s ease;
+      z-index: 1050;
+      display: flex;
+      flex-direction: column;
+      min-width: 350px;
+      max-width: 80vw;
+    }
+    
+    #comparisonPanel.open {
+      right: 0;
+    }
+
+    #resizeHandle {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 5px;
+      height: 100%;
+      cursor: ew-resize;
+      background: transparent;
+      z-index: 1051;
+    }
+    
+    #resizeHandle:hover {
+      background: #0d6efd;
+      opacity: 0.5;
+    }
+    
+    #resizeHandle:active {
+      background: #0d6efd;
+      opacity: 0.8;
+    }
+    
+    #comparisonToggle {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #0d6efd;
+      color: white;
+      border: none;
+      border-radius: 8px 0 0 8px;
+      padding: 15px 10px;
+      writing-mode: vertical-rl;
+      cursor: pointer;
+      z-index: 1049;
+      font-weight: bold;
+      box-shadow: -2px 0 5px rgba(0,0,0,0.2);
+      transition: right 0.3s ease;
+    }
+    
+    #comparisonToggle:hover {
+      background: #0b5ed7;
+    }
+    
+    .comparison-header {
+      padding: 20px;
+      border-bottom: 2px solid #dee2e6;
+      background: #f8f9fa;
+    }
+    
+    .comparison-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    
+    .comparison-table th,
+    .comparison-table td {
+      border: 1px solid #dee2e6;
+      padding: 8px;
+      font-size: 13px;
+    }
+    
+    .comparison-table th:first-child,
+    .comparison-table td:first-child {
+      min-width: 150px;
+      width: 150px;
+      max-width: 150px;
+    }
+    
+    .comparison-table th {
+      background: #f8f9fa;
+      font-weight: 600;
+      text-align: left;
+    }
+    
+    .comparison-table .view-cell {
+      padding: 8px;
+      min-height: 20px;
+      background: #f8f9fa;
+      border-radius: 3px;
+    }
+    
+    .comparison-footer {
+      padding: 15px 20px;
+      border-top: 1px solid #dee2e6;
+      background: #f8f9fa;
+    }
+    
+    @media (max-width: 768px) {
+      #comparisonPanel {
+        width: 100%;
+        right: -100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="spec-container">
+    <!-- Header -->
+    <div class="spec-header">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h1 class="mb-2">{{ spec.umdns_term }}</h1>
+          <p class="text-muted mb-0">UMDNS #{{ spec.umdns_number }}</p>
+        </div>
+        {% if spec.is_draft %}
+        <span class="badge-draft">📝 DRAFT</span>
+        {% endif %}
+      </div>
+      
+      <div class="d-flex gap-2 mt-3">
+        <a href="/list/" class="btn btn-outline-secondary">← Back to List</a>
+        <a href="/edit/{{ spec.pk }}/" class="btn btn-primary">✏️ Edit</a>
+        <a href="/delete/{{ spec.pk }}/" class="btn btn-danger">🗑️ Delete</a>
+      </div>
+    </div>
+
+    <!-- General Information -->
+    <div class="spec-section">
+      <h3 class="section-title">General Information</h3>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Total Quantity</div>
+            <div class="field-value">{{ spec.total_quantity }}</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Location & Quantity</div>
+            <div class="field-value">{{ spec.location_quantity|default:"-" }}</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="field-group">
+        <div class="field-label">Description</div>
+        <div class="field-value">{{ spec.description|default:"-" }}</div>
+      </div>
+      
+      {% if spec.general_remarks %}
+      <div class="field-group">
+        <div class="field-label">Remarks</div>
+        <div class="field-value">{{ spec.general_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Custom Fields -->
+    {% if spec.custom_fields %}
+    <div class="spec-section">
+      <h3 class="section-title">Additional Fields</h3>
+      {% for field in spec.custom_fields %}
+      <div class="field-group">
+        <div class="field-label">{{ field.name }}</div>
+        <div class="field-value">{{ field.value }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Device Information -->
+    <div class="spec-section">
+      <h3 class="section-title">Device Information</h3>
+      
+      <div class="row">
+        <div class="col-md-4">
+          <div class="field-group">
+            <div class="field-label">Manufacturer</div>
+            <div class="field-value">{{ spec.manufacturer_name|default:"-" }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="field-group">
+            <div class="field-label">Brand</div>
+            <div class="field-value">{{ spec.brand|default:"-" }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="field-group">
+            <div class="field-label">Model Name</div>
+            <div class="field-value">{{ spec.model_name|default:"-" }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Year of First Production</div>
+            <div class="field-value">{{ spec.year_first_production|default:"-" }}</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Expected End of Life</div>
+            <div class="field-value">{{ spec.expected_eol|default:"-" }}</div>
+          </div>
+        </div>
+      </div>
+
+      {% if spec.brochure %}
+      <div class="field-group">
+        <div class="field-label">Brochure</div>
+        <div class="field-value">{{ spec.brochure }}</div>
+      </div>
+      {% endif %}
+
+      {% if spec.instruction_for_use %}
+      <div class="field-group">
+        <div class="field-label">Instruction for Use</div>
+        <div class="field-value">{{ spec.instruction_for_use }}</div>
+      </div>
+      {% endif %}
+
+      {% if spec.device_remarks %}
+      <div class="field-group">
+        <div class="field-label">Device Remarks</div>
+        <div class="field-value">{{ spec.device_remarks }}</div>
+      </div>
+      {% endif %}
+
+      {% if spec.model_picture %}
+      <div class="field-group">
+        <div class="field-label">Model Picture</div>
+        <div class="field-value">{{ spec.model_picture }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Regulatory Information -->
+    <div class="spec-section">
+      <h3 class="section-title">Regulatory & Compliance</h3>
+      
+      {% if spec.has_mda %}
+      <div class="field-group">
+        <div class="field-label">✓ MDA License</div>
+        <div class="field-value">{{ spec.mda_license }}</div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_fda %}
+      <div class="field-group">
+        <div class="field-label">✓ FDA Clearance</div>
+        <div class="field-value">{{ spec.fda_clearance }}</div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_nea %}
+      <div class="field-group">
+        <div class="field-label">✓ NEA Standards</div>
+        <div class="field-value">{{ spec.nea_standards }}</div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_moh %}
+      <div class="field-group">
+        <div class="field-label">✓ MOH Guidelines</div>
+        <div class="field-value">{{ spec.moh_guidelines }}</div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_auth_letter %}
+      <div class="field-group">
+        <div class="field-label">✓ Authorization Letter</div>
+        <div class="field-value">{{ spec.auth_letter }}</div>
+      </div>
+      {% endif %}
+
+      {% if not spec.has_mda and not spec.has_fda and not spec.has_nea and not spec.has_moh and not spec.has_auth_letter %}
+      <p class="text-muted">No regulatory information provided</p>
+      {% endif %}
+    </div>
+
+    <!-- Clinical Applications -->
+    {% if spec.clinical_applications %}
+    <div class="spec-section">
+      <h3 class="section-title">Clinical Applications/Procedures</h3>
+      {% for app in spec.clinical_applications %}
+      <div class="field-group">
+        <div class="field-label">{{ app.name }}</div>
+        <div class="field-value">{{ app.value }}</div>
+      </div>
+      {% endfor %}
+      
+      {% if spec.clinical_remarks %}
+      <div class="field-group mt-3">
+        <div class="field-label">Remarks</div>
+        <div class="field-value">{{ spec.clinical_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Components & Specifications -->
+    {% if spec.components %}
+    <div class="spec-section">
+      <h3 class="section-title">Components & Specifications</h3>
+      {% for component in spec.components %}
+      <div class="component-item">
+        <div class="field-label">📦 {{ component.name }}</div>
+        <div class="field-value mb-2">{{ component.description|default:"-" }}</div>
+        
+        {% if component.subcomponents %}
+        <div class="component-tree">
+          {% for sub in component.subcomponents %}
+          <div class="component-item">
+            <div class="field-label">📋 {{ sub.name }}</div>
+            <div class="field-value mb-2">{{ sub.description|default:"-" }}</div>
+            
+            {% if sub.subsubcomponents %}
+            <div class="component-tree">
+              {% for subsub in sub.subsubcomponents %}
+              <div class="field-group">
+                <div class="field-label">• {{ subsub.name }}</div>
+                <div class="field-value">{{ subsub.description|default:"-" }}</div>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <div class="row mt-4">
+        {% if spec.cleaning_instruction %}
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Cleaning Instruction/Guideline</div>
+            <div class="field-value">{{ spec.cleaning_instruction }}</div>
+          </div>
+        </div>
+        {% endif %}
+        
+        {% if spec.product_demo_available %}
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Product Demo Available</div>
+            <div class="field-value">{{ spec.product_demo_available }}</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Accessories Required -->
+    {% if spec.accessories_required %}
+    <div class="spec-section">
+      <h3 class="section-title">Accessories Required</h3>
+      {% for accessory in spec.accessories_required %}
+      <div class="field-group">
+        <div class="field-label">{{ accessory.name }}</div>
+        <div class="field-value">{{ accessory.value }}</div>
+      </div>
+      {% endfor %}
+      
+      {% if spec.accessories_remarks %}
+      <div class="field-group mt-3">
+        <div class="field-label">Others</div>
+        <div class="field-value">{{ spec.accessories_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Start-Up Consumables -->
+    {% if spec.startup_consumables %}
+    <div class="spec-section">
+      <h3 class="section-title">Start-Up Consumables</h3>
+      {% for consumable in spec.startup_consumables %}
+      <div class="field-group">
+        <div class="field-label">{{ consumable.name }}</div>
+        <div class="field-value">{{ consumable.value }}</div>
+      </div>
+      {% endfor %}
+      
+      {% if spec.startup_consumables_remarks %}
+      <div class="field-group mt-3">
+        <div class="field-label">Others</div>
+        <div class="field-value">{{ spec.startup_consumables_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Device Physical Attributes -->
+    {% if spec.device_dimension or spec.device_weight %}
+    <div class="spec-section">
+      <h3 class="section-title">Device Physical Attributes</h3>
+      <div class="row">
+        {% if spec.device_dimension %}
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Maximum Unit Dimension H x W x D, mm</div>
+            <div class="field-value">{{ spec.device_dimension }}</div>
+          </div>
+        </div>
+        {% endif %}
+        
+        {% if spec.device_weight %}
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Weight, Kg</div>
+            <div class="field-value">{{ spec.device_weight }}</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Metadata -->
+    <div class="spec-section">
+      <h3 class="section-title">Metadata</h3>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Created At</div>
+            <div class="field-value">{{ spec.created_at|date:"F j, Y g:i A" }}</div>
+          </div>
+        </div>
+        {% if spec.draft_saved_at %}
+        <div class="col-md-6">
+          <div class="field-group">
+            <div class="field-label">Last Saved (Draft)</div>
+            <div class="field-value">{{ spec.draft_saved_at|date:"F j, Y g:i A" }}</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Panel (Read-Only) -->
+  <button id="comparisonToggle" type="button">
+    📊 COMPARISON TABLE
+  </button>
+  
+  <div id="comparisonPanel">
+    <div id="resizeHandle"></div>
+    <div class="comparison-header">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Comparison Table</h5>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="closeComparison">
+          ✕
+        </button>
+      </div>
+      <small class="text-muted">📖 View-only mode - Comparing specifications</small>
+    </div>
+    
+    <div class="comparison-content">
+      <div class="alert alert-info" role="alert">
+        <small>🔒 This is a read-only view of your saved comparison table. To edit, go to the form page.</small>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="comparison-table" id="comparisonTable">
+          <thead>
+            <tr id="compTableHeader">
+              <th style="width: 150px;">
+                <div class="view-cell">Specification</div>
+              </th>
+              <th>
+                <div class="view-cell">Value 1</div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="compTableBody">
+            <tr>
+              <td>
+                <div class="view-cell">-</div>
+              </td>
+              <td>
+                <div class="view-cell">-</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="text-center text-muted" id="emptyState">
+        <small>No comparison data available</small>
+      </div>
+    </div>
+    
+    <div class="comparison-footer">
+      <small class="text-muted">
+        💡 Comparison data is stored locally in your browser
+      </small>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ========================================
+    // COMPARISON PANEL (READ-ONLY MODE)
+    // ========================================
+    
+    const comparisonPanel = document.getElementById('comparisonPanel');
+    const comparisonToggle = document.getElementById('comparisonToggle');
+    const closeComparison = document.getElementById('closeComparison');
+    const compTableHeader = document.getElementById('compTableHeader');
+    const compTableBody = document.getElementById('compTableBody');
+    
+    // Toggle panel open/close
+    comparisonToggle.addEventListener('click', () => {
+      const currentWidth = comparisonPanel.offsetWidth;
+      
+      if (comparisonPanel.classList.contains('open')) {
+        comparisonPanel.classList.remove('open');
+        comparisonPanel.style.right = `-${currentWidth}px`;
+        comparisonToggle.style.right = '0px';
+      } else {
+        comparisonPanel.classList.add('open');
+        comparisonPanel.style.right = '0px';
+        comparisonToggle.style.right = `${currentWidth}px`;
+      }
+    });
+    
+    closeComparison.addEventListener('click', () => {
+      const currentWidth = comparisonPanel.offsetWidth;
+      comparisonPanel.classList.remove('open');
+      comparisonPanel.style.right = `-${currentWidth}px`;
+      comparisonToggle.style.right = '0px';
+    });
+    
+    // Load comparison data from localStorage (READ-ONLY)
+    function loadComparisonData() {
+      const savedData = localStorage.getItem('comparisonTableData');
+      if (!savedData) {
+        document.getElementById('emptyState').style.display = 'block';
+        return;
+      }
+      
+      try {
+        const data = JSON.parse(savedData);
+        
+        document.getElementById('emptyState').style.display = 'none';
+        
+        compTableHeader.innerHTML = '';
+        compTableBody.innerHTML = '';
+        
+        data.headers.forEach((headerText, index) => {
+          const th = document.createElement('th');
+          if (index === 0) {
+            th.style.width = '150px';
+          }
+          th.innerHTML = `<div class="view-cell">${escapeHtml(headerText)}</div>`;
+          compTableHeader.appendChild(th);
+        });
+        
+        data.rows.forEach(rowData => {
+          const tr = document.createElement('tr');
+          rowData.forEach((cellValue) => {
+            const td = document.createElement('td');
+            td.innerHTML = `<div class="view-cell">${escapeHtml(cellValue) || '-'}</div>`;
+            tr.appendChild(td);
+          });
+          compTableBody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('Error loading comparison data:', e);
+      }
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    loadComparisonData();
+
+    // ========================================
+    // RESIZABLE COMPARISON PANEL
+    // ========================================
+    
+    const resizeHandle = document.getElementById('resizeHandle');
+    let isResizing = false;
+    let lastDownX = 0;
+    
+    resizeHandle.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      lastDownX = e.clientX;
+      document.body.style.cursor = 'ew-resize';
+      document.body.style.userSelect = 'none';
+      
+      comparisonPanel.style.transition = 'none';
+      e.stopPropagation();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+      if (!isResizing) return;
+      
+      const deltaX = lastDownX - e.clientX;
+      const currentWidth = comparisonPanel.offsetWidth;
+      const newWidth = currentWidth + deltaX;
+      
+      const minWidth = 350;
+      const maxWidth = window.innerWidth * 0.8;
+      
+      if (newWidth >= minWidth && newWidth <= maxWidth) {
+        comparisonPanel.style.width = `${newWidth}px`;
+        
+        if (comparisonPanel.classList.contains('open')) {
+          comparisonPanel.style.right = '0px';
+          comparisonToggle.style.right = `${newWidth}px`;
+        } else {
+          comparisonPanel.style.right = `-${newWidth}px`;
+          comparisonToggle.style.right = '0px';
+        }
+        
+        lastDownX = e.clientX;
+        localStorage.setItem('comparisonPanelWidth', newWidth);
+      }
+    });
+    
+    document.addEventListener('mouseup', () => {
+      if (isResizing) {
+        isResizing = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        
+        setTimeout(() => {
+          comparisonPanel.style.transition = 'right 0.3s ease';
+        }, 50);
+      }
+    });
+    
+    const savedWidth = localStorage.getItem('comparisonPanelWidth');
+    if (savedWidth) {
+      const width = parseInt(savedWidth);
+      const minWidth = 350;
+      const maxWidth = window.innerWidth * 0.8;
+      
+      if (width >= minWidth && width <= maxWidth) {
+        comparisonPanel.style.width = `${width}px`;
+        comparisonPanel.style.right = `-${width}px`;
+      }
+    }
+  </script>
+</body>
+</html>
