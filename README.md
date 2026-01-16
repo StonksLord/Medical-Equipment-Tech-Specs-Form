@@ -122,11 +122,12 @@ UITest/
 |-----|------|-------------|
 | `/` | spec_form_page1 | Create new spec (Page 1) |
 | `/edit/<id>/` | spec_form_page1_edit | Edit existing spec (Page 1) |
-| `/page2/<id>/` | spec_form_page2 | Page 2 (Components) |
 | `/list/` | spec_list | View all specs with search |
 | `/view/<id>/` | view_spec | View single spec details |
 | `/delete/<id>/` | delete_spec | Delete confirmation |
 | `/admin/` | Django Admin | Admin panel |
+Archived
+| `/page2/<id>/` | spec_form_page2 | Page 2 (Components) |
 
 ## Contributing
 1. Create a new branch (`git checkout -b feature/your-feature`)
