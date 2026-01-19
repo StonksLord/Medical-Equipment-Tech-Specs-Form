@@ -1,0 +1,116 @@
+<!-- Comparison Panel Toggle Button -->
+<button id="comparisonToggle" type="button">
+  📊 COMPARISON TABLE
+</button>
+
+<!-- Comparison Panel -->
+<div id="comparisonPanel" data-mode="{{ panel_mode|default:'edit' }}">
+  <div id="resizeHandle"></div>
+  
+  <div class="comparison-header">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h5 class="mb-0">Comparison Table</h5>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="closeComparison">
+        ✕
+      </button>
+    </div>
+    <small class="text-muted" id="panelSubtitle">
+      {% if panel_mode == 'view' %}
+        📖 View-only mode - Comparing specifications
+      {% else %}
+        Add rows and columns to compare models
+      {% endif %}
+    </small>
+  </div>
+  
+  <div class="comparison-content">
+    {% if panel_mode == 'view' %}
+    <!-- Read-only mode info -->
+    <div class="alert alert-info" role="alert">
+      <small>🔒 This is a read-only view of your saved comparison table. To edit, go to the form page.</small>
+    </div>
+    {% else %}
+    <!-- Edit mode buttons -->
+    <div class="mb-3">
+      <div class="d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-primary" id="addCompRow">
+          + Add Row
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" id="addCompColumn">
+          + Add Column
+        </button>
+      </div>
+    </div>
+    {% endif %}
+    
+    <div class="table-responsive">
+      <table class="comparison-table" id="comparisonTable">
+        <thead>
+          <tr id="compTableHeader">
+            <th style="width: 150px;">
+              {% if panel_mode == 'view' %}
+              <div class="view-cell">Specification</div>
+              {% else %}
+              <input type="text" placeholder="Specification" value="Specification">
+              {% endif %}
+            </th>
+            <th>
+              {% if panel_mode == 'view' %}
+              <div class="view-cell">Value 1</div>
+              {% else %}
+              <input type="text" placeholder="Value 1" value="Value 1">
+              <div class="cell-actions">
+                <button type="button" class="btn btn-danger btn-sm" onclick="window.removeCompColumn(1)">Remove</button>
+              </div>
+              {% endif %}
+            </th>
+          </tr>
+        </thead>
+        <tbody id="compTableBody">
+          <tr>
+            <td>
+              {% if panel_mode == 'view' %}
+              <div class="view-cell">-</div>
+              {% else %}
+              <input type="text" placeholder="Enter specification name">
+              {% endif %}
+            </td>
+            <td>
+              {% if panel_mode == 'view' %}
+              <div class="view-cell">-</div>
+              {% else %}
+              <textarea rows="2" placeholder="Enter value"></textarea>
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    {% if panel_mode == 'view' %}
+    <div class="text-center text-muted" id="emptyState" style="display: none;">
+      <small>No comparison data available</small>
+    </div>
+    {% endif %}
+  </div>
+  
+  <div class="comparison-footer">
+    {% if panel_mode == 'view' %}
+    <small class="text-muted">
+      💡 Comparison data is stored locally in your browser
+    </small>
+    {% else %}
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-sm btn-outline-danger" id="clearComparison">
+        Clear All
+      </button>
+      <button type="button" class="btn btn-sm btn-success" id="saveComparison">
+        💾 Save to Storage
+      </button>
+    </div>
+    <small class="text-muted d-block mt-2">
+      Data saved locally in your browser
+    </small>
+    {% endif %}
+  </div>
+</div>
