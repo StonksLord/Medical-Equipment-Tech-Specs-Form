@@ -6,12 +6,13 @@
 #comparisonPanel {
   position: fixed;
   top: 0;
-  right: -450px;
+  right: 0;
   width: 450px;
   height: 100vh;
   background: white;
   box-shadow: -2px 0 10px rgba(0,0,0,0.3);
-  transition: right 0.3s ease;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
   z-index: 1050;
   display: flex;
   flex-direction: column;
@@ -21,10 +22,10 @@
 }
 
 #comparisonPanel.open {
-  right: 0 !important;
+  transform: translateX(0); /* Slide in */
 }
 
-/* Resize handle */
+/* Resize handle - visible in both modes */
 #resizeHandle {
   position: absolute;
   left: 0;
@@ -32,24 +33,19 @@
   width: 5px;
   height: 100%;
   cursor: ew-resize;
-  background: transparent;
+  background: rgba(13, 110, 253, 0.3);
   z-index: 1051;
+  transition: background 0.2s;
 }
 
 #resizeHandle:hover {
-  background: #0d6efd;
-  opacity: 0.5;
+  background: rgba(13, 110, 253, 0.6);
+  width: 8px;
 }
 
-#resizeHandle:active {
-  background: #0d6efd;
-  opacity: 0.8;
-}
-
-/* Toggle button - uses calc() to follow panel */
+/* Toggle button */
 #comparisonToggle {
   position: fixed;
-  /* Default position when panel is closed */
   right: 0;
   top: 50%;
   transform: translateY(-50%);
@@ -63,18 +59,11 @@
   z-index: 1049;
   font-weight: bold;
   box-shadow: -2px 0 5px rgba(0,0,0,0.2);
-  transition: right 0.3s ease;
+  transition: right 0.3s ease, transform 0.3s ease;
 }
 
 #comparisonToggle:hover {
   background: #0b5ed7;
-}
-
-/* When panel is open, button moves with it using CSS custom property */
-#comparisonPanel.open ~ #comparisonToggle,
-#comparisonToggle.panel-open {
-  /* This will be set inline by resize handler, falls back to default */
-  right: var(--panel-width, 450px);
 }
 
 /* Panel header */
@@ -221,10 +210,14 @@
   }
   
   #comparisonPanel.open {
-    right: 0 !important;
+    right: 0;
   }
   
-  #comparisonToggle.panel-open {
-    right: 100%;
+  #comparisonToggle {
+    display: none;
+  }
+  
+  #resizeHandle {
+    display: none;
   }
 }

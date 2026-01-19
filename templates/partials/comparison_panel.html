@@ -27,7 +27,7 @@
     {% if panel_mode == 'view' %}
     <!-- Read-only mode info -->
     <div class="alert alert-info" role="alert">
-      <small>🔒 This is a read-only view of your saved comparison table. To edit, go to the form page.</small>
+      <small>🔒 This is a read-only view. To edit, click the Edit button.</small>
     </div>
     {% else %}
     <!-- Edit mode buttons -->
@@ -97,7 +97,7 @@
   <div class="comparison-footer">
     {% if panel_mode == 'view' %}
     <small class="text-muted">
-      💡 Comparison data is stored locally in your browser
+      💡 Comparison data is saved in the database
     </small>
     {% else %}
     <div class="d-flex gap-2">
@@ -105,11 +105,11 @@
         Clear All
       </button>
       <button type="button" class="btn btn-sm btn-success" id="saveComparison">
-        💾 Save to Storage
+        💾 Preview Save
       </button>
     </div>
     <small class="text-muted d-block mt-2">
-      Data saved locally in your browser
+      Data will be saved to database when you submit the form
     </small>
     {% endif %}
   </div>

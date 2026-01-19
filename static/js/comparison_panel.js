@@ -1,392 +1,369 @@
+/**
+ * Comparison Panel for Technical Specifications
+ * Stores data in database (no localStorage)
+ */
+
 // ========================================
-// COMPARISON PANEL MODULE
+// GLOBAL VARIABLES
 // ========================================
 
-const ComparisonPanel = (function() {
-  // Panel mode: 'edit' or 'view'
-  let panelMode = 'edit';
+let columnCount = 1;
+const panel = document.getElementById('comparisonPanel');
+const panelMode = panel?.dataset.mode || 'edit';
+const toggleBtn = document.getElementById('comparisonToggle');
+const closeBtn = document.getElementById('closeComparison');
+const resizeHandle = document.getElementById('resizeHandle');
+
+// ========================================
+// UPDATE BUTTON POSITION
+// ========================================
+
+function updateToggleButtonPosition() {
+  if (!toggleBtn || !panel) return;
   
-  // DOM Elements
-  const comparisonPanel = document.getElementById('comparisonPanel');
-  const comparisonToggle = document.getElementById('comparisonToggle');
-  const closeComparison = document.getElementById('closeComparison');
-  const compTableHeader = document.getElementById('compTableHeader');
-  const compTableBody = document.getElementById('compTableBody');
+  const isOpen = panel.classList.contains('open');
   
-  // Set panel mode from data attribute
-  if (comparisonPanel) {
-    panelMode = comparisonPanel.dataset.mode || 'edit';
-  }
-  
-  // Edit mode elements
-  const addCompRow = document.getElementById('addCompRow');
-  const addCompColumn = document.getElementById('addCompColumn');
-  const clearComparison = document.getElementById('clearComparison');
-  const saveComparison = document.getElementById('saveComparison');
-  
-  // State
-  let compColumnCount = 1;
-  let compRowCount = 1;
-  
-  // ========================================
-  // TOGGLE PANEL OPEN/CLOSE
-  // ========================================
-  
-  function togglePanel() {
-  const panelWidth = comparisonPanel.offsetWidth;
-  
-  if (comparisonPanel.classList.contains('open')) {
-    comparisonPanel.classList.remove('open');
-    comparisonToggle.classList.remove('panel-open');
-    // Force the panel to move off-screen by its current width
-    comparisonPanel.style.right = `-${panelWidth}px`;
+  if (isOpen) {
+    // Panel is open - button should be at the left edge of panel
+    const panelWidth = panel.offsetWidth;
+    toggleBtn.style.right = `${panelWidth}px`;
   } else {
-    comparisonPanel.classList.add('open');
-    comparisonToggle.classList.add('panel-open');
-    // Force the panel to be fully visible
-    comparisonPanel.style.right = '0px';
+    // Panel is closed - button at screen edge
+    toggleBtn.style.right = '0px';
   }
 }
 
-function closePanel() {
-  const panelWidth = comparisonPanel.offsetWidth;
-  comparisonPanel.classList.remove('open');
-  comparisonToggle.classList.remove('panel-open');
-  // Force the panel to move off-screen by its current width
-  comparisonPanel.style.right = `-${panelWidth}px`;
+// ========================================
+// PANEL TOGGLE & CLOSE
+// ========================================
+
+if (toggleBtn) {
+  toggleBtn.addEventListener('click', () => {
+    panel.classList.toggle('open');
+    
+    // Small delay to let CSS transition start
+    setTimeout(() => {
+      updateToggleButtonPosition();
+    }, 10);
+  });
 }
-  
-  // ========================================
-  // EDIT MODE FUNCTIONS
-  // ========================================
-  
-  function addColumn() {
-    if (panelMode !== 'edit') return;
+
+if (closeBtn) {
+  closeBtn.addEventListener('click', () => {
+    panel.classList.remove('open');
     
-    compColumnCount++;
+    // Reset panel width to default when closing
+    panel.style.width = '450px';
     
-    const headerCell = document.createElement('th');
-    headerCell.innerHTML = `
-      <input type="text" placeholder="Value ${compColumnCount}" value="Value ${compColumnCount}">
+    // Update button position immediately
+    updateToggleButtonPosition();
+  });
+}
+
+// ========================================
+// RESIZABLE PANEL (BOTH MODES)
+// ========================================
+
+if (resizeHandle) {
+  let isResizing = false;
+  let startX = 0;
+  let startWidth = 0;
+  
+  resizeHandle.addEventListener('mousedown', (e) => {
+    isResizing = true;
+    startX = e.clientX;
+    startWidth = panel.offsetWidth;
+    document.body.style.cursor = 'ew-resize';
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+  });
+  
+  document.addEventListener('mousemove', (e) => {
+    if (!isResizing) return;
+    
+    const deltaX = startX - e.clientX;
+    const newWidth = startWidth + deltaX;
+    
+    // Constrain width between 350px and 80% of viewport
+    const minWidth = 350;
+    const maxWidth = window.innerWidth * 0.8;
+    
+    if (newWidth >= minWidth && newWidth <= maxWidth) {
+      panel.style.width = `${newWidth}px`;
+      
+      // Update toggle button position in real-time
+      if (panel.classList.contains('open')) {
+        toggleBtn.style.right = `${newWidth}px`;
+      }
+    }
+  });
+  
+  document.addEventListener('mouseup', () => {
+    if (isResizing) {
+      isResizing = false;
+      document.body.style.cursor = 'default';
+      document.body.style.userSelect = 'auto';
+    }
+  });
+}
+
+// ========================================
+// WINDOW RESIZE HANDLER
+// ========================================
+
+window.addEventListener('resize', () => {
+  updateToggleButtonPosition();
+});
+
+// ========================================
+// EDIT MODE FUNCTIONS
+// ========================================
+
+if (panelMode === 'edit') {
+  
+  // Add Column
+  document.getElementById('addCompColumn')?.addEventListener('click', () => {
+    columnCount++;
+    
+    // Add header
+    const headerRow = document.getElementById('compTableHeader');
+    const newHeader = document.createElement('th');
+    newHeader.innerHTML = `
+      <input type="text" placeholder="Value ${columnCount}" value="Value ${columnCount}">
       <div class="cell-actions">
-        <button type="button" class="btn btn-danger btn-sm" onclick="ComparisonPanel.removeColumn(${compColumnCount})">Remove</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="removeCompColumn(${columnCount})">Remove</button>
       </div>
     `;
-    headerCell.setAttribute('data-col-id', compColumnCount);
-    compTableHeader.appendChild(headerCell);
+    headerRow.appendChild(newHeader);
     
-    document.querySelectorAll('#compTableBody tr').forEach(row => {
-      const cell = document.createElement('td');
-      cell.setAttribute('data-col-id', compColumnCount);
-      cell.innerHTML = '<textarea rows="2" placeholder="Enter value"></textarea>';
-      row.appendChild(cell);
+    // Add cell to each body row
+    const bodyRows = document.querySelectorAll('#compTableBody tr');
+    bodyRows.forEach(row => {
+      const newCell = document.createElement('td');
+      newCell.innerHTML = '<textarea rows="2" placeholder="Enter value"></textarea>';
+      row.appendChild(newCell);
     });
-    
-    saveData();
-  }
+  });
   
-  function addRow() {
-    if (panelMode !== 'edit') return;
+  // Add Row
+  document.getElementById('addCompRow')?.addEventListener('click', () => {
+    const tbody = document.getElementById('compTableBody');
+    const newRow = document.createElement('tr');
     
-    compRowCount++;
-    const row = document.createElement('tr');
+    // Get current column count
+    const currentCols = document.querySelectorAll('#compTableHeader th').length;
     
-    const nameCell = document.createElement('td');
-    nameCell.innerHTML = '<input type="text" placeholder="Enter specification name">';
-    row.appendChild(nameCell);
-    
-    const columnCount = compTableHeader.children.length - 1;
-    for (let i = 0; i < columnCount; i++) {
+    // Add cells based on current columns
+    for (let i = 0; i < currentCols; i++) {
       const cell = document.createElement('td');
-      const colId = compTableHeader.children[i + 1].getAttribute('data-col-id');
-      cell.setAttribute('data-col-id', colId);
-      cell.innerHTML = '<textarea rows="2" placeholder="Enter value"></textarea>';
-      row.appendChild(cell);
+      if (i === 0) {
+        cell.innerHTML = '<input type="text" placeholder="Enter specification name">';
+      } else {
+        cell.innerHTML = '<textarea rows="2" placeholder="Enter value"></textarea>';
+      }
+      newRow.appendChild(cell);
     }
     
-    compTableBody.appendChild(row);
-    saveData();
-  }
+    // Add remove button as last cell
+    const removeCell = document.createElement('td');
+    removeCell.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="removeCompRow(this)">Remove</button>';
+    newRow.appendChild(removeCell);
+    
+    tbody.appendChild(newRow);
+  });
   
-  function removeColumn(colId) {
-    if (panelMode !== 'edit') return;
-    
-    document.querySelector(`#compTableHeader th[data-col-id="${colId}"]`)?.remove();
-    document.querySelectorAll(`#compTableBody td[data-col-id="${colId}"]`).forEach(cell => {
-      cell.remove();
-    });
-    
-    saveData();
-  }
-  
-  function clearAll() {
-    if (panelMode !== 'edit') return;
-    
+  // Clear All
+  document.getElementById('clearComparison')?.addEventListener('click', () => {
     if (confirm('Are you sure you want to clear all comparison data?')) {
-      compColumnCount = 1;
-      compRowCount = 1;
+      // Reset to initial state
+      const tbody = document.getElementById('compTableBody');
+      tbody.innerHTML = `
+        <tr>
+          <td><input type="text" placeholder="Enter specification name"></td>
+          <td><textarea rows="2" placeholder="Enter value"></textarea></td>
+        </tr>
+      `;
       
-      compTableHeader.innerHTML = `
+      // Reset header
+      const headerRow = document.getElementById('compTableHeader');
+      headerRow.innerHTML = `
         <th style="width: 150px;">
           <input type="text" placeholder="Specification" value="Specification">
         </th>
-        <th data-col-id="1">
+        <th>
           <input type="text" placeholder="Value 1" value="Value 1">
           <div class="cell-actions">
-            <button type="button" class="btn btn-danger btn-sm" onclick="ComparisonPanel.removeColumn(1)">Remove</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeCompColumn(1)">Remove</button>
           </div>
         </th>
       `;
       
-      compTableBody.innerHTML = `
-        <tr>
-          <td>
-            <input type="text" placeholder="Enter specification name">
-          </td>
-          <td data-col-id="1">
-            <textarea rows="2" placeholder="Enter value"></textarea>
-          </td>
-        </tr>
-      `;
-      
-      localStorage.removeItem('comparisonTableData');
+      columnCount = 1;
     }
-  }
+  });
   
-  // ========================================
-  // DATA PERSISTENCE
-  // ========================================
-  
-  function saveData() {
-    const data = {
-      headers: [],
-      rows: []
-    };
-    
-    compTableHeader.querySelectorAll('th input').forEach(input => {
-      data.headers.push(input.value);
-    });
-    
-    compTableBody.querySelectorAll('tr').forEach(row => {
-      const rowData = [];
-      row.querySelectorAll('input, textarea').forEach(input => {
-        rowData.push(input.value);
-      });
-      data.rows.push(rowData);
-    });
-    
-    localStorage.setItem('comparisonTableData', JSON.stringify(data));
-  }
-  
-  function loadData() {
-    const savedData = localStorage.getItem('comparisonTableData');
-    if (!savedData) {
-      if (panelMode === 'view') {
-        const emptyState = document.getElementById('emptyState');
-        if (emptyState) emptyState.style.display = 'block';
-      }
-      return;
-    }
-    
-    try {
-      const data = JSON.parse(savedData);
-      
-      if (panelMode === 'view') {
-        const emptyState = document.getElementById('emptyState');
-        if (emptyState) emptyState.style.display = 'none';
-      }
-      
-      compTableHeader.innerHTML = '';
-      compTableBody.innerHTML = '';
-      
-      data.headers.forEach((headerText, index) => {
-        const th = document.createElement('th');
-        if (index === 0) {
-          th.style.width = '150px';
-        }
-        
-        if (panelMode === 'view') {
-          th.innerHTML = `<div class="view-cell">${escapeHtml(headerText)}</div>`;
-        } else {
-          if (index === 0) {
-            th.innerHTML = `<input type="text" value="${escapeHtml(headerText)}">`;
-          } else {
-            th.setAttribute('data-col-id', index);
-            th.innerHTML = `
-              <input type="text" value="${escapeHtml(headerText)}">
-              <div class="cell-actions">
-                <button type="button" class="btn btn-danger btn-sm" onclick="ComparisonPanel.removeColumn(${index})">Remove</button>
-              </div>
-            `;
-          }
-        }
-        compTableHeader.appendChild(th);
-      });
-      
-      data.rows.forEach(rowData => {
-        const tr = document.createElement('tr');
-        rowData.forEach((cellValue, index) => {
-          const td = document.createElement('td');
-          
-          if (panelMode === 'view') {
-            td.innerHTML = `<div class="view-cell">${escapeHtml(cellValue) || '-'}</div>`;
-          } else {
-            if (index === 0) {
-              td.innerHTML = `<input type="text" value="${escapeHtml(cellValue)}">`;
-            } else {
-              const colId = compTableHeader.children[index]?.getAttribute('data-col-id') || index;
-              td.setAttribute('data-col-id', colId);
-              td.innerHTML = `<textarea rows="2">${escapeHtml(cellValue)}</textarea>`;
-            }
-          }
-          tr.appendChild(td);
-        });
-        compTableBody.appendChild(tr);
-      });
-      
-      if (panelMode === 'edit') {
-        compColumnCount = data.headers.length - 1;
-        compRowCount = data.rows.length;
-      }
-    } catch (e) {
-      console.error('Error loading comparison data:', e);
-    }
-  }
-  
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
-  
-  // ========================================
-  // RESIZE FUNCTIONALITY
-  // ========================================
-  
-  function initResize() {
-    const resizeHandle = document.getElementById('resizeHandle');
-    if (!resizeHandle) return;
-    
-    let isResizing = false;
-    let lastDownX = 0;
-    
-    resizeHandle.addEventListener('mousedown', (e) => {
-      isResizing = true;
-      lastDownX = e.clientX;
-      document.body.style.cursor = 'ew-resize';
-      document.body.style.userSelect = 'none';
-      comparisonPanel.style.transition = 'none';
-      e.stopPropagation();
-    });
-    
-    document.addEventListener('mousemove', (e) => {
-      if (!isResizing) return;
-      
-      const deltaX = lastDownX - e.clientX;
-      const currentWidth = comparisonPanel.offsetWidth;
-      const newWidth = currentWidth + deltaX;
-      
-      const minWidth = 350;
-      const maxWidth = window.innerWidth * 0.8;
-      
-      if (newWidth >= minWidth && newWidth <= maxWidth) {
-        // Set panel width
-        comparisonPanel.style.width = `${newWidth}px`;
-        
-        // Set CSS custom property for button position
-        document.documentElement.style.setProperty('--panel-width', `${newWidth}px`);
-        
-        if (comparisonPanel.classList.contains('open')) {
-          comparisonPanel.style.right = '0px';
-        } else {
-          comparisonPanel.style.right = `-${newWidth}px`;
-        }
-        
-        lastDownX = e.clientX;
-        localStorage.setItem('comparisonPanelWidth', newWidth);
-      }
-    });
-    
-    document.addEventListener('mouseup', () => {
-      if (isResizing) {
-        isResizing = false;
-        document.body.style.cursor = '';
-        document.body.style.userSelect = '';
-        
-        setTimeout(() => {
-          comparisonPanel.style.transition = 'right 0.3s ease';
-        }, 50);
-      }
-    });
-    
-    // Load saved width
-    const savedWidth = localStorage.getItem('comparisonPanelWidth');
-    if (savedWidth) {
-      const width = parseInt(savedWidth);
-      const minWidth = 350;
-      const maxWidth = window.innerWidth * 0.8;
-      
-      if (width >= minWidth && width <= maxWidth) {
-        comparisonPanel.style.width = `${width}px`;
-        comparisonPanel.style.right = `-${width}px`;
-        // Set CSS custom property
-        document.documentElement.style.setProperty('--panel-width', `${width}px`);
-      }
-    }
-  }
-  
-  // ========================================
-  // INITIALIZATION
-  // ========================================
-  
-  function init() {
-    if (!comparisonPanel || !comparisonToggle || !closeComparison) {
-      console.error('Comparison panel elements not found');
-      return;
-    }
-    
-    // Event listeners
-    comparisonToggle.addEventListener('click', togglePanel);
-    closeComparison.addEventListener('click', closePanel);
-    
-    // Edit mode event listeners
-    if (panelMode === 'edit') {
-      addCompRow?.addEventListener('click', addRow);
-      addCompColumn?.addEventListener('click', addColumn);
-      clearComparison?.addEventListener('click', clearAll);
-      saveComparison?.addEventListener('click', () => {
-        saveData();
-        alert('✓ Comparison table saved to browser storage!');
-      });
-      
-      // Auto-save on input
-      const compTable = document.getElementById('comparisonTable');
-      if (compTable) {
-        compTable.addEventListener('input', saveData);
-      }
-    }
-    
-    // Initialize resize
-    initResize();
-    
-    // Load saved data
-    loadData();
-  }
-  
-  // Auto-initialize when DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-  
-  // Public API
-  return {
-    removeColumn: removeColumn,
-    saveData: saveData,
-    loadData: loadData
-  };
-})();
+  // Manual save button (optional visual feedback)
+  document.getElementById('saveComparison')?.addEventListener('click', () => {
+    alert('Comparison data will be saved when you submit the form!');
+  });
+}
 
-// Make removeColumn available globally for onclick handlers
-window.removeCompColumn = ComparisonPanel.removeColumn;
+// ========================================
+// SERIALIZE TABLE DATA
+// ========================================
+
+function serializeComparisonTable() {
+  const headers = [];
+  const rows = [];
+  
+  // Get headers
+  document.querySelectorAll('#compTableHeader th input').forEach(input => {
+    headers.push(input.value);
+  });
+  
+  // Get rows
+  document.querySelectorAll('#compTableBody tr').forEach(row => {
+    const rowData = [];
+    row.querySelectorAll('input, textarea').forEach(field => {
+      rowData.push(field.value);
+    });
+    if (rowData.some(val => val.trim() !== '')) {
+      rows.push(rowData);
+    }
+  });
+  
+  return {
+    headers,
+    rows
+  };
+}
+
+// Make function available globally
+window.serializeComparisonTable = serializeComparisonTable;
+
+// ========================================
+// LOAD EXISTING DATA (FROM DATABASE)
+// ========================================
+
+function loadComparisonData(data) {
+  if (!data || !data.headers || !data.rows) return;
+  
+  const headerRow = document.getElementById('compTableHeader');
+  const tbody = document.getElementById('compTableBody');
+  
+  if (panelMode === 'view') {
+    // View mode - read only
+    headerRow.innerHTML = '';
+    data.headers.forEach(header => {
+      const th = document.createElement('th');
+      th.innerHTML = `<div class="view-cell">${header || '-'}</div>`;
+      headerRow.appendChild(th);
+    });
+    
+    tbody.innerHTML = '';
+    data.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach(cell => {
+        const td = document.createElement('td');
+        td.innerHTML = `<div class="view-cell">${cell || '-'}</div>`;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    
+    // Hide empty state
+    const emptyState = document.getElementById('emptyState');
+    if (emptyState) {
+      emptyState.style.display = 'none';
+    }
+    
+  } else {
+    // Edit mode - editable
+    headerRow.innerHTML = '';
+    data.headers.forEach((header, index) => {
+      const th = document.createElement('th');
+      if (index === 0) {
+        th.style.width = '150px';
+        th.innerHTML = `<input type="text" placeholder="Specification" value="${header}">`;
+      } else {
+        th.innerHTML = `
+          <input type="text" placeholder="Value ${index}" value="${header}">
+          <div class="cell-actions">
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeCompColumn(${index})">Remove</button>
+          </div>
+        `;
+      }
+      headerRow.appendChild(th);
+    });
+    
+    tbody.innerHTML = '';
+    data.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach((cell, index) => {
+        const td = document.createElement('td');
+        if (index === 0) {
+          td.innerHTML = `<input type="text" placeholder="Enter specification name" value="${cell}">`;
+        } else {
+          td.innerHTML = `<textarea rows="2" placeholder="Enter value">${cell}</textarea>`;
+        }
+        tr.appendChild(td);
+      });
+      
+      // Add remove button
+      const removeCell = document.createElement('td');
+      removeCell.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="removeCompRow(this)">Remove</button>';
+      tr.appendChild(removeCell);
+      
+      tbody.appendChild(tr);
+    });
+    
+    columnCount = data.headers.length - 1;
+  }
+}
+
+// ========================================
+// REMOVE FUNCTIONS
+// ========================================
+
+function removeCompColumn(colIndex) {
+  if (confirm('Remove this column?')) {
+    // Remove header
+    const headers = document.querySelectorAll('#compTableHeader th');
+    if (headers[colIndex]) {
+      headers[colIndex].remove();
+    }
+    
+    // Remove cells from each row
+    document.querySelectorAll('#compTableBody tr').forEach(row => {
+      const cells = row.querySelectorAll('td');
+      if (cells[colIndex]) {
+        cells[colIndex].remove();
+      }
+    });
+  }
+}
+
+function removeCompRow(btn) {
+  if (confirm('Remove this row?')) {
+    btn.closest('tr').remove();
+  }
+}
+
+// Make functions global
+window.removeCompColumn = removeCompColumn;
+window.removeCompRow = removeCompRow;
+window.loadComparisonData = loadComparisonData;
+
+// ========================================
+// AUTO-LOAD DATA ON PAGE LOAD
+// ========================================
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Check if there's existing comparison data passed from the server
+  if (window.existingComparisonData) {
+    loadComparisonData(window.existingComparisonData);
+  }
+  
+  // Initialize button position
+  updateToggleButtonPosition();
+});
