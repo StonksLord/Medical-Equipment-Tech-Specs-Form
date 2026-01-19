@@ -1,24 +1,10 @@
+{% load static %}
 <!doctype html>
 <html>
 <head>
   <title>Specifications List</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    body { background-color: #f8f9fa; }
-    .search-section {
-      background: white;
-      padding: 20px;
-      margin-bottom: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-    .table-container {
-      background: white;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-  </style>
+  <link rel="stylesheet" href="{% static 'css/spec_list.css' %}">
 </head>
 
 <body>
@@ -27,6 +13,16 @@
       <h1>Technical Specifications</h1>
       <a href="{% url 'spec_form_page1' %}" class="btn btn-primary">+ Create New Specification</a>
     </div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
 
     <!-- Search Section -->
     <div class="search-section">
@@ -67,13 +63,13 @@
     <div class="table-container">
       {% if specs %}
       <div class="table-responsive">
-        <table class="table table-hover">
-          <thead class="table-light">
+        <table class="table table-hover align-middle">
+          <thead>
             <tr>
               <th>UMDNS Number</th>
               <th>UMDNS Term</th>
               <th>Created At</th>
-              <th>Actions</th>
+              <th style="width: 280px;">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -86,13 +82,15 @@
                 {% endif %}
               </td>
               <td>{{ spec.umdns_term }}</td>
-              <td>{{ spec.created_at|date:"Y-m-d H:i" }}</td>
+              <td class="date-cell">{{ spec.created_at|date:"d M Y, H:i" }}</td>
               <td>
-                <a href="{% url 'view_spec' pk=spec.pk %}" class="btn btn-sm btn-info">View</a>
-                <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-sm btn-warning">
-                  {% if spec.is_draft %}Continue Draft{% else %}Edit{% endif %}
-                </a>
-                <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                <div class="action-buttons">
+                  <a href="{% url 'view_spec' pk=spec.pk %}" class="btn btn-sm btn-info">View</a>
+                  <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-sm btn-warning">
+                    {% if spec.is_draft %}Continue Draft{% else %}Edit{% endif %}
+                  </a>
+                  <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                </div>
               </td>
             </tr>
             {% endfor %}
@@ -117,5 +115,6 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/spec_list.js' %}"></script>
 </body>
 </html>
