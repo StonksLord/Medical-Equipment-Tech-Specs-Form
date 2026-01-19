@@ -7,121 +7,161 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.db.models import Q
 from django.utils import timezone
+from django.contrib import messages
 from .models import Specification
 import json
 
 
-def spec_form_page1(request):
-    """
-    Create a new technical specification.
+def spec_form_page1(request, spec_id=None):
+    spec = None
+    if spec_id:
+        spec = get_object_or_404(Specification, pk=spec_id)
     
-    Supports both draft saves (AJAX) and final submissions.
-    Custom fields, clinical applications, accessories, and components are handled as JSON.
-    
-    POST with 'save_as_draft=true' returns JSON, otherwise redirects to view page.
-    """
-    if request.method == "POST":
-        is_draft = request.POST.get('save_as_draft') == 'true'
+    if request.method == 'POST':
+        # Check if this is a draft save
+        is_draft = request.POST.get('is_draft') == 'true'
         
-        # Collect custom fields as JSON array
-        custom_fields = []
-        custom_field_names = request.POST.getlist('custom_field_name[]')
-        custom_field_values = request.POST.getlist('custom_field_value[]')
+        # Helper function to safely convert to int
+        def safe_int(value, default=None):
+            if value == '' or value is None:
+                return default
+            try:
+                return int(value)
+            except (ValueError, TypeError):
+                return default
         
-        for name, value in zip(custom_field_names, custom_field_values):
-            if name and value:
-                custom_fields.append({'name': name, 'value': value})
-        
-        # Collect clinical applications
-        clinical_applications = []
-        clinical_field_names = request.POST.getlist('clinical_field_name[]')
-        clinical_field_values = request.POST.getlist('clinical_field_value[]')
-        
-        for name, value in zip(clinical_field_names, clinical_field_values):
-            if name and value:
-                clinical_applications.append({'name': name, 'value': value})
-        
-        # Collect accessories required
-        accessories_required = []
-        accessories_field_names = request.POST.getlist('accessories_field_name[]')
-        accessories_field_values = request.POST.getlist('accessories_field_value[]')
-        
-        for name, value in zip(accessories_field_names, accessories_field_values):
-            if name and value:
-                accessories_required.append({'name': name, 'value': value})
-
-        # Collect startup consumables
-        startup_consumables = []
-        startup_field_names = request.POST.getlist('startup_field_name[]')
-        startup_field_values = request.POST.getlist('startup_field_value[]')
-        
-        for name, value in zip(startup_field_names, startup_field_values):
-            if name and value:
-                startup_consumables.append({'name': name, 'value': value})
-        
-        # Parse component hierarchy from JSON
-        components_json = request.POST.get('components_data', '[]')
-        try:
-            components = json.loads(components_json) if components_json else []
-        except json.JSONDecodeError:
-            components = []
-        
-        # Create specification
-        spec = Specification.objects.create(
-            umdns_number=request.POST.get("umdns_number") or 0,
-            umdns_term=request.POST.get("umdns_term") or "",
-            total_quantity=request.POST.get("total_quantity") or 0,
-            location_quantity=request.POST.get("location_quantity") or "",
-            description=request.POST.get("description") or "",
-            general_remarks=request.POST.get("general_remarks", ""),
-            manufacturer_name=request.POST.get("manufacturer_name") or "",
-            brand=request.POST.get("brand") or "",
-            model_name=request.POST.get("model_name") or "",
-            year_first_production=request.POST.get("year_first_production") or "",
-            expected_eol=request.POST.get("expected_eol") or "",
-            brochure=request.POST.get("brochure") or "",
-            instruction_for_use=request.POST.get("instruction_for_use") or "",
-            device_remarks=request.POST.get("device_remarks", ""),
-            has_mda="has_mda" in request.POST,
-            mda_license=request.POST.get("mda_license", ""),
-            has_fda="has_fda" in request.POST,
-            fda_clearance=request.POST.get("fda_clearance", ""),
-            has_nea="has_nea" in request.POST,
-            nea_standards=request.POST.get("nea_standards", ""),
-            has_moh="has_moh" in request.POST,
-            moh_guidelines=request.POST.get("moh_guidelines", ""),
-            has_auth_letter="has_auth_letter" in request.POST,
-            auth_letter=request.POST.get("auth_letter", ""),
-            model_picture=request.POST.get("model_picture", ""),
-            custom_fields=custom_fields if custom_fields else None,
-            clinical_applications=clinical_applications if clinical_applications else None,
-            components=components if components else None,
-            cleaning_instruction=request.POST.get("cleaning_instruction", ""),
-            product_demo_available=request.POST.get("product_demo_available", ""),
-            clinical_remarks=request.POST.get("clinical_remarks", ""),
-            accessories_required=accessories_required if accessories_required else None,
-            accessories_remarks=request.POST.get("accessories_remarks", ""),
-            startup_consumables=startup_consumables if startup_consumables else None,
-            startup_consumables_remarks=request.POST.get("startup_consumables_remarks", ""),
-            device_dimension=request.POST.get("device_dimension", ""),
-            device_weight=request.POST.get("device_weight", ""),
-            is_draft=is_draft,
-            draft_saved_at=timezone.now() if is_draft else None,
-        )
-        
-        if is_draft:
-            # Return JSON for AJAX draft save
-            return JsonResponse({
-                'success': True,
-                'spec_id': spec.pk,
-                'message': 'Draft saved successfully',
-                'saved_at': spec.draft_saved_at.strftime('%H:%M:%S')
-            })
+        # Create or update specification
+        if spec:
+            # Update existing spec
+            spec.umdns_number = safe_int(request.POST.get('umdns_number'), spec.umdns_number)
+            spec.umdns_term = request.POST.get('umdns_term', spec.umdns_term)
+            spec.total_quantity = safe_int(request.POST.get('total_quantity'), spec.total_quantity)
+            spec.location_quantity = request.POST.get('location_quantity', spec.location_quantity)
+            spec.description = request.POST.get('description', spec.description)
+            spec.general_remarks = request.POST.get('general_remarks', '')
+            spec.manufacturer_name = request.POST.get('manufacturer_name', spec.manufacturer_name)
+            spec.brand = request.POST.get('brand', spec.brand)
+            spec.model_name = request.POST.get('model_name', spec.model_name)
+            spec.year_first_production = request.POST.get('year_first_production', spec.year_first_production)
+            spec.expected_eol = request.POST.get('expected_eol', spec.expected_eol)
+            spec.brochure = request.POST.get('brochure', spec.brochure)
+            spec.instruction_for_use = request.POST.get('instruction_for_use', spec.instruction_for_use)
+            spec.model_picture = request.POST.get('model_picture', '')
+            spec.device_remarks = request.POST.get('device_remarks', '')
+            spec.cleaning_instruction = request.POST.get('cleaning_instruction', '')
+            spec.product_demo_available = request.POST.get('product_demo_available', '')
+            spec.device_dimension = request.POST.get('device_dimension', '')
+            spec.device_weight = request.POST.get('device_weight', '')
+            spec.clinical_remarks = request.POST.get('clinical_remarks', '')
+            spec.accessories_remarks = request.POST.get('accessories_remarks', '')
+            spec.startup_consumables_remarks = request.POST.get('startup_consumables_remarks', '')
+            
+            # Update boolean fields
+            spec.has_mda = request.POST.get('has_mda') == 'on'
+            spec.has_fda = request.POST.get('has_fda') == 'on'
+            spec.has_nea = request.POST.get('has_nea') == 'on'
+            spec.has_moh = request.POST.get('has_moh') == 'on'
+            spec.has_auth_letter = request.POST.get('has_auth_letter') == 'on'
+            
+            # Update license/clearance fields if provided
+            if spec.has_mda:
+                spec.mda_license = request.POST.get('mda_license', '')
+            if spec.has_fda:
+                spec.fda_clearance = request.POST.get('fda_clearance', '')
+            if spec.has_nea:
+                spec.nea_standards = request.POST.get('nea_standards', '')
+            if spec.has_moh:
+                spec.moh_guidelines = request.POST.get('moh_guidelines', '')
+            if spec.has_auth_letter:
+                spec.auth_letter = request.POST.get('auth_letter', '')
+            
+            # Set draft status
+            spec.is_draft = is_draft
+            
         else:
-            # Redirect to view page after final submission
-            return redirect("view_spec", pk=spec.pk)
-
-    return render(request, "spec_form_page1.html", {"spec": None})
+            # Create new spec - validate required fields for new records
+            umdns_number = safe_int(request.POST.get('umdns_number'))
+            total_quantity = safe_int(request.POST.get('total_quantity'))
+            
+            # For drafts, allow empty required fields
+            if not is_draft and (umdns_number is None or not request.POST.get('umdns_term')):
+                messages.error(request, 'UMDNS Number and Term are required for final submission.')
+                return redirect('spec_form_page1')
+            
+            spec = Specification(
+                umdns_number=umdns_number if umdns_number is not None else 0,
+                umdns_term=request.POST.get('umdns_term', ''),
+                total_quantity=total_quantity if total_quantity is not None else 0,
+                location_quantity=request.POST.get('location_quantity', ''),
+                description=request.POST.get('description', ''),
+                general_remarks=request.POST.get('general_remarks', ''),
+                manufacturer_name=request.POST.get('manufacturer_name', ''),
+                brand=request.POST.get('brand', ''),
+                model_name=request.POST.get('model_name', ''),
+                year_first_production=request.POST.get('year_first_production', ''),
+                expected_eol=request.POST.get('expected_eol', ''),
+                brochure=request.POST.get('brochure', ''),
+                instruction_for_use=request.POST.get('instruction_for_use', ''),
+                model_picture=request.POST.get('model_picture', ''),
+                device_remarks=request.POST.get('device_remarks', ''),
+                has_mda=request.POST.get('has_mda') == 'on',
+                has_fda=request.POST.get('has_fda') == 'on',
+                has_nea=request.POST.get('has_nea') == 'on',
+                has_moh=request.POST.get('has_moh') == 'on',
+                has_auth_letter=request.POST.get('has_auth_letter') == 'on',
+                mda_license=request.POST.get('mda_license', ''),
+                fda_clearance=request.POST.get('fda_clearance', ''),
+                nea_standards=request.POST.get('nea_standards', ''),
+                moh_guidelines=request.POST.get('moh_guidelines', ''),
+                auth_letter=request.POST.get('auth_letter', ''),
+                cleaning_instruction=request.POST.get('cleaning_instruction', ''),
+                product_demo_available=request.POST.get('product_demo_available', ''),
+                device_dimension=request.POST.get('device_dimension', ''),
+                device_weight=request.POST.get('device_weight', ''),
+                clinical_remarks=request.POST.get('clinical_remarks', ''),
+                accessories_remarks=request.POST.get('accessories_remarks', ''),
+                startup_consumables_remarks=request.POST.get('startup_consumables_remarks', ''),
+                is_draft=is_draft
+            )
+        
+        # Parse JSON fields
+        try:
+            spec.custom_fields = json.loads(request.POST.get('custom_fields', '[]'))
+            spec.clinical_applications = json.loads(request.POST.get('clinical_applications', '[]'))
+            spec.accessories_required = json.loads(request.POST.get('accessories_required', '[]'))
+            spec.startup_consumables = json.loads(request.POST.get('startup_consumables', '[]'))
+            spec.components = json.loads(request.POST.get('components_data', '[]'))
+        except json.JSONDecodeError as e:
+            messages.error(request, f'Error parsing field data: {str(e)}')
+            return redirect('spec_form_page1')
+        
+        # Update draft timestamp if saving as draft
+        if is_draft:
+            spec.draft_saved_at = timezone.now()
+        
+        spec.save()
+        
+        # Handle redirect for "Save & Leave"
+        redirect_to = request.POST.get('redirect_to')
+        if redirect_to:
+            if is_draft:
+                messages.success(request, '✓ Draft saved successfully!')
+            else:
+                messages.success(request, '✓ Specification completed successfully!')
+            return redirect(redirect_to)
+        
+        # Success message
+        if is_draft:
+            messages.success(request, '✓ Draft saved successfully!')
+        else:
+            messages.success(request, '✓ Specification completed successfully!')
+        
+        # Redirect to list
+        return redirect('spec_list')
+    
+    # GET request - show form
+    context = {'spec': spec}
+    return render(request, 'spec_form_page1.html', context)
 
 
 def spec_form_page1_edit(request, spec_id):
@@ -134,42 +174,51 @@ def spec_form_page1_edit(request, spec_id):
     spec = get_object_or_404(Specification, pk=spec_id)
     
     if request.method == "POST":
-        is_draft = request.POST.get('save_as_draft') == 'true'
+        is_draft = request.POST.get('is_draft') == 'true'
         
-        # Collect custom fields
+        # Helper function to safely convert to int
+        def safe_int(value, default=None):
+            if value == '' or value is None:
+                return default
+            try:
+                return int(value)
+            except (ValueError, TypeError):
+                return default
+        
+        # Collect custom fields (allow empty values)
         custom_fields = []
         custom_field_names = request.POST.getlist('custom_field_name[]')
         custom_field_values = request.POST.getlist('custom_field_value[]')
         
         for name, value in zip(custom_field_names, custom_field_values):
-            if name and value:
+            if name:  # Only require name, value can be empty
                 custom_fields.append({'name': name, 'value': value})
         
-        # Collect clinical applications
+        # Collect clinical applications (allow empty values)
         clinical_applications = []
         clinical_field_names = request.POST.getlist('clinical_field_name[]')
         clinical_field_values = request.POST.getlist('clinical_field_value[]')
         
         for name, value in zip(clinical_field_names, clinical_field_values):
-            if name and value:
+            if name:  # Only require name, value can be empty
                 clinical_applications.append({'name': name, 'value': value})
         
-        # Collect accessories required
+        # Collect accessories required (allow empty values)
         accessories_required = []
         accessories_field_names = request.POST.getlist('accessories_field_name[]')
         accessories_field_values = request.POST.getlist('accessories_field_value[]')
         
         for name, value in zip(accessories_field_names, accessories_field_values):
-            if name and value:
+            if name:  # Only require name, value can be empty
                 accessories_required.append({'name': name, 'value': value})
 
-        # Collect startup consumables
+        # Collect startup consumables (allow empty values)
         startup_consumables = []
         startup_field_names = request.POST.getlist('startup_field_name[]')
         startup_field_values = request.POST.getlist('startup_field_value[]')
         
         for name, value in zip(startup_field_names, startup_field_values):
-            if name and value:
+            if name:  # Only require name, value can be empty
                 startup_consumables.append({'name': name, 'value': value})
         
         # Parse components
@@ -179,20 +228,27 @@ def spec_form_page1_edit(request, spec_id):
         except json.JSONDecodeError:
             components = []
         
+        # Get comparison table data
+        comparison_data_raw = request.POST.get('comparison_table_data', '{}')
+        try:
+            comparison_data = json.loads(comparison_data_raw) if comparison_data_raw else {}
+        except json.JSONDecodeError:
+            comparison_data = {}
+        
         # Update all fields
-        spec.umdns_number = request.POST.get("umdns_number") or 0
-        spec.umdns_term = request.POST.get("umdns_term") or ""
-        spec.total_quantity = request.POST.get("total_quantity") or 0
-        spec.location_quantity = request.POST.get("location_quantity") or ""
-        spec.description = request.POST.get("description") or ""
+        spec.umdns_number = safe_int(request.POST.get("umdns_number"), spec.umdns_number)
+        spec.umdns_term = request.POST.get("umdns_term") or spec.umdns_term
+        spec.total_quantity = safe_int(request.POST.get("total_quantity"), spec.total_quantity)
+        spec.location_quantity = request.POST.get("location_quantity", spec.location_quantity)
+        spec.description = request.POST.get("description", spec.description)
         spec.general_remarks = request.POST.get("general_remarks", "")
-        spec.manufacturer_name = request.POST.get("manufacturer_name") or ""
-        spec.brand = request.POST.get("brand") or ""
-        spec.model_name = request.POST.get("model_name") or ""
-        spec.year_first_production = request.POST.get("year_first_production") or ""
-        spec.expected_eol = request.POST.get("expected_eol") or ""
-        spec.brochure = request.POST.get("brochure") or ""
-        spec.instruction_for_use = request.POST.get("instruction_for_use") or ""
+        spec.manufacturer_name = request.POST.get("manufacturer_name", spec.manufacturer_name)
+        spec.brand = request.POST.get("brand", spec.brand)
+        spec.model_name = request.POST.get("model_name", spec.model_name)
+        spec.year_first_production = request.POST.get("year_first_production", spec.year_first_production)
+        spec.expected_eol = request.POST.get("expected_eol", spec.expected_eol)
+        spec.brochure = request.POST.get("brochure", spec.brochure)
+        spec.instruction_for_use = request.POST.get("instruction_for_use", spec.instruction_for_use)
         spec.device_remarks = request.POST.get("device_remarks", "")
         spec.has_mda = "has_mda" in request.POST
         spec.mda_license = request.POST.get("mda_license", "")
@@ -205,18 +261,19 @@ def spec_form_page1_edit(request, spec_id):
         spec.has_auth_letter = "has_auth_letter" in request.POST
         spec.auth_letter = request.POST.get("auth_letter", "")
         spec.model_picture = request.POST.get("model_picture", "")
-        spec.custom_fields = custom_fields if custom_fields else None
-        spec.clinical_applications = clinical_applications if clinical_applications else None
+        spec.custom_fields = custom_fields if custom_fields else []
+        spec.clinical_applications = clinical_applications if clinical_applications else []
         spec.clinical_remarks = request.POST.get("clinical_remarks", "")
-        spec.components = components if components else None
+        spec.components = components if components else []
         spec.cleaning_instruction = request.POST.get("cleaning_instruction", "")
         spec.product_demo_available = request.POST.get("product_demo_available", "")
-        spec.accessories_required = accessories_required if accessories_required else None
+        spec.accessories_required = accessories_required if accessories_required else []
         spec.accessories_remarks = request.POST.get("accessories_remarks", "")
-        spec.startup_consumables = startup_consumables if startup_consumables else None
+        spec.startup_consumables = startup_consumables if startup_consumables else []
         spec.startup_consumables_remarks = request.POST.get("startup_consumables_remarks", "")
         spec.device_dimension = request.POST.get("device_dimension", "")
         spec.device_weight = request.POST.get("device_weight", "")
+        spec.comparison_table_data = comparison_data
         spec.is_draft = is_draft
         
         if is_draft:
@@ -224,50 +281,54 @@ def spec_form_page1_edit(request, spec_id):
         
         spec.save()
         
+        # Check if it's a draft or final submission
         if is_draft:
-            return JsonResponse({
-                'success': True,
-                'spec_id': spec.pk,
-                'message': 'Draft saved successfully',
-                'saved_at': spec.draft_saved_at.strftime('%H:%M:%S')
-            })
+            # Manual draft save - redirect to list
+            messages.success(request, '✓ Draft saved successfully!')
+            return redirect('spec_list')
         else:
+            # Final submission - redirect to view page
             spec.is_draft = False
             spec.save()
+            messages.success(request, '✓ Specification updated successfully!')
             return redirect("view_spec", pk=spec.pk)
 
     return render(request, "spec_form_page1.html", {"spec": spec})
 
 
 def spec_list(request):
-    """
-    Display all specifications with search and draft filtering.
+    """Display list of all specifications with search and filter capabilities."""
+    # Get query parameters
+    query = request.GET.get('q', '').strip()
+    show_drafts = request.GET.get('drafts', '').lower() == 'true'
     
-    Query params:
-        q: Search by UMDNS number or term
-        drafts: Set to 'true' to show only drafts
-    """
-    query = request.GET.get('q', '')
-    show_drafts = request.GET.get('drafts', '') == 'true'
+    # Start with all specs
+    specs = Specification.objects.all()
     
-    # Build query with search
-    if query:
-        specs = Specification.objects.filter(
-            Q(umdns_number__icontains=query) | 
-            Q(umdns_term__icontains=query)
-        ).order_by('-created_at')
-    else:
-        specs = Specification.objects.all().order_by('-created_at')
-    
-    # Apply draft filter if requested
+    # Filter by draft status if requested
     if show_drafts:
         specs = specs.filter(is_draft=True)
     
-    return render(request, "spec_list.html", {
-        "specs": specs,
-        "query": query,
-        "show_drafts": show_drafts
-    })
+    # Filter by search query
+    if query:
+        specs = specs.filter(
+            Q(umdns_number__icontains=query) |
+            Q(umdns_term__icontains=query) |
+            Q(manufacturer_name__icontains=query) |
+            Q(brand__icontains=query) |
+            Q(model_name__icontains=query)
+        )
+    
+    # Order by most recent first
+    specs = specs.order_by('-created_at')
+    
+    context = {
+        'specs': specs,
+        'query': query,
+        'show_drafts': show_drafts
+    }
+    
+    return render(request, 'spec_list.html', context)
 
 
 def view_spec(request, pk):
@@ -287,6 +348,7 @@ def delete_spec(request, pk):
     
     if request.method == "POST":
         spec.delete()
+        messages.success(request, '✓ Specification deleted successfully!')
         return redirect("spec_list")
     
     return render(request, "delete_spec.html", {"spec": spec})
