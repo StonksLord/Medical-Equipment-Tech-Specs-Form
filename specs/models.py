@@ -53,6 +53,7 @@ class Specification(models.Model):
     device_dimension = models.CharField(max_length=255, blank=True)
     device_weight = models.CharField(max_length=255, blank=True)
     
+    comparison_table_data = models.JSONField(null=True, blank=True)
 
     is_draft = models.BooleanField(default=True)
     draft_saved_at = models.DateTimeField(null=True, blank=True)

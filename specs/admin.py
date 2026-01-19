@@ -35,6 +35,10 @@ class SpecificationAdmin(admin.ModelAdmin):
         ('Timestamps', {
             'fields': ('created_at', 'updated_at')
         }),
+        ('Comparison Data', {
+            'fields': ('comparison_table_data',),
+            'classes': ('collapse',)
+        }),
     )
     
     def formatted_components(self, obj):
