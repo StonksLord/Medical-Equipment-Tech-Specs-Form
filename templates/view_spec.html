@@ -60,6 +60,139 @@
       padding: 10px;
       margin: 6px 0 6px 20px;
     }
+
+    /* ========================================
+       COMPARISON PANEL STYLES
+       ======================================== */
+    
+    /* Fixed comparison panel */
+    #comparisonPanel {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 450px;
+      height: 100vh;
+      background: white;
+      box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+      transition: right 0.3s ease;
+      z-index: 1050;
+      display: flex;
+      flex-direction: column;
+      min-width: 350px;
+      max-width: 80vw;
+    }
+    
+    #comparisonPanel.open {
+      right: 0;
+    }
+
+    #resizeHandle {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 5px;
+      height: 100%;
+      cursor: ew-resize;
+      background: transparent;
+      z-index: 1051;
+    }
+    
+    #resizeHandle:hover {
+      background: #0d6efd;
+      opacity: 0.5;
+    }
+    
+    #resizeHandle:active {
+      background: #0d6efd;
+      opacity: 0.8;
+    }
+    
+    /* Toggle button */
+    #comparisonToggle {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #0d6efd;
+      color: white;
+      border: none;
+      border-radius: 8px 0 0 8px;
+      padding: 15px 10px;
+      writing-mode: vertical-rl;
+      cursor: pointer;
+      z-index: 1049;
+      font-weight: bold;
+      box-shadow: -2px 0 5px rgba(0,0,0,0.2);
+      transition: right 0.3s ease;
+    }
+    
+    #comparisonToggle:hover {
+      background: #0b5ed7;
+    }
+    
+    /* Panel header */
+    .comparison-header {
+      padding: 20px;
+      border-bottom: 2px solid #dee2e6;
+      background: #f8f9fa;
+    }
+    
+    /* Panel content */
+    .comparison-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+    
+    /* Comparison table */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    
+    .comparison-table th,
+    .comparison-table td {
+      border: 1px solid #dee2e6;
+      padding: 8px;
+      font-size: 13px;
+    }
+    
+    .comparison-table th:first-child,
+    .comparison-table td:first-child {
+      min-width: 150px;
+      width: 150px;
+      max-width: 150px;
+    }
+    
+    .comparison-table th {
+      background: #f8f9fa;
+      font-weight: 600;
+      text-align: left;
+    }
+    
+    /* READ-ONLY MODE: Display instead of input */
+    .comparison-table .view-cell {
+      padding: 8px;
+      min-height: 20px;
+      background: #f8f9fa;
+      border-radius: 3px;
+    }
+    
+    /* Panel footer */
+    .comparison-footer {
+      padding: 15px 20px;
+      border-top: 1px solid #dee2e6;
+      background: #f8f9fa;
+    }
+    
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      #comparisonPanel {
+        width: 100%;
+        right: -100%;
+      }
+    }
   </style>
 </head>
 
@@ -269,6 +402,66 @@
       {% endif %}
     </div>
 
+    <!-- Accessories Required -->
+    {% if spec.accessories_required %}
+    <div class="detail-section">
+      <h3 class="section-title">Accessories Required</h3>
+      {% for accessory in spec.accessories_required %}
+      <div class="detail-row">
+        <div class="detail-label">{{ accessory.name }}:</div>
+        <div class="detail-value">{{ accessory.value }}</div>
+      </div>
+      {% endfor %}
+      
+      {% if spec.accessories_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Others:</div>
+        <div class="detail-value">{{ spec.accessories_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Start-Up Consumables -->
+    {% if spec.startup_consumables %}
+    <div class="detail-section">
+      <h3 class="section-title">Start-Up Consumables</h3>
+      {% for consumable in spec.startup_consumables %}
+      <div class="detail-row">
+        <div class="detail-label">{{ consumable.name }}:</div>
+        <div class="detail-value">{{ consumable.value }}</div>
+      </div>
+      {% endfor %}
+      
+      {% if spec.startup_consumables_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Others:</div>
+        <div class="detail-value">{{ spec.startup_consumables_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Device Physical Attributes -->
+    {% if spec.device_dimension or spec.device_weight %}
+    <div class="detail-section">
+      <h3 class="section-title">Device Physical Attributes</h3>
+      {% if spec.device_dimension %}
+      <div class="detail-row">
+        <div class="detail-label">Maximum Unit Dimension H x W x D, mm:</div>
+        <div class="detail-value">{{ spec.device_dimension }}</div>
+      </div>
+      {% endif %}
+      
+      {% if spec.device_weight %}
+      <div class="detail-row">
+        <div class="detail-label">Weight, Kg:</div>
+        <div class="detail-value">{{ spec.device_weight }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <!-- Timestamps -->
     <div class="detail-section">
       <div class="detail-row">
@@ -288,6 +481,213 @@
     </div>
   </div>
 
+  <!-- Comparison Panel (Read-Only) -->
+  <button id="comparisonToggle" type="button">
+    📊 COMPARISON TABLE
+  </button>
+  
+  <div id="comparisonPanel">
+    <div id="resizeHandle"></div>
+    <div class="comparison-header">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0">Comparison Table</h5>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="closeComparison">
+          ✕
+        </button>
+      </div>
+      <small class="text-muted">📖 View-only mode - Comparing specifications</small>
+    </div>
+    
+    <div class="comparison-content">
+      <div class="alert alert-info" role="alert">
+        <small>🔒 This is a read-only view of your saved comparison table. To edit, go to the form page.</small>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="comparison-table" id="comparisonTable">
+          <thead>
+            <tr id="compTableHeader">
+              <th style="width: 150px;">
+                <div class="view-cell">Specification</div>
+              </th>
+              <th>
+                <div class="view-cell">Value 1</div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="compTableBody">
+            <tr>
+              <td>
+                <div class="view-cell">-</div>
+              </td>
+              <td>
+                <div class="view-cell">-</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="text-center text-muted" id="emptyState">
+        <small>No comparison data available</small>
+      </div>
+    </div>
+    
+    <div class="comparison-footer">
+      <small class="text-muted">
+        💡 Comparison data is stored locally in your browser
+      </small>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // ========================================
+    // COMPARISON PANEL (READ-ONLY MODE)
+    // ========================================
+    
+    const comparisonPanel = document.getElementById('comparisonPanel');
+    const comparisonToggle = document.getElementById('comparisonToggle');
+    const closeComparison = document.getElementById('closeComparison');
+    const compTableHeader = document.getElementById('compTableHeader');
+    const compTableBody = document.getElementById('compTableBody');
+    
+    // Toggle panel open/close
+    comparisonToggle.addEventListener('click', () => {
+      const currentWidth = comparisonPanel.offsetWidth;
+      
+      if (comparisonPanel.classList.contains('open')) {
+        comparisonPanel.classList.remove('open');
+        comparisonPanel.style.right = `-${currentWidth}px`;
+        comparisonToggle.style.right = '0px';
+      } else {
+        comparisonPanel.classList.add('open');
+        comparisonPanel.style.right = '0px';
+        comparisonToggle.style.right = `${currentWidth}px`;
+      }
+    });
+    
+    closeComparison.addEventListener('click', () => {
+      const currentWidth = comparisonPanel.offsetWidth;
+      comparisonPanel.classList.remove('open');
+      comparisonPanel.style.right = `-${currentWidth}px`;
+      comparisonToggle.style.right = '0px';
+    });
+    
+    // Load comparison data from localStorage (READ-ONLY)
+    function loadComparisonData() {
+      const savedData = localStorage.getItem('comparisonTableData');
+      if (!savedData) {
+        document.getElementById('emptyState').style.display = 'block';
+        return;
+      }
+      
+      try {
+        const data = JSON.parse(savedData);
+        
+        document.getElementById('emptyState').style.display = 'none';
+        
+        compTableHeader.innerHTML = '';
+        compTableBody.innerHTML = '';
+        
+        data.headers.forEach((headerText, index) => {
+          const th = document.createElement('th');
+          if (index === 0) {
+            th.style.width = '150px';
+          }
+          th.innerHTML = `<div class="view-cell">${escapeHtml(headerText)}</div>`;
+          compTableHeader.appendChild(th);
+        });
+        
+        data.rows.forEach(rowData => {
+          const tr = document.createElement('tr');
+          rowData.forEach((cellValue) => {
+            const td = document.createElement('td');
+            td.innerHTML = `<div class="view-cell">${escapeHtml(cellValue) || '-'}</div>`;
+            tr.appendChild(td);
+          });
+          compTableBody.appendChild(tr);
+        });
+      } catch (e) {
+        console.error('Error loading comparison data:', e);
+      }
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    loadComparisonData();
+
+    // ========================================
+    // RESIZABLE COMPARISON PANEL
+    // ========================================
+    
+    const resizeHandle = document.getElementById('resizeHandle');
+    let isResizing = false;
+    let lastDownX = 0;
+    
+    resizeHandle.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      lastDownX = e.clientX;
+      document.body.style.cursor = 'ew-resize';
+      document.body.style.userSelect = 'none';
+      
+      comparisonPanel.style.transition = 'none';
+      e.stopPropagation();
+    });
+    
+    document.addEventListener('mousemove', (e) => {
+      if (!isResizing) return;
+      
+      const deltaX = lastDownX - e.clientX;
+      const currentWidth = comparisonPanel.offsetWidth;
+      const newWidth = currentWidth + deltaX;
+      
+      const minWidth = 350;
+      const maxWidth = window.innerWidth * 0.8;
+      
+      if (newWidth >= minWidth && newWidth <= maxWidth) {
+        comparisonPanel.style.width = `${newWidth}px`;
+        
+        if (comparisonPanel.classList.contains('open')) {
+          comparisonPanel.style.right = '0px';
+          comparisonToggle.style.right = `${newWidth}px`;
+        } else {
+          comparisonPanel.style.right = `-${newWidth}px`;
+          comparisonToggle.style.right = '0px';
+        }
+        
+        lastDownX = e.clientX;
+        localStorage.setItem('comparisonPanelWidth', newWidth);
+      }
+    });
+    
+    document.addEventListener('mouseup', () => {
+      if (isResizing) {
+        isResizing = false;
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        
+        setTimeout(() => {
+          comparisonPanel.style.transition = 'right 0.3s ease';
+        }, 50);
+      }
+    });
+    
+    const savedWidth = localStorage.getItem('comparisonPanelWidth');
+    if (savedWidth) {
+      const width = parseInt(savedWidth);
+      const minWidth = 350;
+      const maxWidth = window.innerWidth * 0.8;
+      
+      if (width >= minWidth && width <= maxWidth) {
+        comparisonPanel.style.width = `${width}px`;
+        comparisonPanel.style.right = `-${width}px`;
+      }
+    }
+  </script>
 </body>
 </html>
