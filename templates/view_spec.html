@@ -11,13 +11,28 @@
 <body>
   <div class="container my-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1>Specification Details</h1>
+      <h1>
+        Specification Details
+        {% if spec.is_draft %}
+        <span class="badge bg-warning text-dark ms-2">DRAFT</span>
+        {% endif %}
+      </h1>
       <div>
         <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-warning">Edit</a>
         <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-danger">Delete</a>
         <a href="{% url 'spec_list' %}" class="btn btn-secondary">Back to List</a>
       </div>
     </div>
+
+    <!-- Django Messages -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
 
     <!-- General Information -->
     <div class="detail-section">
@@ -296,12 +311,13 @@
   <!-- Include Comparison Panel (View Mode) -->
   {% include 'partials/comparison_panel.html' with panel_mode='view' %}
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{% static 'js/comparison_panel.js' %}"></script>
-  
-  <!-- Set panel mode for comparison panel -->
+  <!-- Pass existing comparison data to JavaScript -->
   <script>
-    document.getElementById('comparisonPanel').dataset.mode = 'view';
+    {% if spec.comparison_table_data %}
+      window.existingComparisonData = {{ spec.comparison_table_data|safe }};
+    {% endif %}
   </script>
+
+  <script src="{% static 'js/comparison_panel.js' %}"></script>
 </body>
 </html>

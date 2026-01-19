@@ -62,22 +62,6 @@ document.getElementById('saveAndLeave').addEventListener('click', () => {
 });
 
 // ========================================
-// TOAST NOTIFICATIONS
-// ========================================
-
-function showDraftSavedToast() {
-  const toastEl = document.getElementById('draftSavedToast');
-  const timeEl = document.getElementById('draftSavedTime');
-  timeEl.textContent = `Saved at ${new Date().toLocaleTimeString()}`;
-  
-  const toast = new bootstrap.Toast(toastEl, {
-    autohide: true,
-    delay: 3000
-  });
-  toast.show();
-}
-
-// ========================================
 // TOGGLE OPTIONAL FIELDS
 // ========================================
 
@@ -291,7 +275,6 @@ if (window.existingStartupFields && window.existingStartupFields.length > 0) {
     createStartupField(field.name, field.value);
   });
 }
-
 
 // ========================================
 // COMPONENTS HIERARCHY SYSTEM
@@ -509,6 +492,9 @@ form.addEventListener('submit', function(e) {
   
   const componentsData = serializeComponents();
   
+  // IMPORTANT: Also serialize comparison table data
+  const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : null;
+  
   const addHiddenInput = (name, value) => {
     let input = form.querySelector(`input[name="${name}"]`);
     if (!input) {
@@ -525,11 +511,18 @@ form.addEventListener('submit', function(e) {
   addHiddenInput('accessories_required', accessoriesFields);
   addHiddenInput('startup_consumables', startupFields);
   addHiddenInput('components_data', componentsData);
+  
+  // Add comparison table data
+  if (comparisonData) {
+    addHiddenInput('comparison_table_data', comparisonData);
+    console.log('📊 Form Submit - Comparison Data Added:', comparisonData);
+  }
 });
 
 // Save as draft button
 saveDraftBtn.addEventListener('click', function(e) {
   e.preventDefault();
+  console.log('💾 Save as Draft clicked');
   formChanged = false;
   
   // Remove any existing draft inputs
@@ -544,6 +537,26 @@ saveDraftBtn.addEventListener('click', function(e) {
   isDraftInput.name = 'is_draft';
   isDraftInput.value = 'true';
   form.appendChild(isDraftInput);
+  
+  // IMPORTANT: Serialize comparison table data BEFORE submitting
+  const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : null;
+  
+  if (comparisonData) {
+    console.log('📊 Draft Save - Comparison Data:', comparisonData);
+    
+    let compInput = form.querySelector('input[name="comparison_table_data"]');
+    if (!compInput) {
+      compInput = document.createElement('input');
+      compInput.type = 'hidden';
+      compInput.name = 'comparison_table_data';
+      form.appendChild(compInput);
+    }
+    compInput.value = JSON.stringify(comparisonData);
+    
+    console.log('📊 Draft Save - JSON String:', compInput.value);
+  }
+  
+  console.log('📤 Submitting form...');
   
   // Submit the form
   form.submit();
