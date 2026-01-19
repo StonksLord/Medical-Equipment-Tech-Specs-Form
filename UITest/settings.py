@@ -87,7 +87,14 @@ USE_I18N = True
 USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# For production (add if not present):
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Media files (user uploads) - if needed in future
 MEDIA_URL = '/media/'
