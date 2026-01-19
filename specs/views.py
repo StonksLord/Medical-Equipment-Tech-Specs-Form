@@ -131,6 +131,17 @@ def spec_form_page1(request, spec_id=None):
             spec.accessories_required = json.loads(request.POST.get('accessories_required', '[]'))
             spec.startup_consumables = json.loads(request.POST.get('startup_consumables', '[]'))
             spec.components = json.loads(request.POST.get('components_data', '[]'))
+            
+            # IMPORTANT: Also parse comparison table data
+            comparison_data_raw = request.POST.get('comparison_table_data', '{}')
+            print("🔍 [spec_form_page1] Raw comparison data:", comparison_data_raw)
+            
+            if comparison_data_raw and comparison_data_raw != '{}':
+                spec.comparison_table_data = json.loads(comparison_data_raw)
+                print("🔍 [spec_form_page1] Parsed comparison data:", spec.comparison_table_data)
+            else:
+                spec.comparison_table_data = None
+                
         except json.JSONDecodeError as e:
             messages.error(request, f'Error parsing field data: {str(e)}')
             return redirect('spec_form_page1')
@@ -150,14 +161,15 @@ def spec_form_page1(request, spec_id=None):
                 messages.success(request, '✓ Specification completed successfully!')
             return redirect(redirect_to)
         
-        # Success message
+        # Success message and redirect
         if is_draft:
             messages.success(request, '✓ Draft saved successfully!')
+            # Redirect to view page (not list)
+            return redirect('view_spec', pk=spec.pk)
         else:
             messages.success(request, '✓ Specification completed successfully!')
-        
-        # Redirect to list
-        return redirect('spec_list')
+            # Also redirect to view page
+            return redirect('view_spec', pk=spec.pk)
     
     # GET request - show form
     context = {'spec': spec}
@@ -283,9 +295,9 @@ def spec_form_page1_edit(request, spec_id):
         
         # Check if it's a draft or final submission
         if is_draft:
-            # Manual draft save - redirect to list
+            # Draft save - redirect to view page
             messages.success(request, '✓ Draft saved successfully!')
-            return redirect('spec_list')
+            return redirect('view_spec', pk=spec.pk)
         else:
             # Final submission - redirect to view page
             spec.is_draft = False
