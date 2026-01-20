@@ -13,7 +13,7 @@ A Django-based web application for managing medical device technical specificati
 
 ### Prerequisites
 - Python 3.14
-- PostgreSQL 18
+- PostgreSQL 17
 - pip
 
 ### Setup Instructions
