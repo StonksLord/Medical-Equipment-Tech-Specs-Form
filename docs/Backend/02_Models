@@ -1,0 +1,666 @@
+# models.py - Database Structure Reference
+
+Simple guide to the database model and what each field stores.
+
+---
+
+## What This File Does
+
+Defines the database structure for storing specification data.
+
+**One model**: `Specification` = One medical equipment specification
+
+---
+
+## Database Table: `Specification`
+
+Think of it like a spreadsheet - each row is a specification, each column is a field below.
+
+---
+
+## General Information Fields
+
+### `umdns_number`
+**Type**: Integer  
+**Required**: Yes  
+**Example**: `12345`  
+**What it is**: Universal Medical Device Nomenclature System number
+
+---
+
+### `umdns_term`
+**Type**: Text (max 255 characters)  
+**Required**: Yes  
+**Example**: `"CT Scanner, Full Body"`  
+**What it is**: Official UMDNS description/term
+
+---
+
+### `total_quantity`
+**Type**: Integer  
+**Required**: Yes  
+**Example**: `5`  
+**What it is**: How many units needed in total
+
+---
+
+### `location_quantity`
+**Type**: Text (max 255 characters)  
+**Required**: Yes  
+**Example**: `"Main Hospital: 3, Branch A: 2"`  
+**What it is**: Where units go and how many at each location
+
+---
+
+### `description`
+**Type**: Long text  
+**Required**: Yes  
+**Example**: `"High-resolution CT scanner for cardiac and neurological imaging..."`  
+**What it is**: General description of the equipment
+
+---
+
+### `general_remarks`
+**Type**: Long text  
+**Required**: No (optional)  
+**Example**: `"Preferred vendor: Siemens. Must have warranty."`  
+**What it is**: Any additional notes about general info
+
+---
+
+## Device Information Fields
+
+### `manufacturer_name`
+**Type**: Text (max 255 characters)  
+**Required**: Yes  
+**Example**: `"Siemens Healthineers"`
+
+---
+
+### `brand`
+**Type**: Text (max 255 characters)  
+**Required**: Yes  
+**Example**: `"Somatom"`
+
+---
+
+### `model_name`
+**Type**: Text (max 255 characters)  
+**Required**: Yes  
+**Example**: `"Definition AS 128"`
+
+---
+
+### `year_first_production`
+**Type**: Text (max 100 characters)  
+**Required**: Yes  
+**Example**: `"2020"`  
+**Note**: Text field (not integer) to allow ranges like "2020-2021"
+
+---
+
+### `expected_eol`
+**Type**: Text (max 100 characters)  
+**Required**: Yes  
+**Example**: `"2030"`  
+**What it is**: Expected End of Life year
+
+---
+
+### `brochure`
+**Type**: Text (max 255 characters)  
+**Required**: Yes  
+**Example**: `"https://example.com/brochure.pdf"`  
+**What it is**: URL or file path to product brochure
+
+---
+
+### `instruction_for_use`
+**Type**: Text (max 255 characters)  
+**Required**: Yes  
+**Example**: `"https://example.com/manual.pdf"`  
+**What it is**: URL or file path to instruction manual
+
+---
+
+### `model_picture`
+**Type**: Text (max 500 characters)  
+**Required**: No (optional)  
+**Example**: `"https://example.com/image.jpg"`  
+**What it is**: URL or file path to product image  
+**Note**: Was ImageField before, changed to text for easier deployment
+
+---
+
+## Compliance Fields (Toggle-able)
+
+Each compliance type has TWO fields:
+
+### MDA (Medical Device Authority)
+- `has_mda` (Boolean) - Is MDA required? True/False
+- `mda_license` (Text) - License number/details (empty if has_mda = False)
+
+### FDA (U.S. Food & Drug Administration)
+- `has_fda` (Boolean) - Is FDA required?
+- `fda_clearance` (Text) - Clearance number/details
+
+### NEA (Nuclear Energy Agency)
+- `has_nea` (Boolean) - Is NEA required?
+- `nea_standards` (Text) - Standards compliance details
+
+### MOH (Ministry of Health)
+- `has_moh` (Boolean) - Is MOH required?
+- `moh_guidelines` (Text) - Guidelines compliance details
+
+### Authorization Letter
+- `has_auth_letter` (Boolean) - Is auth letter required?
+- `auth_letter` (Text) - Letter reference/URL
+
+**How they work**:
+```
+If has_mda = True:
+  → Show MDA field in form
+  → mda_license must be filled
+  
+If has_mda = False:
+  → Hide MDA field
+  → mda_license stays empty
+```
+
+---
+
+## Dynamic Fields (JSON)
+
+These store arrays of objects as JSON:
+
+### `custom_fields`
+**Type**: JSON  
+**Required**: No  
+**Structure**:
+```json
+[
+  {"name": "Warranty Period", "value": "5 years"},
+  {"name": "Service Interval", "value": "Monthly"}
+]
+```
+**What it is**: Any extra device fields user wants to add
+
+---
+
+### `clinical_applications`
+**Type**: JSON  
+**Required**: No  
+**Structure**:
+```json
+[
+  {
+    "name": "Cardiac Imaging",
+    "value": "Used for heart scans and diagnosis"
+  },
+  {
+    "name": "Neurological Imaging",
+    "value": "Brain and spine imaging"
+  }
+]
+```
+**What it is**: Clinical uses/procedures for the device
+
+---
+
+### `accessories_required`
+**Type**: JSON  
+**Required**: No  
+**Structure**:
+```json
+[
+  {
+    "name": "General Surgery",
+    "value": "Scissors, Forceps, Clamps"
+  },
+  {
+    "name": "Cardiac Procedures",
+    "value": "ECG leads, Contrast media injector"
+  }
+]
+```
+**What it is**: Accessories needed per clinical application
+
+---
+
+### `startup_consumables`
+**Type**: JSON  
+**Required**: No  
+**Structure**:
+```json
+[
+  {
+    "name": "Contrast Media",
+    "value": "500ml x 10 bottles"
+  },
+  {
+    "name": "Calibration Tools",
+    "value": "Standard calibration phantom"
+  }
+]
+```
+**What it is**: Initial supplies needed to start using device
+
+---
+
+### `components`
+**Type**: JSON  
+**Required**: No  
+**Structure**:
+```json
+[
+  {
+    "name": "Main Scanner Unit",
+    "description": "Primary imaging system",
+    "subcomponents": [
+      {
+        "name": "Gantry",
+        "description": "Rotating frame housing X-ray tube",
+        "subsubcomponents": [
+          {
+            "name": "X-ray Tube",
+            "description": "Generates X-rays for imaging"
+          },
+          {
+            "name": "Detector Array",
+            "description": "Captures X-ray data"
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+**What it is**: Hierarchical component structure (max 3 levels)
+
+---
+
+## Remarks Fields
+
+### `device_remarks`
+**Type**: Long text  
+**Required**: No  
+**Example**: `"Must be CE certified"`  
+**What it is**: Additional notes about device info
+
+---
+
+### `clinical_remarks`
+**Type**: Long text  
+**Required**: No  
+**Example**: `"Staff training required for cardiac applications"`  
+**What it is**: Additional notes about clinical uses
+
+---
+
+### `accessories_remarks`
+**Type**: Long text  
+**Required**: No  
+**Example**: `"All accessories must be sterile"`  
+**What it is**: Additional notes about accessories
+
+---
+
+### `startup_consumables_remarks`
+**Type**: Long text  
+**Required**: No  
+**Example**: `"Order consumables 2 weeks before installation"`  
+**What it is**: Additional notes about consumables
+
+---
+
+## Component & Usage Fields
+
+### `cleaning_instruction`
+**Type**: Long text  
+**Required**: No  
+**Example**: `"Wipe with alcohol solution daily. Full deep clean monthly."`
+
+---
+
+### `product_demo_available`
+**Type**: Long text  
+**Required**: No  
+**Example**: `"Yes, vendor can arrange 2-week trial"`
+
+---
+
+## Physical Attributes
+
+### `device_dimension`
+**Type**: Text (max 255 characters)  
+**Required**: No  
+**Example**: `"1500mm x 800mm x 1200mm (L x W x H)"`
+
+---
+
+### `device_weight`
+**Type**: Text (max 255 characters)  
+**Required**: No  
+**Example**: `"250kg"`
+
+---
+
+## Comparison Table
+
+### `comparison_table_data`
+**Type**: JSON  
+**Required**: No  
+**Structure**:
+```json
+{
+  "headers": ["Specification", "Siemens Model A", "GE Model B"],
+  "rows": [
+    ["Weight", "250kg", "300kg"],
+    ["Dimensions", "1500x800x1200", "1600x900x1300"],
+    ["Power", "220V 50Hz", "220V 60Hz"]
+  ]
+}
+```
+**What it is**: Side-by-side comparison of different models
+
+---
+
+## Draft System
+
+### `is_draft`
+**Type**: Boolean  
+**Default**: `True`  
+**Options**: 
+- `True` = Saved as draft (incomplete)
+- `False` = Completed specification
+
+---
+
+### `draft_saved_at`
+**Type**: DateTime  
+**Required**: No  
+**Example**: `2026-01-19 14:30:00`  
+**What it is**: When draft was last saved  
+**Note**: Only set when `is_draft = True`
+
+---
+
+## Timestamps (Automatic)
+
+### `created_at`
+**Type**: DateTime  
+**Set by**: Django automatically when spec created  
+**Example**: `2026-01-19 10:00:00`  
+**Cannot be changed**: Auto-generated only once
+
+---
+
+### `updated_at`
+**Type**: DateTime  
+**Set by**: Django automatically every time spec saved  
+**Example**: `2026-01-19 14:30:00`  
+**Updates automatically**: Every `.save()` call
+
+---
+
+## Display Method
+
+### `__str__()`
+**Returns**: `"Manufacturer - Model"`  
+**Example**: `"Siemens Healthineers - Somatom Definition AS 128"`  
+**Used in**: Django admin, debugging, lists
+
+---
+
+## Field Type Explanations
+
+### CharField
+- **What**: Short text (has max length)
+- **Example**: `models.CharField(max_length=255)`
+- **Used for**: Names, URLs, short descriptions
+
+---
+
+### TextField
+- **What**: Long text (no max length)
+- **Example**: `models.TextField()`
+- **Used for**: Descriptions, remarks, instructions
+
+---
+
+### IntegerField
+- **What**: Whole number
+- **Example**: `models.IntegerField()`
+- **Used for**: UMDNS number, quantities
+
+---
+
+### BooleanField
+- **What**: True/False
+- **Example**: `models.BooleanField(default=False)`
+- **Used for**: Toggle switches (has_mda, has_fda, etc.)
+
+---
+
+### JSONField
+- **What**: Stores objects/arrays as JSON
+- **Example**: `models.JSONField(null=True, blank=True)`
+- **Used for**: Dynamic lists (custom fields, components, etc.)
+
+---
+
+### DateTimeField
+- **What**: Date and time
+- **Example**: `models.DateTimeField(auto_now_add=True)`
+- **Used for**: Timestamps (created_at, updated_at)
+
+---
+
+## Field Options Explained
+
+### `max_length=255`
+- **Means**: Maximum 255 characters allowed
+- **Why**: Database optimization
+
+---
+
+### `blank=True`
+- **Means**: Field can be left empty in forms
+- **Without it**: Field is required
+
+---
+
+### `default=''`
+- **Means**: If no value provided, use empty string
+- **Why**: Prevents null/None values
+
+---
+
+### `null=True`
+- **Means**: Database can store NULL (no value)
+- **Used with**: JSON fields, optional DateTimes
+
+---
+
+### `auto_now_add=True`
+- **Means**: Set to current time when record created
+- **Once only**: Never changes after creation
+- **Used for**: `created_at`
+
+---
+
+### `auto_now=True`
+- **Means**: Update to current time every save
+- **Updates always**: Changes on every `.save()`
+- **Used for**: `updated_at`
+
+---
+
+## Example Database Record
+
+```python
+Specification(
+    # General Info
+    umdns_number=12345,
+    umdns_term="CT Scanner, Full Body",
+    total_quantity=3,
+    location_quantity="Main: 2, Branch: 1",
+    description="High-resolution CT scanner...",
+    general_remarks="Preferred vendor: Siemens",
+    
+    # Device Info
+    manufacturer_name="Siemens Healthineers",
+    brand="Somatom",
+    model_name="Definition AS 128",
+    year_first_production="2020",
+    expected_eol="2030",
+    brochure="https://example.com/brochure.pdf",
+    instruction_for_use="https://example.com/manual.pdf",
+    model_picture="https://example.com/image.jpg",
+    
+    # Compliance (only MDA enabled)
+    has_mda=True,
+    mda_license="MDA-12345",
+    has_fda=False,
+    fda_clearance="",
+    has_nea=False,
+    nea_standards="",
+    has_moh=False,
+    moh_guidelines="",
+    has_auth_letter=False,
+    auth_letter="",
+    
+    # Dynamic fields (JSON)
+    custom_fields=[
+        {"name": "Warranty", "value": "5 years"}
+    ],
+    clinical_applications=[
+        {"name": "Cardiac Imaging", "value": "Heart scans"}
+    ],
+    components=[
+        {
+            "name": "Scanner",
+            "description": "Main unit",
+            "subcomponents": []
+        }
+    ],
+    accessories_required=[
+        {"name": "Surgery", "value": "Scissors, Forceps"}
+    ],
+    startup_consumables=[
+        {"name": "Contrast", "value": "500ml x 10"}
+    ],
+    
+    # Other fields
+    device_remarks="CE certified required",
+    clinical_remarks="Staff training needed",
+    cleaning_instruction="Daily wipe with alcohol",
+    product_demo_available="2-week trial available",
+    accessories_remarks="Must be sterile",
+    startup_consumables_remarks="Order 2 weeks ahead",
+    device_dimension="1500x800x1200mm",
+    device_weight="250kg",
+    
+    # Comparison table
+    comparison_table_data={
+        "headers": ["Spec", "Model A", "Model B"],
+        "rows": [["Weight", "250kg", "300kg"]]
+    },
+    
+    # Draft status
+    is_draft=True,
+    draft_saved_at=datetime(2026, 1, 19, 14, 30),
+    
+    # Automatic timestamps
+    created_at=datetime(2026, 1, 19, 10, 0),
+    updated_at=datetime(2026, 1, 19, 14, 30)
+)
+```
+
+---
+
+## How Data Flows
+
+### Creating New Spec:
+
+```
+User fills form
+  ↓
+JavaScript collects data
+  ↓
+Form submits to Django view
+  ↓
+View creates Specification object:
+  spec = Specification(
+      umdns_number=request.POST['umdns_number'],
+      manufacturer_name=request.POST['manufacturer_name'],
+      ...
+  )
+  ↓
+spec.save()  → Saves to PostgreSQL
+  ↓
+Database now has one row in specs_specification table
+```
+
+---
+
+### Editing Existing Spec:
+
+```
+User opens edit page
+  ↓
+Django loads: spec = Specification.objects.get(pk=1)
+  ↓
+Template shows form with spec data
+  ↓
+User makes changes
+  ↓
+Form submits
+  ↓
+View updates: spec.field = new_value
+  ↓
+spec.save()  → Updates database row
+  ↓
+updated_at automatically set to now
+```
+
+---
+
+## Querying Examples
+
+### Get all specs:
+```python
+specs = Specification.objects.all()
+```
+
+### Get by ID:
+```python
+spec = Specification.objects.get(pk=1)
+```
+
+### Get drafts only:
+```python
+drafts = Specification.objects.filter(is_draft=True)
+```
+
+### Search by manufacturer:
+```python
+specs = Specification.objects.filter(
+    manufacturer_name__icontains='siemens'
+)
+```
+
+### Order by newest:
+```python
+specs = Specification.objects.order_by('-created_at')
+```
+
+---
+
+### Why `blank=True` everywhere?
+Makes fields optional by default. Required fields enforced in:
+- Template (HTML `required` attribute)
+- JavaScript validation
+- Django view validation
+
+**Last Updated**: January 19, 2026
