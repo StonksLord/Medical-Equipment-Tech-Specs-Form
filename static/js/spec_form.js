@@ -467,99 +467,140 @@ const form = document.querySelector('form');
 const submitBtn = document.getElementById('submitBtn');
 const saveDraftBtn = document.getElementById('saveDraftBtn');
 
-form.addEventListener('submit', function(e) {
-  formChanged = false;
+// Helper function to add/update hidden inputs
+function addHiddenInput(name, value) {
+  // Remove existing input if it exists
+  const existingInput = form.querySelector(`input[name="${name}"]`);
+  if (existingInput) {
+    existingInput.remove();
+  }
+  
+  // Create new input
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = name;
+  input.value = typeof value === 'string' ? value : JSON.stringify(value || []);
+  form.appendChild(input);
+  
+  console.log(`✅ Added hidden input: ${name} = ${input.value.substring(0, 100)}...`);
+  return input;
+}
+
+// Function to serialize all dynamic fields
+function serializeAllDynamicFields() {
+  console.log('🔍 Starting field serialization...');
   
   const customFields = Array.from(document.querySelectorAll('.custom-field-item')).map(item => ({
-    name: item.querySelector('.custom-field-name').value,
-    value: item.querySelector('.custom-field-value').value
+    name: item.querySelector('.custom-field-name')?.value || '',
+    value: item.querySelector('.custom-field-value')?.value || ''
   }));
+  console.log('📦 Custom fields:', customFields);
   
   const clinicalFields = Array.from(document.querySelectorAll('#clinicalFieldsContainer .field-group-item')).map(item => ({
-    name: item.querySelector('.clinical-field-name').value,
-    value: item.querySelector('.clinical-field-value').value
+    name: item.querySelector('.clinical-field-name')?.value || '',
+    value: item.querySelector('.clinical-field-value')?.value || ''
   }));
+  console.log('📦 Clinical fields:', clinicalFields);
   
   const accessoriesFields = Array.from(document.querySelectorAll('#accessoriesFieldsContainer .field-group-item')).map(item => ({
-    name: item.querySelector('.accessories-field-name').value,
-    value: item.querySelector('.accessories-field-value').value
+    name: item.querySelector('.accessories-field-name')?.value || '',
+    value: item.querySelector('.accessories-field-value')?.value || ''
   }));
+  console.log('📦 Accessories fields:', accessoriesFields);
   
   const startupFields = Array.from(document.querySelectorAll('#startupFieldsContainer .field-group-item')).map(item => ({
-    name: item.querySelector('.startup-field-name').value,
-    value: item.querySelector('.startup-field-value').value
+    name: item.querySelector('.startup-field-name')?.value || '',
+    value: item.querySelector('.startup-field-value')?.value || ''
   }));
+  console.log('📦 Startup fields:', startupFields);
   
   const componentsData = serializeComponents();
+  console.log('📦 Components data:', componentsData);
   
-  // IMPORTANT: Also serialize comparison table data
-  const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : null;
+  const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : [];
+  console.log('📦 Comparison data:', comparisonData);
   
-  const addHiddenInput = (name, value) => {
-    let input = form.querySelector(`input[name="${name}"]`);
-    if (!input) {
-      input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = name;
-      form.appendChild(input);
-    }
-    input.value = JSON.stringify(value);
+  return {
+    customFields,
+    clinicalFields,
+    accessoriesFields,
+    startupFields,
+    componentsData,
+    comparisonData
   };
+}
+
+// On form submit (regular submission)
+form.addEventListener('submit', function(e) {
+  console.log('📝 Form submit event triggered');
+  console.log('🎯 Submit button clicked:', e.submitter?.id);
   
-  addHiddenInput('custom_fields', customFields);
-  addHiddenInput('clinical_applications', clinicalFields);
-  addHiddenInput('accessories_required', accessoriesFields);
-  addHiddenInput('startup_consumables', startupFields);
-  addHiddenInput('components_data', componentsData);
+  // Don't prevent default - let form submit normally
+  formChanged = false;
   
-  // Add comparison table data
-  if (comparisonData) {
-    addHiddenInput('comparison_table_data', comparisonData);
-    console.log('📊 Form Submit - Comparison Data Added:', comparisonData);
-  }
+  const data = serializeAllDynamicFields();
+  
+  console.log('📤 Adding hidden inputs to form...');
+  
+  addHiddenInput('custom_fields', data.customFields);
+  addHiddenInput('clinical_applications', data.clinicalFields);
+  addHiddenInput('accessories_required', data.accessoriesFields);
+  addHiddenInput('startup_consumables', data.startupFields);
+  addHiddenInput('components_data', data.componentsData);
+  addHiddenInput('comparison_table_data', data.comparisonData);
+  
+  console.log('✅ All hidden inputs added, form will submit now');
 });
 
 // Save as draft button
 saveDraftBtn.addEventListener('click', function(e) {
   e.preventDefault();
-  console.log('💾 Save as Draft clicked');
+  e.stopPropagation();
+  
+  console.log('💾 ==========================================');
+  console.log('💾 SAVE AS DRAFT CLICKED');
+  console.log('💾 ==========================================');
+  
   formChanged = false;
   
-  // Remove any existing draft inputs
-  const existingDraftInput = form.querySelector('input[name="is_draft"]');
-  if (existingDraftInput) {
-    existingDraftInput.remove();
+  // Log all form data BEFORE serialization
+  console.log('📊 Regular form fields:');
+  const formData = new FormData(form);
+  for (let [key, value] of formData.entries()) {
+    console.log(`  ${key}: ${value}`);
   }
   
-  // Add is_draft flag
-  const isDraftInput = document.createElement('input');
-  isDraftInput.type = 'hidden';
-  isDraftInput.name = 'is_draft';
-  isDraftInput.value = 'true';
-  form.appendChild(isDraftInput);
+  // Serialize all dynamic fields
+  const data = serializeAllDynamicFields();
   
-  // IMPORTANT: Serialize comparison table data BEFORE submitting
-  const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : null;
+  console.log('🎯 Adding is_draft flag...');
+  addHiddenInput('is_draft', 'true');
   
-  if (comparisonData) {
-    console.log('📊 Draft Save - Comparison Data:', comparisonData);
-    
-    let compInput = form.querySelector('input[name="comparison_table_data"]');
-    if (!compInput) {
-      compInput = document.createElement('input');
-      compInput.type = 'hidden';
-      compInput.name = 'comparison_table_data';
-      form.appendChild(compInput);
+  console.log('📦 Adding dynamic field data...');
+  addHiddenInput('custom_fields', data.customFields);
+  addHiddenInput('clinical_applications', data.clinicalFields);
+  addHiddenInput('accessories_required', data.accessoriesFields);
+  addHiddenInput('startup_consumables', data.startupFields);
+  addHiddenInput('components_data', data.componentsData);
+  addHiddenInput('comparison_table_data', data.comparisonData);
+  
+  console.log('📋 Final FormData before submission:');
+  const finalFormData = new FormData(form);
+  for (let [key, value] of finalFormData.entries()) {
+    if (key.includes('field') || key === 'is_draft') {
+      console.log(`  ${key}: ${value.substring(0, 200)}...`);
+    } else {
+      console.log(`  ${key}: ${value}`);
     }
-    compInput.value = JSON.stringify(comparisonData);
-    
-    console.log('📊 Draft Save - JSON String:', compInput.value);
   }
   
-  console.log('📤 Submitting form...');
+  console.log('🚀 Submitting form in 100ms...');
   
   // Submit the form
-  form.submit();
+  setTimeout(() => {
+    console.log('📤 Form.submit() called now!');
+    form.submit();
+  }, 100);
 });
 
 // ========================================

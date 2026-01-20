@@ -30,6 +30,29 @@ def spec_form_page1(request, spec_id=None):
             except (ValueError, TypeError):
                 return default
         
+        # Parse JSON fields FIRST (before creating/updating spec)
+        try:
+            custom_fields = json.loads(request.POST.get('custom_fields', '[]'))
+            clinical_applications = json.loads(request.POST.get('clinical_applications', '[]'))
+            accessories_required = json.loads(request.POST.get('accessories_required', '[]'))
+            startup_consumables = json.loads(request.POST.get('startup_consumables', '[]'))
+            components = json.loads(request.POST.get('components_data', '[]'))
+            
+            # Parse comparison table data
+            comparison_data_raw = request.POST.get('comparison_table_data', '[]')
+            print(f"🔍 Raw comparison data: {comparison_data_raw}")
+            
+            if comparison_data_raw and comparison_data_raw != '[]':
+                comparison_table_data = json.loads(comparison_data_raw)
+            else:
+                comparison_table_data = []
+                
+        except json.JSONDecodeError as e:
+            messages.error(request, f'Error parsing field data: {str(e)}')
+            print(f"❌ JSON Parse Error: {str(e)}")
+            print(f"❌ Raw data received: custom_fields={request.POST.get('custom_fields')}")
+            return redirect('spec_form_page1')
+        
         # Create or update specification
         if spec:
             # Update existing spec
@@ -79,7 +102,7 @@ def spec_form_page1(request, spec_id=None):
             spec.is_draft = is_draft
             
         else:
-            # Create new spec - validate required fields for new records
+            # Create new spec
             umdns_number = safe_int(request.POST.get('umdns_number'))
             total_quantity = safe_int(request.POST.get('total_quantity'))
             
@@ -124,33 +147,24 @@ def spec_form_page1(request, spec_id=None):
                 is_draft=is_draft
             )
         
-        # Parse JSON fields
-        try:
-            spec.custom_fields = json.loads(request.POST.get('custom_fields', '[]'))
-            spec.clinical_applications = json.loads(request.POST.get('clinical_applications', '[]'))
-            spec.accessories_required = json.loads(request.POST.get('accessories_required', '[]'))
-            spec.startup_consumables = json.loads(request.POST.get('startup_consumables', '[]'))
-            spec.components = json.loads(request.POST.get('components_data', '[]'))
-            
-            # IMPORTANT: Also parse comparison table data
-            comparison_data_raw = request.POST.get('comparison_table_data', '{}')
-            print("🔍 [spec_form_page1] Raw comparison data:", comparison_data_raw)
-            
-            if comparison_data_raw and comparison_data_raw != '{}':
-                spec.comparison_table_data = json.loads(comparison_data_raw)
-                print("🔍 [spec_form_page1] Parsed comparison data:", spec.comparison_table_data)
-            else:
-                spec.comparison_table_data = None
-                
-        except json.JSONDecodeError as e:
-            messages.error(request, f'Error parsing field data: {str(e)}')
-            return redirect('spec_form_page1')
+        # Set JSON fields (parsed earlier)
+        spec.custom_fields = custom_fields
+        spec.clinical_applications = clinical_applications
+        spec.accessories_required = accessories_required
+        spec.startup_consumables = startup_consumables
+        spec.components = components
+        spec.comparison_table_data = comparison_table_data
         
         # Update draft timestamp if saving as draft
         if is_draft:
             spec.draft_saved_at = timezone.now()
         
         spec.save()
+        
+        print(f"✅ Spec saved with ID: {spec.pk}")
+        print(f"✅ Manufacturer: {spec.manufacturer_name}")
+        print(f"✅ Brand: {spec.brand}")
+        print(f"✅ Custom fields: {spec.custom_fields}")
         
         # Handle redirect for "Save & Leave"
         redirect_to = request.POST.get('redirect_to')
@@ -164,11 +178,10 @@ def spec_form_page1(request, spec_id=None):
         # Success message and redirect
         if is_draft:
             messages.success(request, '✓ Draft saved successfully!')
-            # Redirect to view page (not list)
-            return redirect('view_spec', pk=spec.pk)
+            # Redirect back to edit page to preserve data
+            return redirect('spec_form_page1_edit', spec_id=spec.pk)
         else:
             messages.success(request, '✓ Specification completed successfully!')
-            # Also redirect to view page
             return redirect('view_spec', pk=spec.pk)
     
     # GET request - show form
