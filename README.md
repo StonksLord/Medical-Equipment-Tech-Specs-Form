@@ -5,7 +5,7 @@ A Django-based web application for managing medical device technical specificati
 
 ## Tech Stack
 - **Backend**: Django 5.1.5
-- **Database**: PostgreSQL 16
+- **Database**: PostgreSQL 17
 - **Frontend**: Bootstrap 5.3, Vanilla JavaScript, HTML, CSS
 - **Python**: 3.14
 
