@@ -201,11 +201,6 @@ if (panelMode === 'edit') {
       columnCount = 1;
     }
   });
-  
-  // Manual save button (optional visual feedback)
-  document.getElementById('saveComparison')?.addEventListener('click', () => {
-    alert('Comparison data will be saved when you submit the form!');
-  });
 }
 
 // ========================================
