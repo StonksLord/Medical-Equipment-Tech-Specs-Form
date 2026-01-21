@@ -89,6 +89,7 @@
                   <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-sm btn-warning">
                     {% if spec.is_draft %}Continue Draft{% else %}Edit{% endif %}
                   </a>
+                  <a href="{% url 'export_spec_to_excel' pk=spec.pk %}" class="btn btn-sm btn-success">Export</a>
                   <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-sm btn-danger">Delete</a>
                 </div>
               </td>

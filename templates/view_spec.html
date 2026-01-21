@@ -18,6 +18,7 @@
         {% endif %}
       </h1>
       <div>
+        <a href="{% url 'export_spec_to_excel' pk=spec.pk %}" class="btn btn-success me-2">Export to Excel</a>
         <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-warning">Edit</a>
         <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-danger">Delete</a>
         <a href="{% url 'spec_list' %}" class="btn btn-secondary">Back to List</a>
@@ -302,6 +303,7 @@
     </div>
 
     <div class="text-center mt-4">
+      <a href="{% url 'export_spec_to_excel' pk=spec.pk %}" class="btn btn-success me-2">Export to Excel</a>
       <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-warning btn-lg">Edit Specification</a>
       <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-danger btn-lg">Delete Specification</a>
       <a href="{% url 'spec_list' %}" class="btn btn-secondary btn-lg">Back to List</a>

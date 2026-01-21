@@ -13,9 +13,16 @@
     <!-- Header with Back Button -->
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h1>Technical Specification Form</h1>
-      <button type="button" class="btn btn-outline-secondary" id="backToListBtn">
+      <div>
+        {% if spec %}
+        <a href="{% url 'export_spec_to_excel' spec.pk %}" class="btn btn-success me-2">
+          📊 Export to Excel
+        </a>
+        {% endif %}
+        <button type="button" class="btn btn-outline-secondary" id="backToListBtn">
         ← Back to List
-      </button>
+        </button>
+      </div>
     </div>
 
     <div>
