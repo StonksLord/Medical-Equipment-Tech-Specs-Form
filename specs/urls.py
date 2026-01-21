@@ -7,4 +7,5 @@ urlpatterns = [
     path('list/', views.spec_list, name='spec_list'),
     path('view/<int:pk>/', views.view_spec, name='view_spec'),
     path('delete/<int:pk>/', views.delete_spec, name='delete_spec'),
+    path('export/<int:pk>/', views.export_spec_to_excel, name='export_spec_to_excel'),
 ]
