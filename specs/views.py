@@ -4,10 +4,14 @@ Supports CRUD operations, draft saving, and dynamic field structures.
 """
 
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.db.models import Q
 from django.utils import timezone
 from django.contrib import messages
+
+from openpyxl import Workbook
+from openpyxl.styles import Font, Alignment, PatternFill
+
 from .models import Specification
 import json
 
@@ -377,3 +381,180 @@ def delete_spec(request, pk):
         return redirect("spec_list")
     
     return render(request, "delete_spec.html", {"spec": spec})
+
+def export_spec_to_excel(request, pk):
+    """Export a single specification to Excel format."""
+    spec = get_object_or_404(Specification, pk=pk)
+    
+    # Create workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Technical Specification"
+    
+    # Define styles
+    header_fill = PatternFill(start_color="366092", end_color="366092", fill_type="solid")
+    header_font = Font(bold=True, color="FFFFFF", size=12)
+    section_fill = PatternFill(start_color="DCE6F1", end_color="DCE6F1", fill_type="solid")
+    section_font = Font(bold=True, size=11)
+    
+    row = 1
+    
+    # Helper function to add section header
+    def add_section_header(title, start_row):
+        ws.merge_cells(f'A{start_row}:B{start_row}')
+        cell = ws[f'A{start_row}']
+        cell.value = title
+        cell.fill = section_fill
+        cell.font = section_font
+        cell.alignment = Alignment(horizontal='left', vertical='center')
+        return start_row + 1
+    
+    # Helper function to add field
+    def add_field(label, value, start_row):
+        ws[f'A{start_row}'] = label
+        ws[f'B{start_row}'] = value if value else ""
+        ws[f'A{start_row}'].font = Font(bold=True)
+        return start_row + 1
+    
+    # Title
+    ws.merge_cells(f'A{row}:B{row}')
+    title_cell = ws[f'A{row}']
+    title_cell.value = "Technical Specification Form"
+    title_cell.fill = header_fill
+    title_cell.font = header_font
+    title_cell.alignment = Alignment(horizontal='center', vertical='center')
+    row += 2
+    
+    # General Information
+    row = add_section_header("General Information", row)
+    row = add_field("UMDNS Number", spec.umdns_number, row)
+    row = add_field("UMDNS Term", spec.umdns_term, row)
+    row = add_field("Total Quantity", spec.total_quantity, row)
+    row = add_field("Location Quantity", spec.location_quantity, row)
+    row = add_field("Description", spec.description, row)
+    row = add_field("Remarks", spec.general_remarks, row)
+    row += 1
+    
+    # Device Information
+    row = add_section_header("Device Information", row)
+    row = add_field("Manufacturer Name", spec.manufacturer_name, row)
+    row = add_field("Brand", spec.brand, row)
+    row = add_field("Model Name", spec.model_name, row)
+    row = add_field("Year of First Production", spec.year_first_production, row)
+    row = add_field("Expected End-of-Life (EOL)", spec.expected_eol, row)
+    row = add_field("Brochure", spec.brochure, row)
+    row = add_field("Instruction for Use", spec.instruction_for_use, row)
+    row = add_field("Model Picture", spec.model_picture, row)
+    
+    if spec.has_mda:
+        row = add_field("MDA License", spec.mda_license, row)
+    if spec.has_fda:
+        row = add_field("FDA Clearance", spec.fda_clearance, row)
+    if spec.has_nea:
+        row = add_field("NEA Standards", spec.nea_standards, row)
+    if spec.has_moh:
+        row = add_field("MOH Guidelines", spec.moh_guidelines, row)
+    if spec.has_auth_letter:
+        row = add_field("Authorization Letter", spec.auth_letter, row)
+    
+    row = add_field("Device Remarks", spec.device_remarks, row)
+    row += 1
+    
+    # Custom Fields
+    if spec.custom_fields:
+        row = add_section_header("Additional Custom Fields", row)
+        for field in spec.custom_fields:
+            row = add_field(field.get('name', ''), field.get('value', ''), row)
+        row += 1
+    
+    # Clinical Applications
+    if spec.clinical_applications:
+        row = add_section_header("Clinical Applications/Procedures", row)
+        for app in spec.clinical_applications:
+            row = add_field(app.get('name', ''), app.get('value', ''), row)
+        row = add_field("Clinical Remarks", spec.clinical_remarks, row)
+        row += 1
+    
+    # Components (with proper hierarchy)
+    if spec.components:
+        row = add_section_header("Components & Specifications", row)
+        
+        for component in spec.components:
+            # Main Component
+            component_name = component.get('name', 'Unnamed Component')
+            row = add_field(f" {component_name}", "", row)
+            
+            # Component's own specifications
+            if component.get('specifications'):
+                for spec_item in component['specifications']:
+                    spec_name = spec_item.get('name', '')
+                    spec_value = spec_item.get('value', '')
+                    row = add_field(f"  • {spec_name}", spec_value, row)
+            
+            # Sub-components
+            if component.get('subcomponents'):
+                for subcomp in component['subcomponents']:
+                    subcomp_name = subcomp.get('name', 'Unnamed Sub-component')
+                    row = add_field(f"    {subcomp_name}", "", row)
+                    
+                    # Sub-component's specifications
+                    if subcomp.get('specifications'):
+                        for sub_spec in subcomp['specifications']:
+                            sub_spec_name = sub_spec.get('name', '')
+                            sub_spec_value = sub_spec.get('value', '')
+                            row = add_field(f"    • {sub_spec_name}", sub_spec_value, row)
+                    
+                    # Sub-sub-components
+                    if subcomp.get('subsubcomponents'):
+                        for subsubcomp in subcomp['subsubcomponents']:
+                            subsubcomp_name = subsubcomp.get('name', 'Unnamed Sub-sub-component')
+                            row = add_field(f"       {subsubcomp_name}", "", row)
+                            
+                            # Sub-sub-component's specifications
+                            if subsubcomp.get('specifications'):
+                                for subsub_spec in subsubcomp['specifications']:
+                                    subsub_spec_name = subsub_spec.get('name', '')
+                                    subsub_spec_value = subsub_spec.get('value', '')
+                                    row = add_field(f"      • {subsub_spec_name}", subsub_spec_value, row)
+            
+            # Add spacing between main components
+            row += 1
+        
+        row += 1
+    
+    # Accessories
+    if spec.accessories_required:
+        row = add_section_header("Accessories Required", row)
+        for accessory in spec.accessories_required:
+            row = add_field(accessory.get('name', ''), accessory.get('value', ''), row)
+        row = add_field("Accessories Remarks", spec.accessories_remarks, row)
+        row += 1
+    
+    # Start-up Consumables
+    if spec.startup_consumables:
+        row = add_section_header("Start-Up Consumables", row)
+        for consumable in spec.startup_consumables:
+            row = add_field(consumable.get('name', ''), consumable.get('value', ''), row)
+        row = add_field("Startup Consumables Remarks", spec.startup_consumables_remarks, row)
+        row += 1
+    
+    # Physical Attributes
+    row = add_section_header("Device Physical Attributes", row)
+    row = add_field("Cleaning Instruction", spec.cleaning_instruction, row)
+    row = add_field("Product Demo Available", spec.product_demo_available, row)
+    row = add_field("Device Dimension (W×D×H)", spec.device_dimension, row)
+    row = add_field("Device Weight", spec.device_weight, row)
+    
+    # Adjust column widths
+    ws.column_dimensions['A'].width = 40
+    ws.column_dimensions['B'].width = 60
+    
+    # Prepare response
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    filename = f"Technical_Spec_{spec.manufacturer_name}_{spec.model_name}.xlsx"
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+    
+    wb.save(response)
+    return response
