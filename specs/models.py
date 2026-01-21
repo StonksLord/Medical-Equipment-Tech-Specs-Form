@@ -17,6 +17,7 @@ class Specification(models.Model):
     expected_eol = models.CharField(max_length=100)
     brochure = models.CharField(max_length=255)
     instruction_for_use = models.CharField(max_length=255)
+    model_picture = models.CharField(max_length=500, blank=True, default='')
     
     # Optional fields with toggles
     has_mda = models.BooleanField(default=False)
@@ -28,10 +29,7 @@ class Specification(models.Model):
     has_moh = models.BooleanField(default=False)
     moh_guidelines = models.CharField(max_length=255, blank=True, default='')
     has_auth_letter = models.BooleanField(default=False)
-    auth_letter = models.CharField(max_length=255, blank=True, default='')
-    
-    # Changed from ImageField to CharField
-    model_picture = models.CharField(max_length=500, blank=True, default='')
+    auth_letter = models.CharField(max_length=255, blank=True, default='')    
     
     # Custom fields and clinical applications stored as JSON
     custom_fields = models.JSONField(null=True, blank=True)
