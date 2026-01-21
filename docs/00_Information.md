@@ -22,5 +22,6 @@ Minimum Viable Product (MVP)
 - Basic Form & 'Whitesheet' (Comparison Panel) feature 
 - Some way of exporting the data into an Excel/PDF
 - Ability to classify specific equipment as 'Low-end' & 'High-end'
+- Colour coding for each field: Required (Green), Preferred (Orange), Not specified (White)
 
 
