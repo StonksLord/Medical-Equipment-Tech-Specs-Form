@@ -4,15 +4,15 @@
 A Django-based web application for managing medical device technical specifications. 
 
 ## Tech Stack
-- **Backend**: Django 5.1.5
+- **Backend**: Django 6.0
 - **Database**: PostgreSQL 17
-- **Frontend**: Bootstrap 5.3, Vanilla JavaScript, HTML, CSS
-- **Python**: 3.14
+- **Frontend**: Bootstrap, Vanilla JavaScript, HTML, CSS
+- **Python**: 3.14.2
 
 ## Installation
 
 ### Prerequisites
-- Python 3.14
+- Python 3.14.2
 - PostgreSQL 17
 - pip
 
@@ -62,120 +62,7 @@ python manage.py runserver
 
 Visit: `http://127.0.0.1:8000/`
 
-## 📁 Project Structure
-
-```
-UITest/
-├── UITest/                      # Project settings
-│   ├── settings.py             # Main configuration
-│   ├── urls.py                 # Root URL routing
-│   └── wsgi.py                 # WSGI application
-│
-├── specs/                       # Main application
-│   ├── models.py               # Specification model with JSON fields
-│   ├── views.py                # Business logic & view handlers
-│   ├── urls.py                 # App-specific URL routing
-│   ├── admin.py                # Admin panel configuration
-│   └── migrations/             # Database migrations
-│
-├── templates/                   # HTML templates
-│   ├── spec_form_page1.html    # Main specification form
-│   ├── spec_list.html          # List view with search/filter
-│   ├── view_spec.html          # Read-only specification view
-│   ├── delete_spec.html        # Delete confirmation
-│   └── partials/
-│       └── comparison_panel.html  # Comparison table component
-│
-├── static/                      # Static files
-│   ├── css/
-│   │   ├── styles.css          # Main stylesheet
-│   │   ├── spec_form.css       # Form-specific styles
-│   │   ├── spec_list.css       # List view styles
-│   │   └── comparison_panel.css # Comparison panel styles
-│   └── js/
-│       ├── spec_form.js        # Form logic & validation
-│       ├── spec_list.js        # Search, filter, sort logic
-│       └── comparison_panel.js # Comparison table functionality
-│
-├── .env                         # Environment variables (create this)
-├── requirements.txt             # Python dependencies
-├── manage.py                    # Django management script
-└── README.md                    # This file
-```
-
-## 📖 Usage Guide
-
-### Creating a New Specification
-
-1. **Navigate** to `/list/` or click "➕ Create New Specification"
-2. **Fill in required fields**:
-   - UMDNS Number & Term
-   - Total Quantity & Location
-   - Device Description
-   - Manufacturer & Model Information
-3. **Add optional sections**:
-   - Toggle compliance certificates (MDA, FDA, NEA, MOH)
-   - Add custom device fields
-   - Define clinical applications
-   - Specify required accessories
-   - List start-up consumables
-4. **Build component hierarchy**:
-   - Click "Add Main Component"
-   - Add subcomponents and sub-subcomponents as needed
-5. **Use comparison table** (optional):
-   - Click "📊 COMPARISON TABLE" button
-   - Add rows/columns to compare models
-   - Resize panel as needed
-6. **Save your work**:
-   - **Save as Draft**: Saves progress, redirects to view page
-   - **Complete Specification**: Finalizes and marks as complete
-
-### Searching & Filtering
-
-1. **Go to** `/list/`
-2. **Search** using the search bar:
-   - UMDNS Number
-   - UMDNS Term
-   - Manufacturer Name
-   - Brand
-3. **Sort** specifications:
-   - By Name (A-Z)
-   - By Date Created (Newest/Oldest)
-   - By UMDNS Number
-4. **View** results in card layout with key details
-
-### Editing a Specification
-
-1. **From list or view page**, click "✏️ Edit"
-2. **Modify any field** - changes tracked automatically
-3. **Navigate away safely**:
-   - Unsaved changes trigger warning modal
-   - Choose: Leave without saving / Save draft & leave
-4. **Save changes**:
-   - **Save as Draft**: Updates and returns to view
-   - **Complete Specification**: Finalizes changes
-
-### Using the Comparison Table
-
-1. **Open panel**: Click "📊 COMPARISON TABLE" (vertical button on right)
-2. **Edit mode**:
-   - Add/remove columns for different models
-   - Add/remove rows for specifications
-   - Fill in comparison data
-   - Resize panel by dragging left edge
-3. **View mode**: Read-only display of saved comparisons
-4. **Auto-save**: Data saves when you submit the main form
-
-### Viewing a Specification
-
-1. **Click "View"** from list or after saving
-2. **See all details** organized in sections
-3. **Actions available**:
-   - ✏️ Edit (returns to form)
-   - 🗑️ Delete (with confirmation)
-   - ← Back to List
-
-## 🌐 API Endpoints (URL Routing)
+## API Endpoints (URL Routing)
 
 | URL Pattern | View Function | Description | Methods |
 |------------|---------------|-------------|---------|
@@ -251,6 +138,11 @@ class Specification(models.Model):
 ## 🧪 Testing with Ngrok
 
 To share your app for testing:
+- Create an Ngrok account and Generate your Ngrok key at: https://ngrok.com
+- Configure your auth-token and run this command in the command prompt/terminal:
+```bash
+ngrok config add-authtoken <YOUR_AUTH_TOKEN>
+```
 
 1. **Update settings.py**:
 ```python
@@ -282,10 +174,10 @@ ngrok http 8000
 ## 📝 Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+2. Create a feature branch (`git checkout -b feature/test_feature`)
 3. Make your changes
 4. Test thoroughly
-5. Commit (`git commit -m 'Add amazing feature'`)
+5. Commit (`git commit -m 'message'`)
 6. Push (`git push origin feature/amazing-feature`)
 7. Open a Pull Request
 
