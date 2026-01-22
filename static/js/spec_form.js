@@ -114,11 +114,11 @@ function createCustomField(data = null) {
       <div class="row align-items-start">
         <div class="col-md-5 mb-2">
           <label class="form-label">Field Name</label>
-          <input type="text" class="form-control custom-field-name" value="${data?.name || ''}" placeholder="e.g., Serial Number">
+          <input type="text" class="form-control custom-field-name" value="${data?.name || ''}">
         </div>
         <div class="col-md-5 mb-2">
-          <label class="form-label">Value</label>
-          <input type="text" class="form-control custom-field-value" value="${data?.value || ''}" placeholder="Enter value">
+          <label class="form-label">Requirement</label>
+          <input type="text" class="form-control custom-field-value" value="${data?.value || ''}">
         </div>
         <div class="col-md-2 mb-2">
           <label class="form-label">Priority</label>
@@ -205,11 +205,11 @@ function createClinicalField(data = null) {
     <div class="row align-items-start">
       <div class="col-md-5 mb-2">
         <label class="form-label">Application/Procedure Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control clinical-field-name" placeholder="e.g., Cardiac Imaging" value="${data?.name || ''}" required>
+        <input type="text" class="form-control clinical-field-name" value="${data?.name || ''}" required>
       </div>
       <div class="col-md-5 mb-2">
-        <label class="form-label">Description</label>
-        <textarea class="form-control clinical-field-value" rows="2" placeholder="Enter description...">${data?.value || ''}</textarea>
+        <label class="form-label">Requirement</label>
+        <textarea class="form-control clinical-field-value" rows="2">${data?.value || ''}</textarea>
       </div>
       <div class="col-md-2 mb-2">
         <label class="form-label">Priority</label>
@@ -282,11 +282,11 @@ function createAccessoriesField(data = null) {
     <div class="row align-items-start">
       <div class="col-md-5 mb-2">
         <label class="form-label">Clinical Application <span class="text-danger">*</span></label>
-        <input type="text" class="form-control accessories-field-name" placeholder="e.g., General Surgery" value="${data?.name || ''}" required>
+        <input type="text" class="form-control accessories-field-name" value="${data?.name || ''}" required>
       </div>
       <div class="col-md-5 mb-2">
-        <label class="form-label">Accessories Required</label>
-        <textarea class="form-control accessories-field-value" rows="2" placeholder="List required accessories...">${data?.value || ''}</textarea>
+        <label class="form-label">Requirements</label>
+        <textarea class="form-control accessories-field-value" rows="2">${data?.value || ''}</textarea>
       </div>
       <div class="col-md-2 mb-2">
         <label class="form-label">Priority</label>
@@ -357,11 +357,11 @@ function createStartupField(data = null) {
     <div class="row align-items-start">
       <div class="col-md-5 mb-2">
         <label class="form-label">Consumable Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control startup-field-name" placeholder="e.g., Contrast Media" value="${data?.name || ''}" required>
+        <input type="text" class="form-control startup-field-name" value="${data?.name || ''}" required>
       </div>
       <div class="col-md-5 mb-2">
-        <label class="form-label">Details/Quantity</label>
-        <textarea class="form-control startup-field-value" rows="2" placeholder="Enter details and quantity...">${data?.value || ''}</textarea>
+        <label class="form-label">Requirements/label>
+        <textarea class="form-control startup-field-value" rows="2">${data?.value || ''}</textarea>
       </div>
       <div class="col-md-2 mb-2">
         <label class="form-label">Priority</label>
@@ -441,7 +441,7 @@ function addMainComponent() {
     <div class="row mb-3">
       <div class="col-md-10">
         <label class="form-label">Component Name</label>
-        <input type="text" class="form-control component-name priority-field" data-field-name="comp_name_${compId}" placeholder="Enter component name" required>
+        <input type="text" class="form-control component-name priority-field" data-field-name="comp_name_${compId}" required>
       </div>
       <div class="col-md-2">
         <label class="form-label">Priority</label>
@@ -455,8 +455,8 @@ function addMainComponent() {
     
     <div class="row mb-3">
       <div class="col-md-10">
-        <label class="form-label">Description/Specifications</label>
-        <textarea class="form-control component-description priority-field" data-field-name="comp_desc_${compId}" rows="3" placeholder="Enter component details..." required></textarea>
+        <label class="form-label">Requirements</label>
+        <textarea class="form-control component-description priority-field" data-field-name="comp_desc_${compId}" rows="3"></textarea>
       </div>
       <div class="col-md-2">
         <label class="form-label">Priority</label>
@@ -513,7 +513,7 @@ function addSubcomponent(parentId) {
     <div class="row mb-3">
       <div class="col-md-10">
         <label class="form-label">Subcomponent Name</label>
-        <input type="text" class="form-control subcomponent-name priority-field" data-field-name="subcomp_name_${subcompId}" placeholder="Enter subcomponent name" required>
+        <input type="text" class="form-control subcomponent-name priority-field" data-field-name="subcomp_name_${subcompId}" required>
       </div>
       <div class="col-md-2">
         <label class="form-label">Priority</label>
@@ -527,8 +527,8 @@ function addSubcomponent(parentId) {
     
     <div class="row mb-3">
       <div class="col-md-10">
-        <label class="form-label">Description/Specifications</label>
-        <textarea class="form-control subcomponent-description priority-field" data-field-name="subcomp_desc_${subcompId}" rows="2" placeholder="Enter details..." required></textarea>
+        <label class="form-label">Requirement</label>
+        <textarea class="form-control subcomponent-description priority-field" data-field-name="subcomp_desc_${subcompId}" rows="2" required></textarea>
       </div>
       <div class="col-md-2">
         <label class="form-label">Priority</label>
@@ -585,7 +585,7 @@ function addSubSubcomponent(parentId) {
     <div class="row mb-2">
       <div class="col-md-10">
         <label class="form-label">Sub-subcomponent Name</label>
-        <input type="text" class="form-control sub-subcomponent-name priority-field" data-field-name="subsubcomp_name_${subsubcompId}" placeholder="Enter name" required>
+        <input type="text" class="form-control sub-subcomponent-name priority-field" data-field-name="subsubcomp_name_${subsubcompId}" required>
       </div>
       <div class="col-md-2">
         <label class="form-label">Priority</label>
@@ -599,8 +599,8 @@ function addSubSubcomponent(parentId) {
     
     <div class="row mb-2">
       <div class="col-md-10">
-        <label class="form-label">Description</label>
-        <textarea class="form-control sub-subcomponent-description priority-field" data-field-name="subsubcomp_desc_${subsubcompId}" rows="2" placeholder="Enter details..." required></textarea>
+        <label class="form-label">Requirements</label>
+        <textarea class="form-control sub-subcomponent-description priority-field" data-field-name="subsubcomp_desc_${subsubcompId}" rows="2" required></textarea>
       </div>
       <div class="col-md-2">
         <label class="form-label">Priority</label>

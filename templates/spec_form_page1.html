@@ -83,7 +83,7 @@
                 <option value="required" {% if spec.field_priorities.manufacturer_name == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="manufacturer_name" class="form-control priority-field" data-field-name="manufacturer_name" value="{% if spec %}{{ spec.manufacturer_name }}{% endif %}" required>
+            <input type="text" name="manufacturer_name" class="form-control priority-field" data-field-name="manufacturer_name" value="{% if spec %}{{ spec.manufacturer_name }}{% else %}Bidder to specify{% endif %}" required>
           </div>
           <div class="col-md-6 mb-3">
             <div class="priority-label-container">
@@ -94,7 +94,7 @@
                 <option value="required" {% if spec.field_priorities.brand == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="brand" class="form-control priority-field" data-field-name="brand" value="{% if spec %}{{ spec.brand }}{% endif %}" required>
+            <input type="text" name="brand" class="form-control priority-field" data-field-name="brand" value="{% if spec %}{{ spec.brand }}{% else %}Bidder to specify{% endif %}" required>
           </div>
         </div>
 
@@ -108,7 +108,18 @@
                 <option value="required" {% if spec.field_priorities.model_name == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="model_name" class="form-control priority-field" data-field-name="model_name" value="{% if spec %}{{ spec.model_name }}{% endif %}" required>
+            <input type="text" name="model_name" class="form-control priority-field" data-field-name="model_name" value="{% if spec %}{{ spec.model_name }}{% else %}Bidder to specify{% endif %}" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Country of Manufacture <span class="text-danger">*</span></label>
+              <select name="priority_country_of_manufacture" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.country_of_manufacture == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec.field_priorities.country_of_manufacture == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec.field_priorities.country_of_manufacture == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <input type="text" name="country_of_manufacture" class="form-control priority-field" data-field-name="country_of_manufacture" value="{% if spec %}{{ spec.country_of_manufacture }}{% else %}Bidder to specify{% endif %}" required>
           </div>
           <div class="col-md-6 mb-3">
             <div class="priority-label-container">
@@ -119,7 +130,7 @@
                 <option value="required" {% if spec.field_priorities.year_first_production == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="year_first_production" class="form-control priority-field" data-field-name="year_first_production" value="{% if spec %}{{ spec.year_first_production }}{% endif %}" required>
+            <input type="text" name="year_first_production" class="form-control priority-field" data-field-name="year_first_production" value="{% if spec %}{{ spec.year_first_production }}{% else %}Bidder to specify{% endif %}" required>
           </div>
         </div>
 
@@ -133,7 +144,7 @@
                 <option value="required" {% if spec.field_priorities.expected_eol == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="expected_eol" class="form-control priority-field" data-field-name="expected_eol" value="{% if spec %}{{ spec.expected_eol }}{% endif %}" required>
+            <input type="text" name="expected_eol" class="form-control priority-field" data-field-name="expected_eol" value="{% if spec %}{{ spec.expected_eol }}{% else %}Bidder to provide expected date of discontinuation of the model proposed{% endif %}" required>
           </div>
           <div class="col-md-6 mb-3">
             <div class="priority-label-container">
@@ -144,7 +155,7 @@
                 <option value="required" {% if spec.field_priorities.brochure == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="brochure" class="form-control priority-field" data-field-name="brochure" value="{% if spec %}{{ spec.brochure }}{% endif %}" required>
+            <input type="text" name="brochure" class="form-control priority-field" data-field-name="brochure" value="{% if spec %}{{ spec.brochure }}{% else %}Bidder shall provide product brochure in English{% endif %}" required>
           </div>
         </div>
 
@@ -158,7 +169,7 @@
                 <option value="required" {% if spec.field_priorities.instruction_for_use == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="instruction_for_use" class="form-control priority-field" data-field-name="instruction_for_use" value="{% if spec %}{{ spec.instruction_for_use }}{% endif %}" required>
+            <input type="text" name="instruction_for_use" class="form-control priority-field" data-field-name="instruction_for_use" value="{% if spec %}{{ spec.instruction_for_use }}{% else %}Bidder shall provide product IFU in English{% endif %}" required>
           </div>
           <div class="col-md-6 mb-3">
             <div class="priority-label-container">
@@ -169,7 +180,7 @@
                 <option value="required" {% if spec.field_priorities.model_picture == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="model_picture" class="form-control priority-field" data-field-name="model_picture" value="{% if spec %}{{ spec.model_picture }}{% endif %}">
+            <input type="text" name="model_picture" class="form-control priority-field" data-field-name="model_picture" value="{% if spec %}{{ spec.model_picture }}{% else %}Bidder to attach a picture of model proposed{% endif %}">
           </div>
         </div>
 
@@ -190,7 +201,7 @@
                 <option value="required" {% if spec.field_priorities.mda_license == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="mda_license" id="mdaInput" class="form-control priority-field" data-field-name="mda_license" value="{% if spec %}{{ spec.mda_license }}{% endif %}">
+            <input type="text" name="mda_license" id="mdaInput" class="form-control priority-field" data-field-name="mda_license" value="{% if spec %}{{ spec.mda_license }}{% else %}Required; Bidder shall provide a copy of certification{% endif %}">
           </div>
         </div>
 
@@ -210,7 +221,7 @@
                 <option value="required" {% if spec.field_priorities.fda_clearance == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="fda_clearance" id="fdaInput" class="form-control priority-field" data-field-name="fda_clearance" value="{% if spec %}{{ spec.fda_clearance }}{% endif %}">
+            <input type="text" name="fda_clearance" id="fdaInput" class="form-control priority-field" data-field-name="fda_clearance" value="{% if spec %}{{ spec.fda_clearance }}{% else %}Required; Bidder to provide a copy of certification{% endif %}">
           </div>
         </div>
 
@@ -230,7 +241,7 @@
                 <option value="required" {% if spec.field_priorities.nea_standards == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="nea_standards" id="neaInput" class="form-control priority-field" data-field-name="nea_standards" value="{% if spec %}{{ spec.nea_standards }}{% endif %}">
+            <input type="text" name="nea_standards" id="neaInput" class="form-control priority-field" data-field-name="nea_standards" value="{% if spec %}{{ spec.nea_standards }}{% else %}Shall comply to required standards{% endif %}">
           </div>
         </div>
 
@@ -250,7 +261,7 @@
                 <option value="required" {% if spec.field_priorities.moh_guidelines == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="moh_guidelines" id="mohInput" class="form-control priority-field" data-field-name="moh_guidelines" value="{% if spec %}{{ spec.moh_guidelines }}{% endif %}">
+            <input type="text" name="moh_guidelines" id="mohInput" class="form-control priority-field" data-field-name="moh_guidelines" value="{% if spec %}{{ spec.moh_guidelines }}{% else %}Shall comply to required standards{% endif %}">
           </div>
         </div>
 
@@ -270,7 +281,7 @@
                 <option value="required" {% if spec.field_priorities.auth_letter == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="auth_letter" id="authInput" class="form-control priority-field" data-field-name="auth_letter" value="{% if spec %}{{ spec.auth_letter }}{% endif %}">
+            <input type="text" name="auth_letter" id="authInput" class="form-control priority-field" data-field-name="auth_letter" value="{% if spec %}{{ spec.auth_letter }}{% else %}Authorization (LOA) from the manufacturer. Bidder shall specify the number of years that they have been appointed and the expiry{% endif %}">
           </div>
         </div>
 
@@ -310,6 +321,32 @@
         <h3 class="section-title">Components & Specifications</h3>
         <div id="componentsContainer"></div>
         <button type="button" class="btn btn-primary" id="addComponent">+ Add Main Component</button>
+
+        <div class="row">
+          <div class="mb-3">
+          <div class="priority-label-container">
+            <label class="form-label">Cleaning Instruction</label>
+            <select name="priority_cleaning_instruction" class="form-select form-select-sm priority-selector" style="width: 150px;">
+              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.cleaning_instruction == 'not_specified' %}selected{% endif %}>Not Specified</option>
+              <option value="preferred" {% if spec.field_priorities.cleaning_instruction == 'preferred' %}selected{% endif %}>Preferred</option>
+              <option value="required" {% if spec.field_priorities.cleaning_instruction == 'required' %}selected{% endif %}>Required</option>
+            </select>
+          </div>
+          <input name="cleaning_instruction" class="form-control priority-field" data-field-name="cleaning_instruction" rows="3">{% if spec %}{{ spec.cleaning_instruction }}{% endif %}</textarea>
+        </div>
+
+        <div class="mb-3">
+          <div class="priority-label-container">
+            <label class="form-label">Product Demo Available</label>
+            <select name="priority_product_demo_available" class="form-select form-select-sm priority-selector" style="width: 150px;">
+              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.product_demo_available == 'not_specified' %}selected{% endif %}>Not Specified</option>
+              <option value="preferred" {% if spec.field_priorities.product_demo_available == 'preferred' %}selected{% endif %}>Preferred</option>
+              <option value="required" {% if spec.field_priorities.product_demo_available == 'required' %}selected{% endif %}>Required</option>
+            </select>
+          </div>
+          <input type="text" name="product_demo_available" class="form-control priority-field" data-field-name="product_demo_available" value="{% if spec %}{{ spec.product_demo_available }}{% endif %}">
+        </div>
+        </div>
       </div>
 
       <!-- Accessories Required Section -->
@@ -339,30 +376,6 @@
       <!-- Device Physical Attributes Section -->
       <div class="form-section">
         <h3 class="section-title">Device Physical Attributes</h3>
-        
-        <div class="mb-3">
-          <div class="priority-label-container">
-            <label class="form-label">Cleaning Instruction</label>
-            <select name="priority_cleaning_instruction" class="form-select form-select-sm priority-selector" style="width: 150px;">
-              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.cleaning_instruction == 'not_specified' %}selected{% endif %}>Not Specified</option>
-              <option value="preferred" {% if spec.field_priorities.cleaning_instruction == 'preferred' %}selected{% endif %}>Preferred</option>
-              <option value="required" {% if spec.field_priorities.cleaning_instruction == 'required' %}selected{% endif %}>Required</option>
-            </select>
-          </div>
-          <textarea name="cleaning_instruction" class="form-control priority-field" data-field-name="cleaning_instruction" rows="3">{% if spec %}{{ spec.cleaning_instruction }}{% endif %}</textarea>
-        </div>
-
-        <div class="mb-3">
-          <div class="priority-label-container">
-            <label class="form-label">Product Demo Available</label>
-            <select name="priority_product_demo_available" class="form-select form-select-sm priority-selector" style="width: 150px;">
-              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.product_demo_available == 'not_specified' %}selected{% endif %}>Not Specified</option>
-              <option value="preferred" {% if spec.field_priorities.product_demo_available == 'preferred' %}selected{% endif %}>Preferred</option>
-              <option value="required" {% if spec.field_priorities.product_demo_available == 'required' %}selected{% endif %}>Required</option>
-            </select>
-          </div>
-          <input type="text" name="product_demo_available" class="form-control priority-field" data-field-name="product_demo_available" value="{% if spec %}{{ spec.product_demo_available }}{% endif %}">
-        </div>
 
         <div class="row">
           <div class="col-md-6 mb-3">
@@ -374,7 +387,7 @@
                 <option value="required" {% if spec.field_priorities.device_dimension == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="device_dimension" class="form-control priority-field" data-field-name="device_dimension" placeholder="e.g., 100×50×150 cm" value="{% if spec %}{{ spec.device_dimension }}{% endif %}">
+            <input type="text" name="device_dimension" class="form-control priority-field" data-field-name="device_dimension" placeholder="e.g., 100×50×150 cm" value="{% if spec %}{{ spec.device_dimension }}{% else %}Bidder to specify{% endif %}">
           </div>
           <div class="col-md-6 mb-3">
             <div class="priority-label-container">
@@ -385,7 +398,7 @@
                 <option value="required" {% if spec.field_priorities.device_weight == 'required' %}selected{% endif %}>Required</option>
               </select>
             </div>
-            <input type="text" name="device_weight" class="form-control priority-field" data-field-name="device_weight" placeholder="e.g., 50 kg" value="{% if spec %}{{ spec.device_weight }}{% endif %}">
+            <input type="text" name="device_weight" class="form-control priority-field" data-field-name="device_weight" placeholder="e.g., 50 kg" value="{% if spec %}{{ spec.device_weight }}{% else %}Bidder to specify{% endif %}">
           </div>
         </div>
       </div>
