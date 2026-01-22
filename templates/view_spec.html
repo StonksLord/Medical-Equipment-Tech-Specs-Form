@@ -186,6 +186,34 @@
       </div>
       {% endif %}
 
+       <div class="detail-row">
+        <div class="detail-label">
+          Model Name:
+          {% if spec.field_priorities.model_name %}
+            <span class="priority-badge {{ spec.field_priorities.model_name }}">
+              {{ spec.field_priorities.model_name|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.model_name %}priority-{{ spec.field_priorities.model_name }}{% endif %}">
+          {{ spec.model_name }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Country of Manufacture:
+          {% if spec.field_priorities.country_of_manufacture %}
+            <span class="priority-badge {{ spec.field_priorities.country_of_manufacture }}">
+              {{ spec.field_priorities.country_of_manufacture|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.country_of_manufacture %}priority-{{ spec.field_priorities.country_of_manufacture }}{% endif %}">
+          {{ spec.country_of_manufacture|default:"—" }}
+        </div>
+      </div>
+
       {% if spec.device_remarks %}
       <div class="detail-row">
         <div class="detail-label">
