@@ -4,6 +4,7 @@
 
 let formChanged = false;
 let pendingNavigation = null;
+let isInitialLoad = true;
 
 // ========================================
 // BACK TO LIST BUTTON
@@ -157,7 +158,9 @@ function createCustomField(data = null) {
     applyPriorityColor(this, valueInput);
   });
   
+  if (!isInitialLoad) {
   formChanged = true;
+}
 }
 
 function removeCustomField(fieldId) {
@@ -241,7 +244,9 @@ function createClinicalField(data = null) {
     applyPriorityColor(this, valueTextarea);
   });
   
+  if (!isInitialLoad) {
   formChanged = true;
+}
 }
 
 function removeClinicalField(fieldId) {
@@ -316,7 +321,9 @@ function createAccessoriesField(data = null) {
     applyPriorityColor(this, valueTextarea);
   });
   
+  if (!isInitialLoad) {
   formChanged = true;
+}
 }
 
 function removeAccessoriesField(fieldId) {
@@ -389,7 +396,9 @@ function createStartupField(data = null) {
     applyPriorityColor(this, valueTextarea);
   });
   
+  if (!isInitialLoad) {
   formChanged = true;
+}
 }
 
 function removeStartupField(fieldId) {
