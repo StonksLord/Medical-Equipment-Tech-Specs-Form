@@ -1,12 +1,5 @@
 # Project Information/Future Updates
 
-# What we have currently
-- Basic CRUD form web app
-- Comparison panel for device comparison
-- Dynamic & customisable fields/Components
-- Nice-to-have features: Drafts, Querying and filter
-- Established PostgreSQL database
-
 ---
 
 # Small things to fix
@@ -19,10 +12,16 @@
 
 # Requirements from PM
 Minimum Viable Product (MVP)
+- Basic CRUD form web app (Done)
+- Comparison panel for device comparison (Done)
+- Dynamic & customisable fields/Components (Done)
+- Nice-to-have features: Drafts, Querying and filter (Done)
+- Established PostgreSQL database (Done)
 - Basic Form & 'Whitesheet' (Comparison Panel) feature (Done)
+- Colour coding for each field: Required (Green), Preferred (Orange), Not specified (White) (Done)
+- Concurrent user access (Shouldn't be an issue for now)
 - Some way of exporting the data into an Excel/PDF (50%)
 - Ability to classify specific equipment as 'Low-end' & 'High-end'
-- Colour coding for each field: Required (Green), Preferred (Orange), Not specified (White)
-- Concurrent user access
+
 
 
