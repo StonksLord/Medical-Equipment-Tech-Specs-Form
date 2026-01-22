@@ -93,48 +93,87 @@ toggles.forEach(({ toggle, block, input }) => {
 });
 
 // ========================================
-// CUSTOM FIELDS (Device Information)
+// CUSTOM FIELDS (DEVICE INFORMATION)
 // ========================================
 
 let customFieldCounter = 0;
-const customFieldsContainer = document.getElementById('customFieldsContainer');
-const addCustomFieldBtn = document.getElementById('addCustomField');
 
-function createCustomField(name = '', value = '') {
+function createCustomField(data = null) {
   customFieldCounter++;
-  const fieldId = `customField_${customFieldCounter}`;
+  const fieldId = `custom_field_${customFieldCounter}`;
   
-  const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'custom-field-item';
-  fieldDiv.id = fieldId;
-  fieldDiv.innerHTML = `
-    <button type="button" class="btn btn-danger btn-sm remove-custom-field" onclick="removeCustomField('${fieldId}')">
-      Remove
-    </button>
-    <div class="row">
-      <div class="col-md-4 mb-2">
-        <label class="form-label">Field Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control custom-field-name" placeholder="e.g., Warranty Period" value="${name}" required>
+  const fieldHtml = `
+    <div class="custom-field-item mb-3 p-3 border rounded" id="${fieldId}">
+      <div class="row align-items-start">
+        <div class="col-md-5 mb-2">
+          <label class="form-label">Field Name</label>
+          <input type="text" class="form-control custom-field-name" value="${data?.name || ''}" placeholder="e.g., Serial Number">
+        </div>
+        <div class="col-md-5 mb-2">
+          <label class="form-label">Value</label>
+          <input type="text" class="form-control custom-field-value" value="${data?.value || ''}" placeholder="Enter value">
+        </div>
+        <div class="col-md-2 mb-2">
+          <label class="form-label">Priority</label>
+          <select class="form-select priority-selector custom-field-priority">
+            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+            <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+            <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+          </select>
+        </div>
       </div>
-      <div class="col-md-8 mb-2">
-        <label class="form-label">Field Value</label>
-        <textarea class="form-control custom-field-value" rows="2" placeholder="Enter value...">${value}</textarea>
+      <div class="row">
+        <div class="col-12">
+          <button type="button" class="btn btn-sm btn-danger" onclick="removeCustomField('${fieldId}')">
+            🗑️ Remove
+          </button>
+        </div>
       </div>
     </div>
   `;
   
-  customFieldsContainer.appendChild(fieldDiv);
+  customFieldsContainer.insertAdjacentHTML('beforeend', fieldHtml);
+  
+  // Apply priority color coding to the newly added field
+  const newField = document.getElementById(fieldId);
+  const prioritySelect = newField.querySelector('.custom-field-priority');
+  const valueInput = newField.querySelector('.custom-field-value');
+  
+  // Add data-field-name for color coding
+  valueInput.setAttribute('data-field-name', `custom_field_${customFieldCounter}`);
+  valueInput.classList.add('priority-field');
+  
+  // Apply initial color
+  applyPriorityColor(prioritySelect, valueInput);
+  
+  // Add change listener
+  prioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, valueInput);
+  });
+  
+  formChanged = true;
 }
 
 function removeCustomField(fieldId) {
-  document.getElementById(fieldId).remove();
+  const field = document.getElementById(fieldId);
+  if (field) {
+    field.remove();
+    formChanged = true;
+  }
 }
+
+const customFieldsContainer = document.getElementById('customFieldsContainer');
+const addCustomFieldBtn = document.getElementById('addCustomField');
 
 addCustomFieldBtn.addEventListener('click', () => createCustomField());
 
+// Load existing custom fields (only if they have content)
 if (window.existingCustomFields && window.existingCustomFields.length > 0) {
   window.existingCustomFields.forEach(field => {
-    createCustomField(field.name, field.value);
+    // Only create field if it has actual data
+    if (field.name && field.name.trim() !== '') {
+      createCustomField(field);
+    }
   });
 }
 
@@ -146,42 +185,71 @@ let clinicalFieldCounter = 0;
 const clinicalFieldsContainer = document.getElementById('clinicalFieldsContainer');
 const addClinicalFieldBtn = document.getElementById('addClinicalField');
 
-function createClinicalField(name = '', value = '') {
+function createClinicalField(data = null) {
   clinicalFieldCounter++;
   const fieldId = `clinicalField_${clinicalFieldCounter}`;
   
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'field-group-item';
+  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <button type="button" class="btn btn-danger btn-sm remove-field-btn" onclick="removeClinicalField('${fieldId}')">
-      Remove
-    </button>
-    <div class="row">
-      <div class="col-md-4 mb-2">
+    <div class="row align-items-start">
+      <div class="col-md-5 mb-2">
         <label class="form-label">Application/Procedure Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control clinical-field-name" placeholder="e.g., Cardiac Imaging" value="${name}" required>
+        <input type="text" class="form-control clinical-field-name" placeholder="e.g., Cardiac Imaging" value="${data?.name || ''}" required>
       </div>
-      <div class="col-md-8 mb-2">
+      <div class="col-md-5 mb-2">
         <label class="form-label">Description</label>
-        <textarea class="form-control clinical-field-value" rows="2" placeholder="Enter description...">${value}</textarea>
+        <textarea class="form-control clinical-field-value" rows="2" placeholder="Enter description...">${data?.value || ''}</textarea>
+      </div>
+      <div class="col-md-2 mb-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector clinical-field-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeClinicalField('${fieldId}')">
+          🗑️ Remove
+        </button>
       </div>
     </div>
   `;
   
   clinicalFieldsContainer.appendChild(fieldDiv);
+  
+  // Apply priority color coding
+  const prioritySelect = fieldDiv.querySelector('.clinical-field-priority');
+  const valueTextarea = fieldDiv.querySelector('.clinical-field-value');
+  
+  valueTextarea.setAttribute('data-field-name', `clinical_field_${clinicalFieldCounter}`);
+  valueTextarea.classList.add('priority-field');
+  
+  applyPriorityColor(prioritySelect, valueTextarea);
+  
+  prioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, valueTextarea);
+  });
+  
+  formChanged = true;
 }
 
 function removeClinicalField(fieldId) {
-  document.getElementById(fieldId).remove();
+  const field = document.getElementById(fieldId);
+  if (field) {
+    field.remove();
+    formChanged = true;
+  }
 }
 
 addClinicalFieldBtn.addEventListener('click', () => createClinicalField());
 
 if (window.existingClinicalFields && window.existingClinicalFields.length > 0) {
-  window.existingClinicalFields.forEach(field => {
-    createClinicalField(field.name, field.value);
-  });
+  window.existingClinicalFields.forEach(field => createClinicalField(field));
 }
 
 // ========================================
@@ -192,30 +260,57 @@ let accessoriesFieldCounter = 0;
 const accessoriesFieldsContainer = document.getElementById('accessoriesFieldsContainer');
 const addAccessoriesFieldBtn = document.getElementById('addAccessoriesField');
 
-function createAccessoriesField(name = '', value = '') {
+function createAccessoriesField(data = null) {
   accessoriesFieldCounter++;
   const fieldId = `accessoriesField_${accessoriesFieldCounter}`;
   
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'field-group-item';
+  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <button type="button" class="btn btn-danger btn-sm remove-field-btn" onclick="removeAccessoriesField('${fieldId}')">
-      Remove
-    </button>
-    <div class="row">
-      <div class="col-md-4 mb-2">
+    <div class="row align-items-start">
+      <div class="col-md-5 mb-2">
         <label class="form-label">Clinical Application <span class="text-danger">*</span></label>
-        <input type="text" class="form-control accessories-field-name" placeholder="e.g., General Surgery" value="${name}" required>
+        <input type="text" class="form-control accessories-field-name" placeholder="e.g., General Surgery" value="${data?.name || ''}" required>
       </div>
-      <div class="col-md-8 mb-2">
+      <div class="col-md-5 mb-2">
         <label class="form-label">Accessories Required</label>
-        <textarea class="form-control accessories-field-value" rows="2" placeholder="List required accessories...">${value}</textarea>
+        <textarea class="form-control accessories-field-value" rows="2" placeholder="List required accessories...">${data?.value || ''}</textarea>
+      </div>
+      <div class="col-md-2 mb-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector accessories-field-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeAccessoriesField('${fieldId}')">
+          🗑️ Remove
+        </button>
       </div>
     </div>
   `;
   
   accessoriesFieldsContainer.appendChild(fieldDiv);
+  
+  // Apply priority color coding
+  const prioritySelect = fieldDiv.querySelector('.accessories-field-priority');
+  const valueTextarea = fieldDiv.querySelector('.accessories-field-value');
+  
+  valueTextarea.setAttribute('data-field-name', `accessories_field_${accessoriesFieldCounter}`);
+  valueTextarea.classList.add('priority-field');
+  
+  applyPriorityColor(prioritySelect, valueTextarea);
+  
+  prioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, valueTextarea);
+  });
+  
+  formChanged = true;
 }
 
 function removeAccessoriesField(fieldId) {
@@ -226,7 +321,7 @@ addAccessoriesFieldBtn.addEventListener('click', () => createAccessoriesField())
 
 if (window.existingAccessoriesFields && window.existingAccessoriesFields.length > 0) {
   window.existingAccessoriesFields.forEach(field => {
-    createAccessoriesField(field.name, field.value);
+    createAccessoriesField(field);
   });
 }
 
@@ -238,30 +333,57 @@ let startupFieldCounter = 0;
 const startupFieldsContainer = document.getElementById('startupFieldsContainer');
 const addStartupFieldBtn = document.getElementById('addStartupField');
 
-function createStartupField(name = '', value = '') {
+function createStartupField(data = null) {
   startupFieldCounter++;
   const fieldId = `startupField_${startupFieldCounter}`;
   
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'field-group-item';
+  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <button type="button" class="btn btn-danger btn-sm remove-field-btn" onclick="removeStartupField('${fieldId}')">
-      Remove
-    </button>
-    <div class="row">
-      <div class="col-md-4 mb-2">
+    <div class="row align-items-start">
+      <div class="col-md-5 mb-2">
         <label class="form-label">Consumable Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control startup-field-name" placeholder="e.g., Contrast Media" value="${name}" required>
+        <input type="text" class="form-control startup-field-name" placeholder="e.g., Contrast Media" value="${data?.name || ''}" required>
       </div>
-      <div class="col-md-8 mb-2">
+      <div class="col-md-5 mb-2">
         <label class="form-label">Details/Quantity</label>
-        <textarea class="form-control startup-field-value" rows="2" placeholder="Enter details and quantity...">${value}</textarea>
+        <textarea class="form-control startup-field-value" rows="2" placeholder="Enter details and quantity...">${data?.value || ''}</textarea>
+      </div>
+      <div class="col-md-2 mb-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector startup-field-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeStartupField('${fieldId}')">
+          🗑️ Remove
+        </button>
       </div>
     </div>
   `;
   
   startupFieldsContainer.appendChild(fieldDiv);
+  
+  // Apply priority color coding
+  const prioritySelect = fieldDiv.querySelector('.startup-field-priority');
+  const valueTextarea = fieldDiv.querySelector('.startup-field-value');
+  
+  valueTextarea.setAttribute('data-field-name', `startup_field_${startupFieldCounter}`);
+  valueTextarea.classList.add('priority-field');
+  
+  applyPriorityColor(prioritySelect, valueTextarea);
+  
+  prioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, valueTextarea);
+  });
+  
+  formChanged = true;
 }
 
 function removeStartupField(fieldId) {
@@ -272,7 +394,7 @@ addStartupFieldBtn.addEventListener('click', () => createStartupField());
 
 if (window.existingStartupFields && window.existingStartupFields.length > 0) {
   window.existingStartupFields.forEach(field => {
-    createStartupField(field.name, field.value);
+    createStartupField(field);
   });
 }
 
@@ -301,14 +423,34 @@ function addMainComponent() {
       </button>
     </div>
     
-    <div class="mb-3">
-      <label class="form-label">Component Name</label>
-      <input type="text" class="form-control component-name" placeholder="Enter component name" required>
+    <div class="row mb-3">
+      <div class="col-md-10">
+        <label class="form-label">Component Name</label>
+        <input type="text" class="form-control component-name priority-field" data-field-name="comp_name_${compId}" placeholder="Enter component name" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector component-priority">
+          <option value="not_specified" selected>Not Specified</option>
+          <option value="preferred">Preferred</option>
+          <option value="required">Required</option>
+        </select>
+      </div>
     </div>
     
-    <div class="mb-3">
-      <label class="form-label">Description/Specifications</label>
-      <textarea class="form-control component-description" rows="3" placeholder="Enter component details..." required></textarea>
+    <div class="row mb-3">
+      <div class="col-md-10">
+        <label class="form-label">Description/Specifications</label>
+        <textarea class="form-control component-description priority-field" data-field-name="comp_desc_${compId}" rows="3" placeholder="Enter component details..." required></textarea>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector component-desc-priority">
+          <option value="not_specified" selected>Not Specified</option>
+          <option value="preferred">Preferred</option>
+          <option value="required">Required</option>
+        </select>
+      </div>
     </div>
     
     <div class="subcomponents-container" id="subcomp_${compId}"></div>
@@ -319,6 +461,23 @@ function addMainComponent() {
   `;
   
   container.appendChild(componentDiv);
+  
+  // Apply priority color coding
+  const nameInput = componentDiv.querySelector('.component-name');
+  const descTextarea = componentDiv.querySelector('.component-description');
+  const namePrioritySelect = componentDiv.querySelector('.component-priority');
+  const descPrioritySelect = componentDiv.querySelector('.component-desc-priority');
+  
+  applyPriorityColor(namePrioritySelect, nameInput);
+  applyPriorityColor(descPrioritySelect, descTextarea);
+  
+  namePrioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, nameInput);
+  });
+  
+  descPrioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, descTextarea);
+  });
 }
 
 function addSubcomponent(parentId) {
@@ -336,14 +495,34 @@ function addSubcomponent(parentId) {
       </button>
     </div>
     
-    <div class="mb-3">
-      <label class="form-label">Subcomponent Name</label>
-      <input type="text" class="form-control subcomponent-name" placeholder="Enter subcomponent name" required>
+    <div class="row mb-3">
+      <div class="col-md-10">
+        <label class="form-label">Subcomponent Name</label>
+        <input type="text" class="form-control subcomponent-name priority-field" data-field-name="subcomp_name_${subcompId}" placeholder="Enter subcomponent name" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector subcomponent-priority">
+          <option value="not_specified" selected>Not Specified</option>
+          <option value="preferred">Preferred</option>
+          <option value="required">Required</option>
+        </select>
+      </div>
     </div>
     
-    <div class="mb-3">
-      <label class="form-label">Description/Specifications</label>
-      <textarea class="form-control subcomponent-description" rows="2" placeholder="Enter details..." required></textarea>
+    <div class="row mb-3">
+      <div class="col-md-10">
+        <label class="form-label">Description/Specifications</label>
+        <textarea class="form-control subcomponent-description priority-field" data-field-name="subcomp_desc_${subcompId}" rows="2" placeholder="Enter details..." required></textarea>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector subcomponent-desc-priority">
+          <option value="not_specified" selected>Not Specified</option>
+          <option value="preferred">Preferred</option>
+          <option value="required">Required</option>
+        </select>
+      </div>
     </div>
     
     <div class="sub-subcomponents-container" id="subsubcomp_${subcompId}"></div>
@@ -354,6 +533,23 @@ function addSubcomponent(parentId) {
   `;
   
   container.appendChild(subcompDiv);
+  
+  // Apply priority color coding
+  const nameInput = subcompDiv.querySelector('.subcomponent-name');
+  const descTextarea = subcompDiv.querySelector('.subcomponent-description');
+  const namePrioritySelect = subcompDiv.querySelector('.subcomponent-priority');
+  const descPrioritySelect = subcompDiv.querySelector('.subcomponent-desc-priority');
+  
+  applyPriorityColor(namePrioritySelect, nameInput);
+  applyPriorityColor(descPrioritySelect, descTextarea);
+  
+  namePrioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, nameInput);
+  });
+  
+  descPrioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, descTextarea);
+  });
 }
 
 function addSubSubcomponent(parentId) {
@@ -371,18 +567,55 @@ function addSubSubcomponent(parentId) {
       </button>
     </div>
     
-    <div class="mb-2">
-      <label class="form-label">Sub-subcomponent Name</label>
-      <input type="text" class="form-control sub-subcomponent-name" placeholder="Enter name" required>
+    <div class="row mb-2">
+      <div class="col-md-10">
+        <label class="form-label">Sub-subcomponent Name</label>
+        <input type="text" class="form-control sub-subcomponent-name priority-field" data-field-name="subsubcomp_name_${subsubcompId}" placeholder="Enter name" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector sub-subcomponent-priority">
+          <option value="not_specified" selected>Not Specified</option>
+          <option value="preferred">Preferred</option>
+          <option value="required">Required</option>
+        </select>
+      </div>
     </div>
     
-    <div class="mb-2">
-      <label class="form-label">Description</label>
-      <textarea class="form-control sub-subcomponent-description" rows="2" placeholder="Enter details..." required></textarea>
+    <div class="row mb-2">
+      <div class="col-md-10">
+        <label class="form-label">Description</label>
+        <textarea class="form-control sub-subcomponent-description priority-field" data-field-name="subsubcomp_desc_${subsubcompId}" rows="2" placeholder="Enter details..." required></textarea>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector sub-subcomponent-desc-priority">
+          <option value="not_specified" selected>Not Specified</option>
+          <option value="preferred">Preferred</option>
+          <option value="required">Required</option>
+        </select>
+      </div>
     </div>
   `;
   
   container.appendChild(subsubcompDiv);
+  
+  // Apply priority color coding
+  const nameInput = subsubcompDiv.querySelector('.sub-subcomponent-name');
+  const descTextarea = subsubcompDiv.querySelector('.sub-subcomponent-description');
+  const namePrioritySelect = subsubcompDiv.querySelector('.sub-subcomponent-priority');
+  const descPrioritySelect = subsubcompDiv.querySelector('.sub-subcomponent-desc-priority');
+  
+  applyPriorityColor(namePrioritySelect, nameInput);
+  applyPriorityColor(descPrioritySelect, descTextarea);
+  
+  namePrioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, nameInput);
+  });
+  
+  descPrioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, descTextarea);
+  });
 }
 
 function removeComponent(componentId) {
@@ -401,6 +634,8 @@ function serializeComponents() {
     const component = {
       name: compBlock.querySelector('.component-name').value,
       description: compBlock.querySelector('.component-description').value,
+      namePriority: compBlock.querySelector('.component-priority')?.value || 'not_specified',
+      descriptionPriority: compBlock.querySelector('.component-desc-priority')?.value || 'not_specified',
       subcomponents: []
     };
     
@@ -408,13 +643,17 @@ function serializeComponents() {
       const subcomponent = {
         name: subcompBlock.querySelector('.subcomponent-name').value,
         description: subcompBlock.querySelector('.subcomponent-description').value,
+        namePriority: subcompBlock.querySelector('.subcomponent-priority')?.value || 'not_specified',
+        descriptionPriority: subcompBlock.querySelector('.subcomponent-desc-priority')?.value || 'not_specified',
         subsubcomponents: []
       };
       
       subcompBlock.querySelectorAll(':scope > .sub-subcomponents-container > .sub-subcomponent-block').forEach(subsubcompBlock => {
         const subsubcomponent = {
           name: subsubcompBlock.querySelector('.sub-subcomponent-name').value,
-          description: subsubcompBlock.querySelector('.sub-subcomponent-description').value
+          description: subsubcompBlock.querySelector('.sub-subcomponent-description').value,
+          namePriority: subsubcompBlock.querySelector('.sub-subcomponent-priority')?.value || 'not_specified',
+          descriptionPriority: subsubcompBlock.querySelector('.sub-subcomponent-desc-priority')?.value || 'not_specified'
         };
         subcomponent.subsubcomponents.push(subsubcomponent);
       });
@@ -435,6 +674,18 @@ function loadExistingComponents(componentsData) {
     compBlock.querySelector('.component-name').value = comp.name;
     compBlock.querySelector('.component-description').value = comp.description;
     
+    // Restore main component priorities
+    if (comp.namePriority) {
+      const namePrioritySelect = compBlock.querySelector('.component-priority');
+      namePrioritySelect.value = comp.namePriority;
+      applyPriorityColor(namePrioritySelect, compBlock.querySelector('.component-name'));
+    }
+    if (comp.descriptionPriority) {
+      const descPrioritySelect = compBlock.querySelector('.component-desc-priority');
+      descPrioritySelect.value = comp.descriptionPriority;
+      applyPriorityColor(descPrioritySelect, compBlock.querySelector('.component-description'));
+    }
+    
     if (comp.subcomponents) {
       comp.subcomponents.forEach(subcomp => {
         const compId = compBlock.id;
@@ -443,6 +694,18 @@ function loadExistingComponents(componentsData) {
         subcompBlock.querySelector('.subcomponent-name').value = subcomp.name;
         subcompBlock.querySelector('.subcomponent-description').value = subcomp.description;
         
+        // Restore subcomponent priorities
+        if (subcomp.namePriority) {
+          const namePrioritySelect = subcompBlock.querySelector('.subcomponent-priority');
+          namePrioritySelect.value = subcomp.namePriority;
+          applyPriorityColor(namePrioritySelect, subcompBlock.querySelector('.subcomponent-name'));
+        }
+        if (subcomp.descriptionPriority) {
+          const descPrioritySelect = subcompBlock.querySelector('.subcomponent-desc-priority');
+          descPrioritySelect.value = subcomp.descriptionPriority;
+          applyPriorityColor(descPrioritySelect, subcompBlock.querySelector('.subcomponent-description'));
+        }
+        
         if (subcomp.subsubcomponents) {
           subcomp.subsubcomponents.forEach(subsubcomp => {
             const subcompId = subcompBlock.id;
@@ -450,6 +713,18 @@ function loadExistingComponents(componentsData) {
             const subsubcompBlock = subcompBlock.querySelector('.sub-subcomponent-block:last-child');
             subsubcompBlock.querySelector('.sub-subcomponent-name').value = subsubcomp.name;
             subsubcompBlock.querySelector('.sub-subcomponent-description').value = subsubcomp.description;
+            
+            // Restore sub-subcomponent priorities
+            if (subsubcomp.namePriority) {
+              const namePrioritySelect = subsubcompBlock.querySelector('.sub-subcomponent-priority');
+              namePrioritySelect.value = subsubcomp.namePriority;
+              applyPriorityColor(namePrioritySelect, subsubcompBlock.querySelector('.sub-subcomponent-name'));
+            }
+            if (subsubcomp.descriptionPriority) {
+              const descPrioritySelect = subsubcompBlock.querySelector('.sub-subcomponent-desc-priority');
+              descPrioritySelect.value = subsubcomp.descriptionPriority;
+              applyPriorityColor(descPrioritySelect, subsubcompBlock.querySelector('.sub-subcomponent-description'));
+            }
           });
         }
       });
@@ -498,27 +773,31 @@ function addHiddenInput(name, value) {
 function serializeAllDynamicFields() {
   console.log('🔍 Starting field serialization...');
   
-  const customFields = Array.from(document.querySelectorAll('.custom-field-item')).map(item => ({
+  const customFields = Array.from(document.querySelectorAll('#customFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.custom-field-name')?.value || '',
-    value: item.querySelector('.custom-field-value')?.value || ''
-  }));
+    value: item.querySelector('.custom-field-value')?.value || '',
+    priority: item.querySelector('.custom-field-priority')?.value || 'not_specified'
+  })).filter(field => field.name && field.name.trim() !== '');
   console.log('📦 Custom fields:', customFields);
   
-  const clinicalFields = Array.from(document.querySelectorAll('#clinicalFieldsContainer .field-group-item')).map(item => ({
+  const clinicalFields = Array.from(document.querySelectorAll('#clinicalFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.clinical-field-name')?.value || '',
-    value: item.querySelector('.clinical-field-value')?.value || ''
+    value: item.querySelector('.clinical-field-value')?.value || '',
+    priority: item.querySelector('.clinical-field-priority')?.value || 'not_specified'
   }));
   console.log('📦 Clinical fields:', clinicalFields);
   
-  const accessoriesFields = Array.from(document.querySelectorAll('#accessoriesFieldsContainer .field-group-item')).map(item => ({
+  const accessoriesFields = Array.from(document.querySelectorAll('#accessoriesFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.accessories-field-name')?.value || '',
-    value: item.querySelector('.accessories-field-value')?.value || ''
+    value: item.querySelector('.accessories-field-value')?.value || '',
+    priority: item.querySelector('.accessories-field-priority')?.value || 'not_specified'
   }));
   console.log('📦 Accessories fields:', accessoriesFields);
   
-  const startupFields = Array.from(document.querySelectorAll('#startupFieldsContainer .field-group-item')).map(item => ({
+  const startupFields = Array.from(document.querySelectorAll('#startupFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.startup-field-name')?.value || '',
-    value: item.querySelector('.startup-field-value')?.value || ''
+    value: item.querySelector('.startup-field-value')?.value || '',
+    priority: item.querySelector('.startup-field-priority')?.value || 'not_specified'
   }));
   console.log('📦 Startup fields:', startupFields);
   
@@ -634,3 +913,43 @@ window.removeStartupField = removeStartupField;
 window.removeComponent = removeComponent;
 window.addSubcomponent = addSubcomponent;
 window.addSubSubcomponent = addSubSubcomponent;
+
+// ========================================
+// PRIORITY COLOR CODING
+// ========================================
+
+function initializePriorityColorCoding() {
+  console.log('🎨 Initializing priority color coding...');
+  
+  // Find all priority selectors
+  document.querySelectorAll('.priority-selector').forEach(selector => {
+    const fieldName = selector.name?.replace('priority_', '');
+    const targetField = document.querySelector(`.priority-field[data-field-name="${fieldName}"]`);
+    
+    console.log(`🔍 Found selector for: ${fieldName}`, targetField ? '✅' : '❌');
+    
+    if (targetField) {
+      // Apply initial color based on current selection
+      applyPriorityColor(selector, targetField);
+      
+      // Add change listener
+      selector.addEventListener('change', function() {
+        console.log(`🎨 Priority changed for ${fieldName}: ${this.value}`);
+        applyPriorityColor(this, targetField);
+      });
+    }
+  });
+}
+
+function applyPriorityColor(selector, field) {
+  const priority = selector.value;
+  field.classList.remove('priority-required', 'priority-preferred', 'priority-not_specified');
+  field.classList.add(`priority-${priority}`);
+  console.log(`✅ Applied color: priority-${priority}`);
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('📄 DOM loaded, initializing priority color coding...');
+  initializePriorityColorCoding();
+});

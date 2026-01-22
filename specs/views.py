@@ -257,6 +257,22 @@ def spec_form_page1_edit(request, spec_id):
         
         if is_draft:
             spec.draft_saved_at = timezone.now()
+
+        
+        # Extract priority data for static fields
+        field_priorities = {}
+        for key in request.POST:
+            if key.startswith('priority_'):
+                field_name = key.replace('priority_', '')
+                field_priorities[field_name] = request.POST[key]
+        
+        spec.field_priorities = field_priorities
+        print(f"✅ Field priorities: {field_priorities}")
+        
+        spec.is_draft = is_draft
+        
+        if is_draft:
+            spec.draft_saved_at = timezone.now()
         
         spec.save()
         

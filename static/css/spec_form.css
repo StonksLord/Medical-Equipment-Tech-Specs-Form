@@ -210,3 +210,40 @@ body {
     padding: 15px;
   }
 }
+
+/* ========================================
+   PRIORITY COLOR CODING
+   ======================================== */
+
+.priority-label-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.priority-label-container .form-label {
+  margin-bottom: 0;
+}
+
+.priority-selector {
+  font-size: 0.85rem;
+  padding: 2px 8px;
+  height: auto;
+}
+
+/* Priority field colors */
+.priority-field.priority-required {
+  border-left: 4px solid #28a745;
+  background-color: rgba(40, 167, 69, 0.05);
+}
+
+.priority-field.priority-preferred {
+  border-left: 4px solid #fd7e14;
+  background-color: rgba(253, 126, 20, 0.05);
+}
+
+.priority-field.priority-not_specified {
+  border-left: 4px solid #6c757d;
+  background-color: rgba(108, 117, 125, 0.05);
+}
