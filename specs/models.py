@@ -15,21 +15,21 @@ class Specification(models.Model):
     model_name = models.CharField(max_length=255)
     year_first_production = models.CharField(max_length=100)
     expected_eol = models.CharField(max_length=100)
-    brochure = models.CharField(max_length=255)
-    instruction_for_use = models.CharField(max_length=255)
-    model_picture = models.CharField(max_length=500, blank=True, default='')
+    brochure = models.TextField(blank=True, default='')  # ← Changed for long URLs
+    instruction_for_use = models.TextField(blank=True, default='')  # ← Changed for long URLs
+    model_picture = models.TextField(blank=True, default='')  # ← Changed for long URLs
     
     # Optional fields with toggles
     has_mda = models.BooleanField(default=False)
-    mda_license = models.CharField(max_length=255, blank=True, default='')
+    mda_license = models.TextField(blank=True, default='')  # ← Changed
     has_fda = models.BooleanField(default=False)
-    fda_clearance = models.CharField(max_length=255, blank=True, default='')
+    fda_clearance = models.TextField(blank=True, default='')  # ← Changed
     has_nea = models.BooleanField(default=False)
-    nea_standards = models.CharField(max_length=255, blank=True, default='')
+    nea_standards = models.TextField(blank=True, default='')  # ← Changed
     has_moh = models.BooleanField(default=False)
-    moh_guidelines = models.CharField(max_length=255, blank=True, default='')
+    moh_guidelines = models.TextField(blank=True, default='')  # ← Changed
     has_auth_letter = models.BooleanField(default=False)
-    auth_letter = models.CharField(max_length=255, blank=True, default='')    
+    auth_letter = models.TextField(blank=True, default='')  # ← Changed
     
     # Custom fields and clinical applications stored as JSON
     custom_fields = models.JSONField(null=True, blank=True)
@@ -43,21 +43,25 @@ class Specification(models.Model):
     product_demo_available = models.TextField(blank=True, default='')
 
     accessories_required = models.JSONField(null=True, blank=True)
-    accessories_remarks = models.TextField(blank=True)
+    accessories_remarks = models.TextField(blank=True, default='')
 
     startup_consumables = models.JSONField(null=True, blank=True)
-    startup_consumables_remarks = models.TextField(blank=True)
+    startup_consumables_remarks = models.TextField(blank=True, default='')
 
-    device_dimension = models.CharField(max_length=255, blank=True)
-    device_weight = models.CharField(max_length=255, blank=True)
+    device_dimension = models.CharField(max_length=255, blank=True, default='')
+    device_weight = models.CharField(max_length=255, blank=True, default='')
     
     comparison_table_data = models.JSONField(null=True, blank=True)
+    field_priorities = models.JSONField(null=True, blank=True, default=dict)
 
     is_draft = models.BooleanField(default=True)
     draft_saved_at = models.DateTimeField(null=True, blank=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-updated_at']
     
     def __str__(self):
         return f"{self.manufacturer_name} - {self.model_name}"
