@@ -23,5 +23,6 @@ Minimum Viable Product (MVP)
 - Some way of exporting the data into an Excel/PDF (50%)
 - Ability to classify specific equipment as 'Low-end' & 'High-end'
 - Colour coding for each field: Required (Green), Preferred (Orange), Not specified (White)
+- Concurrent user access
 
 
