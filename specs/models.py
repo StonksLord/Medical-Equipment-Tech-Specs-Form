@@ -15,21 +15,22 @@ class Specification(models.Model):
     model_name = models.CharField(max_length=255)
     year_first_production = models.CharField(max_length=100)
     expected_eol = models.CharField(max_length=100)
-    brochure = models.TextField(blank=True, default='')  # ← Changed for long URLs
-    instruction_for_use = models.TextField(blank=True, default='')  # ← Changed for long URLs
-    model_picture = models.TextField(blank=True, default='')  # ← Changed for long URLs
+    brochure = models.TextField(blank=True, default='')
+    instruction_for_use = models.TextField(blank=True, default='')
+    model_picture = models.TextField(blank=True, default='')
+    country_of_manufacture = models.CharField(max_length=255, blank=True, null=True)
     
     # Optional fields with toggles
     has_mda = models.BooleanField(default=False)
-    mda_license = models.TextField(blank=True, default='')  # ← Changed
+    mda_license = models.TextField(blank=True, default='') 
     has_fda = models.BooleanField(default=False)
-    fda_clearance = models.TextField(blank=True, default='')  # ← Changed
+    fda_clearance = models.TextField(blank=True, default='')
     has_nea = models.BooleanField(default=False)
-    nea_standards = models.TextField(blank=True, default='')  # ← Changed
+    nea_standards = models.TextField(blank=True, default='')
     has_moh = models.BooleanField(default=False)
-    moh_guidelines = models.TextField(blank=True, default='')  # ← Changed
+    moh_guidelines = models.TextField(blank=True, default='')
     has_auth_letter = models.BooleanField(default=False)
-    auth_letter = models.TextField(blank=True, default='')  # ← Changed
+    auth_letter = models.TextField(blank=True, default='')
     
     # Custom fields and clinical applications stored as JSON
     custom_fields = models.JSONField(null=True, blank=True)
