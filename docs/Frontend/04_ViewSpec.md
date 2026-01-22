@@ -1,19 +1,407 @@
-# view_spec.js - View Page Reference
+# view_spec.js & view_spec.html - View Page Reference
 
-Simple guide for the read-only view page JavaScript.
+Documentation for the read-only specification view page.
+
+**Last Updated**: January 22, 2026
 
 ---
 
-## 🎯 What This File Does
+## 🎯 What This Page Does
 
+- Displays complete specification details in read-only format
+- Shows priority color coding for all fields
 - Opens/closes comparison table panel
-- Shows comparison data (read-only)
-- Resizes panel by dragging
+- Displays comparison data (read-only)
+- Allows panel resizing by dragging
 - Saves panel width preference
 
 ---
 
-## 📦 The Elements
+## 🎨 Priority Display System
+
+**⭐ NEW SECTION**
+
+### Priority Badges
+
+Every field with a priority setting shows a colored badge next to its label.
+
+**Badge Styles** (in `view_spec.css`):
+
+```css
+.priority-badge.required {
+  background-color: #d4edda;    /* Light green */
+  color: #155724;               /* Dark green text */
+  border: 1px solid #c3e6cb;    /* Green border */
+}
+
+.priority-badge.preferred {
+  background-color: #fff3cd;    /* Light yellow */
+  color: #856404;               /* Dark yellow text */
+  border: 1px solid #ffeaa7;    /* Yellow border */
+}
+
+.priority-badge.not_specified {
+  background-color: #e2e3e5;    /* Light gray */
+  color: #6c757d;               /* Dark gray text */
+  border: 1px solid #d6d8db;    /* Gray border */
+}
+```
+
+**HTML Structure**:
+```html
+<div class="detail-label">
+  Manufacturer Name:
+  <span class="priority-badge required">
+    REQUIRED
+  </span>
+</div>
+```
+
+**Display Text** (via `priority_display` filter):
+- `required` → "REQUIRED"
+- `preferred` → "PREFERRED"
+- `not_specified` → "NOT SPECIFIED"
+
+---
+
+### Priority Value Highlighting
+
+Fields with priorities also get colored left borders and subtle backgrounds.
+
+**CSS Classes**:
+
+```css
+.detail-value.priority-required {
+  background-color: rgba(40, 167, 69, 0.05);   /* Very light green */
+  border-left: 3px solid #28a745;              /* Green left border */
+  padding-left: 12px;
+}
+
+.detail-value.priority-preferred {
+  background-color: rgba(253, 126, 20, 0.05);  /* Very light orange */
+  border-left: 3px solid #fd7e14;              /* Orange left border */
+  padding-left: 12px;
+}
+
+.detail-value.priority-not_specified {
+  background-color: rgba(108, 117, 125, 0.05); /* Very light gray */
+  border-left: 3px solid #6c757d;              /* Gray left border */
+  padding-left: 12px;
+}
+```
+
+**Visual Result**:
+- Required fields → Green badge + green left border
+- Preferred fields → Yellow badge + orange left border
+- Not Specified → Gray badge + gray left border
+
+---
+
+### Template Filter: `priority_display`
+
+**⭐ NEW FILTER** (in `specs/templatetags/spec_filters.py`)
+
+**Purpose**: Convert database priority values to human-readable text
+
+**Usage in template**:
+```django
+{{ spec.field_priorities.manufacturer_name|priority_display }}
+```
+
+**Conversion**:
+- Input: `"required"` → Output: `"REQUIRED"`
+- Input: `"preferred"` → Output: `"PREFERRED"`
+- Input: `"not_specified"` → Output: `"NOT SPECIFIED"`
+- Input: `""` or `None` → Output: `""`
+
+**Why needed**: Database stores lowercase with underscores, display needs uppercase with spaces
+
+---
+
+## 📋 Field Priority Display
+
+**⭐ UPDATED SECTION**
+
+### Static Fields with Priorities
+
+All standard device fields can have priorities:
+
+**Example - Manufacturer Name**:
+```html
+<div class="detail-row">
+  <div class="detail-label">
+    Manufacturer Name:
+    {% if spec.field_priorities.manufacturer_name %}
+      <span class="priority-badge {{ spec.field_priorities.manufacturer_name }}">
+        {{ spec.field_priorities.manufacturer_name|priority_display }}
+      </span>
+    {% endif %}
+  </div>
+  <div class="detail-value {% if spec.field_priorities.manufacturer_name %}priority-{{ spec.field_priorities.manufacturer_name }}{% endif %}">
+    {{ spec.manufacturer_name }}
+  </div>
+</div>
+```
+
+**Fields with priority support**:
+- Manufacturer Name
+- Brand
+- Model Name
+- Year First Production
+- Expected EOL
+- Brochure
+- Instruction for Use
+- Model Picture
+- Device Remarks
+- MDA License Number
+- FDA Clearance
+- NEA Standards
+- MOH Guidelines
+- Authorization Letter
+- Cleaning Instruction
+- Product Demo Available
+- Device Dimension
+- Device Weight
+
+---
+
+### Custom Fields with Priorities
+
+**Example**:
+```html
+{% for field in spec.custom_fields %}
+<div class="detail-row">
+  <div class="detail-label">
+    {{ field.name }}:
+    {% if field.priority %}
+      <span class="priority-badge {{ field.priority }}">
+        {{ field.priority|priority_display }}
+      </span>
+    {% endif %}
+  </div>
+  <div class="detail-value {% if field.priority %}priority-{{ field.priority }}{% endif %}">
+    {{ field.value|default:"—" }}
+  </div>
+</div>
+{% endfor %}
+```
+
+**Data structure from database**:
+```python
+custom_fields = [
+  {
+    "name": "Warranty Period",
+    "value": "5 years",
+    "priority": "required"
+  },
+  {
+    "name": "Service Contract",
+    "value": "Annual maintenance",
+    "priority": "preferred"
+  }
+]
+```
+
+---
+
+### Clinical Applications with Priorities
+
+**Example**:
+```html
+{% for app in spec.clinical_applications %}
+<div class="detail-row">
+  <div class="detail-label">
+    {{ app.name }}:
+    {% if app.priority %}
+      <span class="priority-badge {{ app.priority }}">
+        {{ app.priority|priority_display }}
+      </span>
+    {% endif %}
+  </div>
+  <div class="detail-value {% if app.priority %}priority-{{ app.priority }}{% endif %}">
+    {{ app.value }}
+  </div>
+</div>
+{% endfor %}
+```
+
+---
+
+### Accessories with Priorities
+
+**Example**:
+```html
+{% for accessory in spec.accessories_required %}
+<div class="detail-row">
+  <div class="detail-label">
+    {{ accessory.name }}:
+    {% if accessory.priority %}
+      <span class="priority-badge {{ accessory.priority }}">
+        {{ accessory.priority|priority_display }}
+      </span>
+    {% endif %}
+  </div>
+  <div class="detail-value {% if accessory.priority %}priority-{{ accessory.priority }}{% endif %}">
+    {{ accessory.value }}
+  </div>
+</div>
+{% endfor %}
+```
+
+---
+
+### Start-Up Consumables with Priorities
+
+**Example**:
+```html
+{% for consumable in spec.startup_consumables %}
+<div class="detail-row">
+  <div class="detail-label">
+    {{ consumable.name }}:
+    {% if consumable.priority %}
+      <span class="priority-badge {{ consumable.priority }}">
+        {{ consumable.priority|priority_display }}
+      </span>
+    {% endif %}
+  </div>
+  <div class="detail-value {% if consumable.priority %}priority-{{ consumable.priority }}{% endif %}">
+    {{ consumable.value }}
+  </div>
+</div>
+{% endfor %}
+```
+
+---
+
+### Components with Priorities
+
+**⭐ MAJOR UPDATE**: Components now show priorities for BOTH name and description at all 3 levels.
+
+**Example - Main Component**:
+```html
+<div class="component-item">
+  <!-- Component Name with Priority -->
+  <div class="detail-row">
+    <div class="detail-label">
+      Component Name:
+      {% if component.namePriority %}
+        <span class="priority-badge {{ component.namePriority }}">
+          {{ component.namePriority|priority_display }}
+        </span>
+      {% endif %}
+    </div>
+    <div class="detail-value {% if component.namePriority %}priority-{{ component.namePriority }}{% endif %}">
+      <strong>{{ component.name }}</strong>
+    </div>
+  </div>
+  
+  <!-- Component Description with Priority -->
+  <div class="detail-row">
+    <div class="detail-label">
+      Description:
+      {% if component.descriptionPriority %}
+        <span class="priority-badge {{ component.descriptionPriority }}">
+          {{ component.descriptionPriority|priority_display }}
+        </span>
+      {% endif %}
+    </div>
+    <div class="detail-value {% if component.descriptionPriority %}priority-{{ component.descriptionPriority }}{% endif %}">
+      {{ component.description }}
+    </div>
+  </div>
+</div>
+```
+
+**Data structure from database**:
+```python
+components = [
+  {
+    "name": "Scanner Gantry",
+    "description": "Main rotating frame",
+    "namePriority": "required",
+    "descriptionPriority": "preferred",
+    "subcomponents": [
+      {
+        "name": "X-ray Tube",
+        "description": "Generates X-rays",
+        "namePriority": "required",
+        "descriptionPriority": "required",
+        "subsubcomponents": [
+          {
+            "name": "Cathode Assembly",
+            "description": "Electron source",
+            "namePriority": "preferred",
+            "descriptionPriority": "not_specified"
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+
+**All 3 levels show priorities**:
+1. **Main Component** - Both name and description
+2. **Subcomponent** - Both name and description
+3. **Sub-subcomponent** - Both name and description
+
+---
+
+## 🎨 Component Hierarchy Styling
+
+**Component nesting is shown with background colors** (unchanged):
+
+```css
+.component-item {
+  background-color: #f8f9fa;   /* Lightest gray */
+  border: 1px solid #dee2e6;
+  padding: 15px;
+}
+
+.subcomponent-item {
+  background-color: #e9ecef;   /* Medium gray */
+  border: 1px solid #ced4da;
+  margin-left: 20px;           /* Indented */
+}
+
+.sub-subcomponent-item {
+  background-color: #dee2e6;   /* Darker gray */
+  border: 1px solid #adb5bd;
+  margin-left: 20px;           /* Further indented */
+}
+```
+
+**Visual hierarchy**:
+```
+┌─ Component 1 (lightest, flush left)
+│  ├─ Subcomponent 1.1 (medium, indented 20px)
+│  │  └─ Sub-sub 1.1.1 (darkest, indented 40px)
+│  └─ Subcomponent 1.2 (medium, indented 20px)
+```
+
+---
+
+## 📊 Complete Visual Example
+
+**How a field with priority looks**:
+
+```
+┌──────────────────────────────────────────────────┐
+│ Manufacturer Name:  [REQUIRED]  ← Badge          │
+│ ┃ Siemens                       ← Green border   │
+│ ┃                               ← Light bg       │
+└──────────────────────────────────────────────────┘
+```
+
+**CSS breakdown**:
+1. Badge: Green background with dark green text
+2. Border: 3px solid green on left side
+3. Background: Very subtle green tint (5% opacity)
+4. Padding: Extra 12px on left for spacing
+
+---
+
+## 📦 The Elements (unchanged)
 
 ### `comparisonPanel`
 **Element**: `#comparisonPanel`  
@@ -41,7 +429,7 @@ Simple guide for the read-only view page JavaScript.
 
 ---
 
-## 🔘 Opening the Panel
+## 🔘 Opening the Panel (unchanged)
 
 **When user clicks toggle button**:
 
@@ -63,7 +451,7 @@ NO (panel closed):
 
 ---
 
-## ❌ Closing the Panel
+## ❌ Closing the Panel (unchanged)
 
 **When user clicks X button**:
 
@@ -78,7 +466,7 @@ Move button to edge: right = 0px
 
 ---
 
-## 📂 Loading Comparison Data
+## 📂 Loading Comparison Data (unchanged)
 
 ### `loadComparisonData()`
 
@@ -148,7 +536,7 @@ Example:
 
 ---
 
-## 🛡️ Security: `escapeHtml(text)`
+## 🛡️ Security: `escapeHtml(text)` (unchanged)
 
 **Purpose**: Prevent malicious code in table data
 
@@ -167,7 +555,7 @@ Output: Shows as plain text, doesn't run code
 
 ---
 
-## 📏 Resizing the Panel
+## 📏 Resizing the Panel (unchanged)
 
 ### Step 1: Mouse Down (Start Dragging)
 
@@ -227,7 +615,7 @@ Turn CSS transition back on (after 50ms delay)
 
 ---
 
-## 💾 Saving Panel Width
+## 💾 Saving Panel Width (unchanged)
 
 **Where saved**: `localStorage.getItem('comparisonPanelWidth')`
 
@@ -244,7 +632,7 @@ User refreshes page
 
 ---
 
-## 🔄 Loading Saved Width
+## 🔄 Loading Saved Width (unchanged)
 
 **When page loads**:
 
@@ -264,177 +652,271 @@ If saved width exists:
 
 ---
 
-## 🎨 Data Flow Example
+## 🎨 Complete Data Flow Example
 
-### User loads view page with comparison data
+**⭐ UPDATED** - Now includes priority data
 
-**Step 1 - Page loads**:
-```javascript
-DOMContentLoaded fires
-Call loadComparisonData()
-```
+### User views a spec with all features
 
-**Step 2 - Load data from localStorage**:
-```javascript
-localStorage has:
+**Spec data includes**:
+```python
 {
-  "headers": ["Spec", "Siemens", "GE"],
-  "rows": [
-    ["Weight", "250kg", "300kg"],
-    ["Power", "220V", "240V"]
+  "manufacturer_name": "Siemens",
+  "brand": "Healthineers",
+  "model_name": "SOMATOM Drive",
+  "field_priorities": {
+    "manufacturer_name": "required",
+    "brand": "preferred",
+    "model_name": "required"
+  },
+  "custom_fields": [
+    {
+      "name": "Warranty",
+      "value": "5 years",
+      "priority": "required"
+    }
+  ],
+  "components": [
+    {
+      "name": "Scanner",
+      "description": "Main imaging unit",
+      "namePriority": "required",
+      "descriptionPriority": "preferred",
+      "subcomponents": []
+    }
   ]
 }
 ```
 
-**Step 3 - Build table**:
-```html
-<table>
-  <thead>
-    <tr>
-      <th><div class="view-cell">Spec</div></th>
-      <th><div class="view-cell">Siemens</div></th>
-      <th><div class="view-cell">GE</div></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><div class="view-cell">Weight</div></td>
-      <td><div class="view-cell">250kg</div></td>
-      <td><div class="view-cell">300kg</div></td>
-    </tr>
-    <tr>
-      <td><div class="view-cell">Power</div></td>
-      <td><div class="view-cell">220V</div></td>
-      <td><div class="view-cell">240V</div></td>
-    </tr>
-  </tbody>
-</table>
+**What user sees**:
+
 ```
+┌─ Device Information ────────────────────────────┐
+│                                                  │
+│ Manufacturer Name:  [REQUIRED] ← Green badge    │
+│ ┃ Siemens                      ← Green border   │
+│                                                  │
+│ Brand:  [PREFERRED]            ← Yellow badge   │
+│ ┃ Healthineers                 ← Orange border  │
+│                                                  │
+│ Model Name:  [REQUIRED]        ← Green badge    │
+│ ┃ SOMATOM Drive                ← Green border   │
+│                                                  │
+└──────────────────────────────────────────────────┘
 
-**Step 4 - User clicks toggle**:
-```javascript
-Panel slides in from right
-Table is visible and read-only
-```
+┌─ Additional Custom Fields ──────────────────────┐
+│                                                  │
+│ Warranty:  [REQUIRED]          ← Green badge    │
+│ ┃ 5 years                      ← Green border   │
+│                                                  │
+└──────────────────────────────────────────────────┘
 
----
-
-## 🔍 Simple Explanations
-
-### Read-only cells
-```html
-<div class="view-cell">250kg</div>
-```
-**What it means**: Just shows text, no input fields  
-**Why**: This is view mode, not edit mode
-
----
-
-### Panel position
-```javascript
-right: 0px     // Panel visible (on screen)
-right: -450px  // Panel hidden (off screen to right)
+┌─ Components & Specifications ───────────────────┐
+│                                                  │
+│ ┌─ Component ────────────────────────────────┐  │
+│ │ Component Name:  [REQUIRED]                │  │
+│ │ ┃ Scanner                                  │  │
+│ │                                            │  │
+│ │ Description:  [PREFERRED]                  │  │
+│ │ ┃ Main imaging unit                        │  │
+│ └────────────────────────────────────────────┘  │
+│                                                  │
+└──────────────────────────────────────────────────┘
 ```
 
 ---
 
-### Toggle button position
-```javascript
-right: 0px     // Button at edge (panel closed)
-right: 450px   // Button moves with panel (panel open)
+## 🔍 Template Logic Breakdown
+
+### Conditional Priority Display
+
+**Pattern used throughout**:
+```django
+{% if spec.field_priorities.FIELDNAME %}
+  <span class="priority-badge {{ spec.field_priorities.FIELDNAME }}">
+    {{ spec.field_priorities.FIELDNAME|priority_display }}
+  </span>
+{% endif %}
 ```
+
+**Why `{% if %}` check**: 
+- Some specs might not have priorities set
+- Prevents showing empty badges
+- Backwards compatible with old data
+
+**Class binding**:
+```django
+<div class="detail-value {% if PRIORITY %}priority-{{ PRIORITY }}{% endif %}">
+```
+
+**Result**:
+- If `priority = "required"` → `class="detail-value priority-required"`
+- If no priority → `class="detail-value"`
 
 ---
 
-### localStorage
-```javascript
-localStorage.setItem('key', 'value')  // Save
-localStorage.getItem('key')           // Load
+## 💡 Key Concepts
+
+### Django Template Filter
+
+**What is it**: A function that transforms data in templates
+
+**Our filter**:
+```python
+@register.filter
+def priority_display(value):
+    if value == 'not_specified':
+        return 'NOT SPECIFIED'
+    elif value == 'preferred':
+        return 'PREFERRED'
+    elif value == 'required':
+        return 'REQUIRED'
+    return value.upper() if value else ''
 ```
-**Why**: Remembers settings between page visits
+
+**How to use**:
+```django
+{{ variable|filter_name }}
+{{ "required"|priority_display }}  → "REQUIRED"
+```
+
+### CSS Specificity for Priorities
+
+**Why `!important` not needed**:
+- Priority classes are specific enough
+- Applied directly to elements
+- No conflicting styles
+
+**Border composition**:
+```css
+border-left: 3px solid #28a745;
+```
+- `3px` = width (thicker than normal 1px)
+- `solid` = style (not dashed/dotted)
+- `#28a745` = color (Bootstrap green)
+
+### Background with Opacity
+
+**Why `rgba()` with low opacity**:
+```css
+background-color: rgba(40, 167, 69, 0.05);
+```
+- `40, 167, 69` = RGB for green
+- `0.05` = 5% opacity (very subtle)
+- **Result**: Barely visible tint, not overwhelming
 
 ---
 
-## 💡 Key Differences from Edit Mode
+## 💡 Simple Explanations
+
+### Priority badge positioning
+```css
+margin-left: 8px;
+```
+**Why**: Space between field label and badge
+
+### Uppercase text
+```css
+text-transform: uppercase;
+```
+**Why**: "REQUIRED" looks more important than "Required"
+
+### Border-left vs border
+```css
+border-left: 3px solid #color;
+```
+**Why**: Only left border creates clean "highlight" effect without boxing in text
+
+---
+
+## 💡 Comparison to Edit Mode
 
 | Feature | Edit Mode | View Mode |
 |---------|-----------|-----------|
-| Table cells | `<input>` / `<textarea>` | `<div class="view-cell">` |
-| Add buttons | Yes (add rows/columns) | No |
-| Remove buttons | Yes | No |
-| Save data | On form submit | Not needed |
-| Data source | Database → JSON → form | localStorage only |
+| Priority badges | Hidden (shown as dropdown) | Visible (colored badges) |
+| Field borders | Show during editing | Always shown if priority set |
+| Priority changes | Interactive dropdown | Read-only display |
+| Custom filter | Not needed | `priority_display` used |
+| Background color | Applied on priority change | Always applied if priority exists |
 
 ---
 
 ## ⚠️ Important Notes
 
-### Why localStorage?
-In view mode, comparison data comes from localStorage, NOT database:
-- Fast to load
-- No server request needed
-- Works even if spec deleted
+### Why both badge AND border?
 
-### Read-only styling
-The `.view-cell` class makes data look like plain text:
-- No borders
-- No background
-- Just clean display
+**Badge**: Shows priority at a glance  
+**Border + Background**: Highlights the actual value
 
-### Resize limits
-- **Minimum**: 350px (content stays readable)
-- **Maximum**: 80% of screen (main content visible)
+**Together**: Clear visual hierarchy
 
-### Transition timing
-```javascript
-Turn OFF transition: When starting drag
-Turn ON transition: 50ms after drag ends
 ```
-**Why**: Smooth resize while dragging, smooth slide when opening/closing
+Label: [BADGE] ← What importance level
+Value: ┃ Data  ← The actual data (also highlighted)
+```
+
+### Priority data flow
+
+**Database** (JSON):
+```json
+"field_priorities": {
+  "manufacturer_name": "required"
+}
+```
+
+**Django view** (passes to template):
+```python
+context = {'spec': spec}
+```
+
+**Template** (renders):
+```html
+<span class="priority-badge required">REQUIRED</span>
+<div class="detail-value priority-required">Siemens</div>
+```
+
+**CSS** (styles):
+```css
+.priority-badge.required { /* green badge */ }
+.detail-value.priority-required { /* green border */ }
+```
+
+### Component priority structure
+
+**Each level has TWO priorities**:
+- `namePriority` - For the component name itself
+- `descriptionPriority` - For the description/details
+
+**Why separate**: 
+- Name might be required (must match exactly)
+- Description might be preferred (details should be similar)
+- Gives more flexibility in specs
 
 ---
 
 ## 🐛 Troubleshooting
 
-**Panel won't open?**
-- Check: `#comparisonPanel` exists
-- Check: Bootstrap CSS loaded
-- Check console for errors
+**Priority badges not showing?**
+- Check: `{% load spec_filters %}` at top of template
+- Check: `specs/templatetags/spec_filters.py` exists
+- Check: `specs/templatetags/__init__.py` exists (can be empty)
+- Check: Server restarted after creating filter
 
-**No comparison data showing?**
-- Check: localStorage has 'comparisonTableData'
-- Check: Data is valid JSON
-- Check: `loadComparisonData()` runs
+**Wrong colors showing?**
+- Check: Priority value is exactly `"required"`, `"preferred"`, or `"not_specified"`
+- Check: CSS classes match priority values
+- Check: `view_spec.css` loaded correctly
 
-**Can't resize panel?**
-- Check: `#resizeHandle` exists
-- Check: Mouse events attached
-- Check: Not in mobile view
+**Components not showing priorities?**
+- Check: Database has `namePriority` and `descriptionPriority` fields
+- Check: Migration ran to update existing data
+- Check: Template loops through all subcomponent levels
 
-**Panel size not saving?**
-- Check: localStorage enabled in browser
-- Check: Not in private/incognito mode
-- Check: `localStorage.setItem()` called on resize
-
----
-
-## 🔮 Future Improvements
-
-- [ ] Export table to PDF/Excel
-- [ ] Print-friendly view
-- [ ] Copy table data to clipboard
-- [ ] Zoom in/out on table
-- [ ] Search within table data
+**Borders not visible?**
+- Check: `.detail-value` has priority class
+- Check: CSS `border-left` properties not overridden
+- Check: Browser developer tools for computed styles
 
 ---
 
-**Last Updated**: January 19, 2026
-
----
-
-**Summary**:
-- Click button → Panel slides in
-- Shows comparison table (read-only)
-- Drag edge → Resize panel
-- Width saved → Remembers preference
-- Simple, clean, fast!
+**Last Updated**: January 22, 2026

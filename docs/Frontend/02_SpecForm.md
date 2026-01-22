@@ -18,6 +18,13 @@ Documentation for the main form JavaScript.
 **Purpose**: Stores where user wants to go when they click "Back to List"  
 **Example**: `'/list/'`
 
+### `isInitialLoad`
+**Type**: Boolean  
+**Initial**: `true`  
+**Purpose**: Prevents form change tracking during initial data loading  
+**When false**: Form change tracking is enabled  
+**⭐ NEW**: Added to fix false "unsaved changes" warnings when editing specs
+
 ### Counters for Dynamic Fields
 - `customFieldCounter` - Counts custom device fields
 - `clinicalFieldCounter` - Counts clinical application fields
@@ -69,14 +76,26 @@ NO  → Go to /list/ immediately
 
 ### Button 2: "Save and Leave"
 **Element**: `#saveAndLeave`  
+**⭐ UPDATED**: Now serializes ALL dynamic fields before submitting
+
 **What it does**:
 1. Close modal
-2. Set `formChanged = false`
-3. Add hidden input: `is_draft = 'true'`
-4. Add hidden input: `redirect_to = pendingNavigation`
-5. Submit form
+2. Call `serializeAllDynamicFields()` to collect all data
+3. Add hidden inputs for:
+   - `custom_fields`
+   - `clinical_applications`
+   - `accessories_required`
+   - `startup_consumables`
+   - `components_data`
+   - `comparison_table_data`
+4. Add `is_draft = 'true'`
+5. Add `redirect_to = pendingNavigation`
+6. Set `formChanged = false`
+7. Submit form
 
-**Result**: Saves as draft, then redirects to where user wanted to go
+**Result**: Saves all data as draft (even if user made no changes), then redirects
+
+**Why the change**: Previously would lose dynamic field data if user clicked "Back to List" without making changes
 
 ---
 
@@ -88,7 +107,6 @@ NO  → Go to /list/ immediately
 - NEA Standards
 - MOH Guidelines
 - Authorization Letter
-- (More to add)...
 
 **How it works**:
 ```javascript
@@ -109,22 +127,33 @@ Toggle MDA off → mdaBlock hides, mdaInput not required, value cleared
 
 ## Custom Device Fields
 
-### `createCustomField(name, value)`
+### `createCustomField(data)`
+
+**⭐ UPDATED**: Now accepts single `data` object parameter
 
 **Purpose**: Add a new custom field to Device Information section
 
 **Parameters**:
-- `name` - Field label (e.g., "Warranty Period")
-- `value` - Field content (e.g., "5 years")
+- `data` - Object with `{name, value, priority}` (optional, for loading existing data)
 
 **What it creates**:
 ```html
-<div class="custom-field-item" id="customField_1">
-  <button onclick="removeCustomField('customField_1')">Remove</button>
-  <input placeholder="Field Name" value="Warranty Period">
-  <textarea placeholder="Field Value">5 years</textarea>
+<div class="custom-field-item" id="custom_field_1">
+  <input class="custom-field-name" placeholder="Field Name" value="">
+  <input class="custom-field-value" placeholder="Field Value" value="">
+  <select class="custom-field-priority">
+    <option value="not_specified">Not Specified</option>
+    <option value="preferred">Preferred</option>
+    <option value="required">Required</option>
+  </select>
+  <button onclick="removeCustomField('custom_field_1')">Remove</button>
 </div>
 ```
+
+**⭐ NEW Features**:
+- Includes priority dropdown (Required/Preferred/Not Specified)
+- Applies priority color coding to value field
+- Only marks form as changed if NOT during initial load (`!isInitialLoad`)
 
 **Called by**:
 - "Add Custom Field" button
@@ -138,82 +167,100 @@ Toggle MDA off → mdaBlock hides, mdaInput not required, value cleared
 
 **Parameters**: `fieldId` - The div ID to remove
 
-**What it does**: `document.getElementById(fieldId).remove()`
-
-**Simple!**
+**What it does**: 
+1. Find element by ID
+2. Remove from DOM
+3. Set `formChanged = true`
 
 ---
 
 ## Clinical Applications Fields
 
-### `createClinicalField(name, value)`
+### `createClinicalField(data)`
+
+**⭐ UPDATED**: Now accepts single `data` object with priority
 
 **Purpose**: Add a clinical application/procedure field
 
-**Similar to custom fields**, but for:
-- Application name (e.g., "Cardiac Imaging")
-- Description (e.g., "Used for heart scans")
+**Parameters**:
+- `data` - Object with `{name, value, priority}` (optional)
 
 **HTML Structure**:
 ```html
-<div class="field-group-item" id="clinicalField_1">
+<div class="custom-field-item" id="clinicalField_1">
+  <input class="clinical-field-name" placeholder="Application Name">
+  <textarea class="clinical-field-value" placeholder="Description"></textarea>
+  <select class="clinical-field-priority">
+    <option value="not_specified">Not Specified</option>
+    <option value="preferred">Preferred</option>
+    <option value="required">Required</option>
+  </select>
   <button onclick="removeClinicalField('clinicalField_1')">Remove</button>
-  <input placeholder="Application Name">
-  <textarea placeholder="Description"></textarea>
 </div>
 ```
+
+**⭐ NEW**: Includes priority dropdown and color coding
 
 ---
 
 ### `removeClinicalField(fieldId)`
 
 **Purpose**: Delete a clinical field  
-**Does**: Same as `removeCustomField()` - just removes the div
+**Does**: Same as `removeCustomField()` - removes div and sets `formChanged = true`
 
 ---
 
-## 🔧 Accessories Required Fields
+## Accessories Required Fields
 
-### `createAccessoriesField(name, value)`
+### `createAccessoriesField(data)`
+
+**⭐ UPDATED**: Now accepts single `data` object
 
 **Purpose**: Add accessories needed for a clinical application
+
+**Parameters**:
+- `data` - Object with `{name, value, priority}` (optional)
 
 **Example**:
 - Name: "General Surgery"
 - Value: "Scissors, Forceps, Clamps"
+- Priority: "Required"
 
-**Same pattern** as custom/clinical fields:
-- Create div with unique ID
-- Add input + textarea
-- Add remove button
+**⭐ NEW**: Includes priority dropdown and color coding
 
 ---
 
 ### `removeAccessoriesField(fieldId)`
 
 **Purpose**: Delete an accessories field  
-**Does**: Removes the div
+**Does**: Removes the div and sets `formChanged = true`
 
 ---
 
 ## Start-Up Consumables Fields
 
-### `createStartupField(name, value)`
+### `createStartupField(data)`
+
+**⭐ UPDATED**: Now accepts single `data` object
 
 **Purpose**: Add initial consumables needed
+
+**Parameters**:
+- `data` - Object with `{name, value, priority}` (optional)
 
 **Example**:
 - Name: "Contrast Media"
 - Value: "500ml x 10 bottles"
+- Priority: "Preferred"
 
-**Same pattern** as other dynamic fields
+**⭐ NEW**: Includes priority dropdown and color coding
 
 ---
 
 ### `removeStartupField(fieldId)`
 
 **Purpose**: Delete a startup field  
-**Does**: Removes the div
+**Does**: Removes the div and sets `formChanged = true`
 
 ---
 
@@ -235,14 +282,29 @@ Toggle MDA off → mdaBlock hides, mdaInput not required, value cleared
 
 **Purpose**: Add a top-level component
 
+**⭐ UPDATED**: Now includes priority dropdowns for name and description
+
 **Creates**:
 ```html
 <div class="component-block" id="comp_123_0">
-  <h5>Main Component 1</h5>
-  <button onclick="removeComponent('comp_123_0')">Remove</button>
+  <div class="component-header">
+    <span>Main Component 1</span>
+    <button onclick="removeComponent('comp_123_0')">Remove</button>
+  </div>
   
-  <input class="component-name" placeholder="Component name">
-  <textarea class="component-description" placeholder="Details"></textarea>
+  <input class="component-name priority-field" placeholder="Component name">
+  <select class="component-priority">
+    <option value="not_specified">Not Specified</option>
+    <option value="preferred">Preferred</option>
+    <option value="required">Required</option>
+  </select>
+  
+  <textarea class="component-description priority-field" placeholder="Details"></textarea>
+  <select class="component-desc-priority">
+    <option value="not_specified">Not Specified</option>
+    <option value="preferred">Preferred</option>
+    <option value="required">Required</option>
+  </select>
   
   <div class="subcomponents-container" id="subcomp_comp_123_0"></div>
   
@@ -250,11 +312,7 @@ Toggle MDA off → mdaBlock hides, mdaInput not required, value cleared
 </div>
 ```
 
-**Key parts**:
-- Input for name
-- Textarea for description
-- Container for subcomponents
-- Button to add subcomponents
+**⭐ NEW**: Each field (name and description) has its own priority selector
 
 ---
 
@@ -264,17 +322,9 @@ Toggle MDA off → mdaBlock hides, mdaInput not required, value cleared
 
 **Parameters**: `parentId` - ID of parent component
 
-**Creates**: Similar structure to main component, but:
-- Goes inside `#subcomp_{parentId}` container
-- Has button to add sub-subcomponents
-- Styled differently (indented)
+**⭐ UPDATED**: Now includes priority dropdowns for name and description
 
-**Example flow**:
-```
-Main Component "Scanner"
-  └─ Subcomponent "Screen" (added by addSubcomponent('scanner_id'))
-       └─ Container for sub-subcomponents
-```
+**Creates**: Similar structure to main component with priority selectors
 
 ---
 
@@ -284,17 +334,9 @@ Main Component "Scanner"
 
 **Parameters**: `parentId` - ID of parent subcomponent
 
-**Creates**: Simpler structure:
-- Just name + description
-- No "add more" button (3 levels max)
-- Goes inside `#subsubcomp_{parentId}` container
+**⭐ UPDATED**: Now includes priority dropdowns for name and description
 
-**Example**:
-```
-Main Component "Scanner"
-  └─ Subcomponent "Gantry"
-       └─ Sub-subcomponent "X-ray Tube" (added by addSubSubcomponent('gantry_id'))
-```
+**Creates**: Simpler structure with priority selectors
 
 ---
 
@@ -315,6 +357,8 @@ Main Component "Scanner"
 
 ### `serializeComponents()`
 
+**⭐ UPDATED**: Now includes priority data for each field
+
 **Purpose**: Convert component hierarchy to JSON for database
 
 **Returns**: Array of component objects
@@ -325,14 +369,20 @@ Main Component "Scanner"
   {
     name: "Scanner",
     description: "Main imaging unit",
+    namePriority: "required",
+    descriptionPriority: "preferred",
     subcomponents: [
       {
         name: "Gantry",
         description: "Rotating frame",
+        namePriority: "required",
+        descriptionPriority: "not_specified",
         subsubcomponents: [
           {
             name: "X-ray Tube",
-            description: "Generates X-rays"
+            description: "Generates X-rays",
+            namePriority: "required",
+            descriptionPriority: "required"
           }
         ]
       }
@@ -341,18 +391,13 @@ Main Component "Scanner"
 ]
 ```
 
-**How it works**:
-1. Loop through all `.component-block` divs
-2. For each, get name + description
-3. Loop through subcomponents in that component
-4. For each subcomponent, loop through sub-subcomponents
-5. Build nested structure
-
-**Tricky part**: Uses `:scope >` selector to only get direct children
+**⭐ NEW**: Each level now includes `namePriority` and `descriptionPriority`
 
 ---
 
 ### `loadExistingComponents(componentsData)`
+
+**⭐ UPDATED**: Now restores priority selections and applies color coding
 
 **Purpose**: Rebuild component hierarchy from saved data
 
@@ -362,16 +407,84 @@ Main Component "Scanner"
 1. Loop through each component in data
 2. Call `addMainComponent()` to create div
 3. Fill in name + description
-4. For each subcomponent in data:
+4. **⭐ NEW**: Restore priority selections:
+   - Set `namePriority` value
+   - Set `descriptionPriority` value
+   - Call `applyPriorityColor()` for both fields
+5. For each subcomponent in data:
    - Call `addSubcomponent(parentId)`
    - Fill in its data
+   - **⭐ NEW**: Restore its priorities
    - For each sub-subcomponent:
      - Call `addSubSubcomponent(subcompId)`
      - Fill in its data
+     - **⭐ NEW**: Restore its priorities
 
-**Result**: Recreates exact structure user had before
+**Result**: Recreates exact structure with all priority settings preserved
 
-**Made global**: `window.loadExistingComponents` so template can call it
+---
+
+## Priority Color Coding System
+
+**⭐ NEW SECTION**
+
+### `initializePriorityColorCoding()`
+
+**Purpose**: Set up color coding for all priority-enabled fields
+
+**When called**: On `DOMContentLoaded` (page load)
+
+**What it does**:
+1. Find all `.priority-selector` dropdowns
+2. For each selector:
+   - Find corresponding `.priority-field` input/textarea
+   - Apply initial color based on current selection
+   - Add change event listener
+
+**Example**:
+```javascript
+// Selector: name="priority_manufacturer_name"
+// Target: input with data-field-name="manufacturer_name"
+// Result: Input gets colored border based on priority
+```
+
+---
+
+### `applyPriorityColor(selector, field)`
+
+**Purpose**: Apply visual color coding to a field based on priority
+
+**Parameters**:
+- `selector` - The `<select>` element with priority value
+- `field` - The `<input>` or `<textarea>` to color
+
+**What it does**:
+1. Get priority value from selector (`required`, `preferred`, `not_specified`)
+2. Remove all existing priority classes from field
+3. Add new class: `priority-{value}`
+
+**CSS Classes** (defined in `spec_form.css`):
+```css
+.priority-required {
+  border-left: 4px solid #28a745 !important;  /* Green */
+  background-color: rgba(40, 167, 69, 0.05);
+}
+
+.priority-preferred {
+  border-left: 4px solid #fd7e14 !important;  /* Orange */
+  background-color: rgba(253, 126, 20, 0.05);
+}
+
+.priority-not_specified {
+  border-left: 4px solid #6c757d !important;  /* Gray */
+  background-color: rgba(108, 117, 125, 0.05);
+}
+```
+
+**Visual Result**: 
+- Required fields → Green left border + light green background
+- Preferred fields → Orange left border + light orange background
+- Not Specified → Gray left border + light gray background
 
 ---
 
@@ -386,55 +499,75 @@ Main Component "Scanner"
 
 **Step 1**: Set `formChanged = false` (prevent warning)
 
-**Step 2**: Collect all dynamic fields into arrays:
-```javascript
-customFields = [{name: "Warranty", value: "5 years"}, ...]
-clinicalFields = [{name: "Cardiac", value: "Heart scans"}, ...]
-accessoriesFields = [...]
-startupFields = [...]
-```
+**Step 2**: Call `serializeAllDynamicFields()` to collect all data
 
-**Step 3**: Serialize component hierarchy:
-```javascript
-componentsData = serializeComponents()
-```
+**Step 3**: Add hidden inputs to form with JSON data
 
-**Step 4**: Get comparison table data:
-```javascript
-comparisonData = window.serializeComparisonTable()
-```
-
-**Step 5**: Add hidden inputs to form:
-```html
-<input type="hidden" name="custom_fields" value='[{...}]'>
-<input type="hidden" name="clinical_applications" value='[{...}]'>
-<input type="hidden" name="accessories_required" value='[{...}]'>
-<input type="hidden" name="startup_consumables" value='[{...}]'>
-<input type="hidden" name="components_data" value='[{...}]'>
-<input type="hidden" name="comparison_table_data" value='{"headers":[...],"rows":[...]}'>
-```
-
-**Step 6**: Form submits to Django
+**Step 4**: Form submits to Django
 
 **Why hidden inputs**: Django needs JSON data, but HTML forms only send strings
 
 ---
 
+### `serializeAllDynamicFields()`
+
+**⭐ NEW FUNCTION**
+
+**Purpose**: Collect ALL dynamic field data in one place
+
+**Returns**: Object with all serialized data
+
+**Structure**:
+```javascript
+{
+  customFields: [{name, value, priority}, ...],
+  clinicalFields: [{name, value, priority}, ...],
+  accessoriesFields: [{name, value, priority}, ...],
+  startupFields: [{name, value, priority}, ...],
+  componentsData: [{name, description, namePriority, descriptionPriority, subcomponents}, ...],
+  comparisonData: {headers: [...], rows: [[...], ...]}
+}
+```
+
+**⭐ NEW**: Includes priority data for all fields
+
+**What it does**:
+1. Query all custom field items, map to objects with priority
+2. Query all clinical field items, map to objects with priority
+3. Query all accessories field items, map to objects with priority
+4. Query all startup field items, map to objects with priority
+5. Call `serializeComponents()` for component hierarchy
+6. Call `window.serializeComparisonTable()` if available
+7. Return all data as single object
+
+**⭐ NEW**: Filters out empty custom fields (where `name` is blank)
+
+**Used by**:
+- Form submit event
+- "Save and Leave" button
+- "Save as Draft" button
+
+---
+
 ### `addHiddenInput(name, value)` Helper
+
+**⭐ UPDATED**: Now removes existing input before adding new one
 
 **Purpose**: Add or update hidden input with JSON data
 
 **Parameters**:
 - `name` - Input name attribute
-- `value` - JavaScript object/array
+- `value` - JavaScript object/array or string
 
 **What it does**:
-1. Look for existing input with that name
-2. If not found, create new `<input type="hidden">`
-3. Set value to `JSON.stringify(value)`
-4. Append to form
+1. **⭐ NEW**: Remove existing input with same name (prevents duplicates)
+2. Create new `<input type="hidden">`
+3. Set name attribute
+4. Set value to `JSON.stringify(value)` if object, otherwise use as-is
+5. Append to form
+6. Log to console
 
-**Why check if exists**: Avoids duplicate inputs
+**Why remove first**: Prevents duplicate hidden inputs when called multiple times
 
 ---
 
@@ -443,32 +576,72 @@ comparisonData = window.serializeComparisonTable()
 **Element**: `#saveDraftBtn`  
 **Event**: `click`
 
-**What it does differently from regular submit**:
+**⭐ UPDATED**: Now properly serializes all dynamic fields
+
+**What it does**:
 
 **Step 1**: Prevent default (stops form from submitting immediately)
 
 **Step 2**: Set `formChanged = false`
 
-**Step 3**: Remove old draft input if exists (avoid duplicates)
+**Step 3**: Call `serializeAllDynamicFields()` to get all data
 
-**Step 4**: Add new hidden input:
-```html
-<input type="hidden" name="is_draft" value="true">
-```
-
-**Step 5**: Get comparison table data:
+**Step 4**: Add hidden inputs for all dynamic fields:
 ```javascript
-comparisonData = window.serializeComparisonTable()
+addHiddenInput('custom_fields', data.customFields);
+addHiddenInput('clinical_applications', data.clinicalFields);
+addHiddenInput('accessories_required', data.accessoriesFields);
+addHiddenInput('startup_consumables', data.startupFields);
+addHiddenInput('components_data', data.componentsData);
+addHiddenInput('comparison_table_data', data.comparisonData);
 ```
 
-**Step 6**: If comparison data exists, add it:
+**Step 5**: Add draft flag:
 ```javascript
-<input type="hidden" name="comparison_table_data" value='...'>
+addHiddenInput('is_draft', 'true');
 ```
 
-**Step 7**: Submit form with `.submit()`
+**Step 6**: Submit form with `.submit()` after 100ms delay
 
-**Result**: Django receives `is_draft=true`, saves as draft, redirects to view page
+**Result**: Django receives all data with `is_draft=true`, saves as draft
+
+**Why 100ms delay**: Ensures hidden inputs are fully added before submission
+
+---
+
+## Initial Load Protection
+
+**⭐ NEW SECTION**
+
+### Problem
+When editing a spec, loading existing fields triggers `formChanged = true`, causing false "unsaved changes" warnings.
+
+### Solution
+Use `isInitialLoad` flag to prevent change tracking during data loading.
+
+**How it works**:
+
+**Step 1**: Set `isInitialLoad = true` at top of file
+
+**Step 2**: In all `create*Field()` functions, check before marking changed:
+```javascript
+if (!isInitialLoad) {
+  formChanged = true;
+}
+```
+
+**Step 3**: At end of file (after all auto-loading completes), reset flag:
+```javascript
+setTimeout(() => {
+  isInitialLoad = false;
+  formChanged = false;
+  console.log('✅ Initial load complete, form change tracking enabled');
+}, 500);
+```
+
+**Result**: 
+- Loading existing data → No "unsaved changes" warning
+- User makes actual edits → Warning appears correctly
 
 ---
 
@@ -484,6 +657,8 @@ comparisonData = window.serializeComparisonTable()
 **When it fires**: Any typing, checkbox change, dropdown selection
 
 **Result**: Enables "unsaved changes" warning
+
+**Note**: Only tracks static form fields. Dynamic fields set `formChanged` in their create/remove functions.
 
 ---
 
@@ -533,34 +708,49 @@ window.loadExistingComponents = loadExistingComponents;
 **User creates a spec with everything:**
 
 1. Fills basic fields (UMDNS, manufacturer, etc.)
-2. Adds 2 custom fields
-3. Adds 1 clinical application
-4. Adds main component with 2 subcomponents
-5. Fills comparison table with 3 models
-6. Clicks "Save as Draft"
+2. Sets manufacturer priority to "Required"
+3. Adds 2 custom fields with priorities
+4. Adds 1 clinical application with priority
+5. Adds main component with 2 subcomponents (all with priorities)
+6. Fills comparison table with 3 models
+7. Clicks "Save as Draft"
 
 **What JavaScript does:**
 
 ```javascript
-// Collect custom fields
+// Collect custom fields with priorities
 customFields = [
-  {name: "Warranty", value: "5 years"},
-  {name: "Service", value: "Monthly"}
+  {name: "Warranty", value: "5 years", priority: "required"},
+  {name: "Service", value: "Monthly", priority: "preferred"}
 ]
 
-// Collect clinical fields
+// Collect clinical fields with priorities
 clinicalFields = [
-  {name: "Cardiac Imaging", value: "Heart scans"}
+  {name: "Cardiac Imaging", value: "Heart scans", priority: "required"}
 ]
 
-// Serialize components
+// Serialize components with priorities
 componentsData = [
   {
     name: "Scanner",
     description: "Main unit",
+    namePriority: "required",
+    descriptionPriority: "preferred",
     subcomponents: [
-      {name: "Gantry", description: "...", subsubcomponents: []},
-      {name: "Table", description: "...", subsubcomponents: []}
+      {
+        name: "Gantry", 
+        description: "...", 
+        namePriority: "required",
+        descriptionPriority: "not_specified",
+        subsubcomponents: []
+      },
+      {
+        name: "Table", 
+        description: "...", 
+        namePriority: "preferred",
+        descriptionPriority: "preferred",
+        subsubcomponents: []
+      }
     ]
   }
 ]
@@ -575,16 +765,16 @@ comparisonData = {
 }
 
 // Add to form as JSON strings
-<input name="custom_fields" value='[{"name":"Warranty",...}]'>
-<input name="clinical_applications" value='[{"name":"Cardiac",...}]'>
-<input name="components_data" value='[{"name":"Scanner",...}]'>
+<input name="custom_fields" value='[{"name":"Warranty","priority":"required",...}]'>
+<input name="clinical_applications" value='[{"name":"Cardiac","priority":"required",...}]'>
+<input name="components_data" value='[{"name":"Scanner","namePriority":"required",...}]'>
 <input name="comparison_table_data" value='{"headers":[...],...}'>
 <input name="is_draft" value="true">
 
 // Submit to Django
 ```
 
-**Django receives all this data and saves to database!**
+**Django receives all this data including priorities and saves to database!**
 
 ---
 
@@ -611,6 +801,51 @@ compBlock.querySelectorAll(':scope > .subcomponents-container > .subcomponent-bl
 - Functions defined in script are not global by default
 - Must explicitly export: `window.myFunction = myFunction`
 
+### **⭐ NEW**: Why isInitialLoad flag?
+- Loading existing data triggers input events
+- Without flag, editing a spec immediately shows "unsaved changes" warning
+- Flag prevents change tracking until after all data is loaded
+- After 500ms (when all auto-loading is done), flag is set to false
+
+### **⭐ NEW**: Why filter empty custom fields?
+```javascript
+.filter(field => field.name && field.name.trim() !== '')
+```
+- Prevents saving empty placeholder fields
+- User might add field then decide not to use it
+- Without filter, empty fields would clutter database
+
+### **⭐ NEW**: Why priority color coding?
+- Visual feedback shows field importance at a glance
+- Green border = Required (must match exactly)
+- Orange border = Preferred (vendor should aim for this)
+- Gray border = Not Specified (informational only)
+- Helps users understand spec priorities when viewing
+
 ---
 
-**Last Updated**: January 19, 2026
+## Troubleshooting
+
+### Issue: "Unsaved changes" warning appears when just viewing
+**Cause**: `isInitialLoad` not working  
+**Fix**: Check timeout at end of file is present and fires after all loading completes
+
+### Issue: Dynamic field priorities not saving
+**Cause**: `serializeAllDynamicFields()` not collecting priority values  
+**Fix**: Ensure all field serialization includes `priority: selector.value`
+
+### Issue: Component priorities reset to "Not Specified" when editing
+**Cause**: `loadExistingComponents()` not restoring priority values  
+**Fix**: Check that code sets `namePriority` and `descriptionPriority` values and calls `applyPriorityColor()`
+
+### Issue: Empty custom fields keep appearing
+**Cause**: No filter on empty fields when loading  
+**Fix**: Add `.filter(field => field.name && field.name.trim() !== '')` to loading code
+
+### Issue: Duplicate hidden inputs in form
+**Cause**: `addHiddenInput()` not removing old input first  
+**Fix**: Check that function calls `.remove()` on existing input before creating new one
+
+---
+
+**Last Updated**: January 22, 2026 

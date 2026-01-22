@@ -145,6 +145,48 @@ Quick reference for all view functions in `specs/views.py`.
 
 ---
 
+## `export_spec_to_excel(request, pk)`
+
+**Purpose**: Export a single specification to Excel format
+
+**URL**: `/export/<id>/`
+
+**Methods**: `GET` only
+
+**What it does**:
+1. Loads spec by `pk` (404 if not found)
+2. Creates Excel workbook using `openpyxl`
+3. Adds formatted sections:
+   - General Information (UMDNS, quantity, description)
+   - Device Information (manufacturer, model, regulatory)
+   - Custom Fields (if any)
+   - Clinical Applications (if any)
+   - Components & Specifications (with 3-level hierarchy)
+   - Accessories Required (if any)
+   - Start-Up Consumables (if any)
+   - Device Physical Attributes (dimensions, weight, cleaning)
+4. Applies styling:
+   - Blue section headers with white text
+   - Gray subsection headers
+   - Bold field labels
+   - Auto-sized columns (A=40, B=60)
+5. Returns Excel file as download
+
+**Helper Functions Inside**:
+- `add_section_header(title, row)` → Creates blue section header
+- `add_field(label, value, row)` → Adds label-value pair with formatting
+
+**Component Export Format**:
+- Main components: No indent, 📦 emoji
+- Subcomponents: 4-space indent, • bullet
+- Sub-subcomponents: 8-space indent, • bullet
+
+**File Naming**: `Technical_Spec_{manufacturer}_{model}.xlsx`
+
+**Returns**: Excel file download
+
+---
+
 ## Helper Functions
 
 ### `safe_int(value, default=None)`
