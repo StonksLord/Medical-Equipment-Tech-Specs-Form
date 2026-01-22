@@ -457,7 +457,15 @@ function loadExistingComponents(componentsData) {
   });
 }
 
+
 window.loadExistingComponents = loadExistingComponents;
+
+// Auto-load existing components when editing
+if (window.existingComponents && window.existingComponents.length > 0) {
+  console.log('📥 Loading existing components:', window.existingComponents);
+  loadExistingComponents(window.existingComponents);
+}
+
 
 // ========================================
 // FORM SUBMISSION

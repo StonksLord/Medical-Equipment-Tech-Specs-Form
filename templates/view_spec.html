@@ -152,15 +152,16 @@
       {% endif %}
 
       <!-- Custom Fields Subsection -->
-      {% if spec.custom_fields %}
+      {% if spec.custom_fields and spec.custom_fields|length > 0 %}
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Additional Custom Fields</h5>
       {% for field in spec.custom_fields %}
       <div class="detail-row">
         <div class="detail-label">{{ field.name }}:</div>
-        <div class="detail-value">{{ field.value }}</div>
+        <div class="detail-value">{{ field.value|default:"—" }}</div>
       </div>
       {% endfor %}
       {% endif %}
-    </div>
+      </div>
 
     <!-- Clinical Applications -->
     {% if spec.clinical_applications %}
