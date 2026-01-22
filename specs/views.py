@@ -68,6 +68,7 @@ def spec_form_page1(request, spec_id=None):
             spec.brochure = request.POST.get('brochure', spec.brochure)
             spec.instruction_for_use = request.POST.get('instruction_for_use', spec.instruction_for_use)
             spec.model_picture = request.POST.get('model_picture', '')
+            spec.country_of_manufacture = request.POST.get('country_of_manufacture', '') 
             spec.device_remarks = request.POST.get('device_remarks', '')
             spec.cleaning_instruction = request.POST.get('cleaning_instruction', '')
             spec.product_demo_available = request.POST.get('product_demo_available', '')
@@ -121,6 +122,7 @@ def spec_form_page1(request, spec_id=None):
                 brochure=request.POST.get('brochure', ''),
                 instruction_for_use=request.POST.get('instruction_for_use', ''),
                 model_picture=request.POST.get('model_picture', ''),
+                country_of_manufacture=request.POST.get('country_of_manufacture', ''),
                 device_remarks=request.POST.get('device_remarks', ''),
                 has_mda=request.POST.get('has_mda') == 'on',
                 has_fda=request.POST.get('has_fda') == 'on',
@@ -224,6 +226,7 @@ def spec_form_page1_edit(request, spec_id):
         spec.instruction_for_use = request.POST.get("instruction_for_use", spec.instruction_for_use)
         spec.device_remarks = request.POST.get("device_remarks", "")
         spec.model_picture = request.POST.get("model_picture", "")
+        spec.country_of_manufacture = request.POST.get('country_of_manufacture', '')
         spec.cleaning_instruction = request.POST.get("cleaning_instruction", "")
         spec.product_demo_available = request.POST.get("product_demo_available", "")
         spec.device_dimension = request.POST.get("device_dimension", "")
@@ -407,7 +410,8 @@ def export_spec_to_excel(request, pk):
     row = add_field("Brochure", spec.brochure, row)
     row = add_field("Instruction for Use", spec.instruction_for_use, row)
     row = add_field("Model Picture", spec.model_picture, row)
-    
+    row = add_field("Country of Manufacture", spec.country_of_manufacture, row)
+
     if spec.has_mda:
         row = add_field("MDA License", spec.mda_license, row)
     if spec.has_fda:
