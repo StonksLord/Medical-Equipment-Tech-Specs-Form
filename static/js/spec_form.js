@@ -38,26 +38,32 @@ document.getElementById('leaveWithoutSaving').addEventListener('click', () => {
 });
 
 document.getElementById('saveAndLeave').addEventListener('click', () => {
+  console.log('💾 User confirmed: Save & Leave');
+  
   const modal = bootstrap.Modal.getInstance(document.getElementById('unsavedChangesModal'));
   modal.hide();
   
-  // Save as draft, then navigate
-  formChanged = false;
+  // ✅ ALWAYS serialize all fields when saving via modal
+  const allDynamicData = serializeAllDynamicFields();
   
-  const isDraftInput = document.createElement('input');
-  isDraftInput.type = 'hidden';
-  isDraftInput.name = 'is_draft';
-  isDraftInput.value = 'true';
-  isDraftInput.id = 'tempDraftInput';
-  form.appendChild(isDraftInput);
+  // Populate hidden fields with serialized data
+  addHiddenInput('custom_fields', allDynamicData.customFields);
+  addHiddenInput('clinical_applications', allDynamicData.clinicalFields);
+  addHiddenInput('components_data', allDynamicData.componentsData);
+  addHiddenInput('accessories_required', allDynamicData.accessoriesFields);
+  addHiddenInput('startup_consumables', allDynamicData.startupFields);
+  addHiddenInput('comparison_table_data', allDynamicData.comparisonData);
+  
+  // Mark as draft
+  addHiddenInput('is_draft', 'true');
   
   // Add redirect URL
-  const redirectInput = document.createElement('input');
-  redirectInput.type = 'hidden';
-  redirectInput.name = 'redirect_to';
-  redirectInput.value = pendingNavigation || '/list/';
-  form.appendChild(redirectInput);
+  addHiddenInput('redirect_to', pendingNavigation || '/list/');
   
+  // Mark form as unchanged
+  formChanged = false;
+  
+  // Submit form
   form.submit();
 });
 
