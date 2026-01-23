@@ -332,7 +332,7 @@
               <option value="required" {% if spec.field_priorities.cleaning_instruction == 'required' %}selected{% endif %}>Required</option>
             </select>
           </div>
-          <input name="cleaning_instruction" class="form-control priority-field" data-field-name="cleaning_instruction" rows="3">{% if spec %}{{ spec.cleaning_instruction }}{% endif %}</textarea>
+          <input name="cleaning_instruction" class="form-control priority-field" data-field-name="cleaning_instruction" rows="3">{% if spec %}{{ spec.cleaning_instruction }}{%else %} Bidder to provide{% endif %}</textarea>
         </div>
 
         <div class="mb-3">
