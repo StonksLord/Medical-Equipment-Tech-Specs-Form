@@ -834,6 +834,100 @@
     </div>
     {% endif %}
 
+    <!-- AI Capabilities Section -->
+    {% if spec.has_ai_capabilities %}
+    <div class="detail-section">
+      <h3 class="section-title">Artificial Intelligence (AI) Capabilities</h3>
+      
+      {% if spec.has_ai_capability_field %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Does the equipment include any AI Capability?:
+          {% if spec.field_priorities.ai_capability_field %}
+            <span class="priority-badge {{ spec.field_priorities.ai_capability_field }}">
+              {{ spec.field_priorities.ai_capability_field|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ai_capability_field %}priority-{{ spec.field_priorities.ai_capability_field }}{% endif %}">
+          {{ spec.ai_capability_field }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_ai_intended_use %}
+      <div class="detail-row">
+        <div class="detail-label">
+          What is the AI capability intended to assist with?:
+          {% if spec.field_priorities.ai_intended_use %}
+            <span class="priority-badge {{ spec.field_priorities.ai_intended_use }}">
+              {{ spec.field_priorities.ai_intended_use|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ai_intended_use %}priority-{{ spec.field_priorities.ai_intended_use }}{% endif %}">
+          {{ spec.ai_intended_use }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_ai_patient_impact %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Does the AI Capability have High or Low impact on Patient Care?:
+          {% if spec.field_priorities.ai_patient_impact %}
+            <span class="priority-badge {{ spec.field_priorities.ai_patient_impact }}">
+              {{ spec.field_priorities.ai_patient_impact|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ai_patient_impact %}priority-{{ spec.field_priorities.ai_patient_impact }}{% endif %}">
+          {{ spec.ai_patient_impact }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_ai_risk_classification %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Is this equipment that incorporates AI capabilities generally classified as high-risk or low-risk?:
+          {% if spec.field_priorities.ai_risk_classification %}
+            <span class="priority-badge {{ spec.field_priorities.ai_risk_classification }}">
+              {{ spec.field_priorities.ai_risk_classification|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ai_risk_classification %}priority-{{ spec.field_priorities.ai_risk_classification }}{% endif %}">
+          {{ spec.ai_risk_classification }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_ai_embedded %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Are the AI capabilities embedded in the device or require third party applications?:
+          {% if spec.field_priorities.ai_embedded %}
+            <span class="priority-badge {{ spec.field_priorities.ai_embedded }}">
+              {{ spec.field_priorities.ai_embedded|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ai_embedded %}priority-{{ spec.field_priorities.ai_embedded }}{% endif %}">
+          {{ spec.ai_embedded }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.ai_capabilities_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">AI Capabilities Remarks:</div>
+        <div class="detail-value">{{ spec.ai_capabilities_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <!-- Timestamps -->
     <div class="detail-section">
       <div class="detail-row">

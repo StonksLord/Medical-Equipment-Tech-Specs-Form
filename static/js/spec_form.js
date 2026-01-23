@@ -1252,3 +1252,101 @@ setTimeout(function() {
     }
   }
 }, 300); // Wait 300ms for all toggles to be initialized
+
+// ========================================
+// AI CAPABILITIES SECTION TOGGLE
+// ========================================
+
+const aiCapabilitiesToggle = document.getElementById('aiCapabilitiesToggle');
+const aiCapabilitiesBlock = document.getElementById('aiCapabilitiesBlock');
+
+if (aiCapabilitiesToggle && aiCapabilitiesBlock) {
+  aiCapabilitiesToggle.addEventListener('change', function() {
+    if (this.checked) {
+      aiCapabilitiesBlock.style.display = 'block';
+    } else {
+      aiCapabilitiesBlock.style.display = 'none';
+    }
+  });
+}
+
+// AI Capabilities sub-toggles
+const aiToggles = [
+  { toggle: 'aiCapabilityFieldToggle', block: 'aiCapabilityFieldBlock', input: 'aiCapabilityFieldInput', defaultText: 'Bidder to specify AI Capabilities' },
+  { toggle: 'aiIntendedUseToggle', block: 'aiIntendedUseBlock', input: 'aiIntendedUseInput', defaultText: 'Bidder to specify' },
+  { toggle: 'aiPatientImpactToggle', block: 'aiPatientImpactBlock', input: 'aiPatientImpactInput', defaultText: 'Bidder to specify' },
+  { toggle: 'aiRiskClassificationToggle', block: 'aiRiskClassificationBlock', input: 'aiRiskClassificationInput', defaultText: 'Bidder to specify' },
+  { toggle: 'aiEmbeddedToggle', block: 'aiEmbeddedBlock', input: 'aiEmbeddedInput', defaultText: 'Bidder to specify' }
+];
+
+aiToggles.forEach(({ toggle, block, input, defaultText }) => {
+  const toggleEl = document.getElementById(toggle);
+  const blockEl = document.getElementById(block);
+  const inputEl = document.getElementById(input);
+
+  if (toggleEl && blockEl && inputEl) {
+    toggleEl.addEventListener('change', function() {
+      if (this.checked) {
+        blockEl.style.display = 'block';
+        inputEl.required = false; // AI fields are optional
+        
+        if (!inputEl.value || inputEl.value.trim() === '') {
+          inputEl.value = defaultText;
+        }
+      } else {
+        blockEl.style.display = 'none';
+        inputEl.required = false;
+      }
+    });
+  }
+});
+
+// ========================================
+// AUTO-EXPAND AI CAPABILITIES ON EDIT
+// ========================================
+
+// Update the auto-expand setTimeout to include AI Capabilities
+setTimeout(function() {
+  console.log('🔍 Checking AI Capabilities toggles...');
+  
+  // ...existing IT Requirements checks...
+  
+  // Check if any AI Capabilities sub-toggles are checked
+  const hasAnyAIFields = 
+    document.getElementById('aiCapabilityFieldToggle')?.checked ||
+    document.getElementById('aiIntendedUseToggle')?.checked ||
+    document.getElementById('aiPatientImpactToggle')?.checked ||
+    document.getElementById('aiRiskClassificationToggle')?.checked ||
+    document.getElementById('aiEmbeddedToggle')?.checked;
+
+  console.log('  hasAnyAIFields:', hasAnyAIFields);
+
+  // If any AI fields are enabled, automatically expand the AI Capabilities section
+  if (hasAnyAIFields) {
+    const aiToggle = document.getElementById('aiCapabilitiesToggle');
+    const aiBlock = document.getElementById('aiCapabilitiesBlock');
+    
+    if (aiToggle && aiBlock) {
+      console.log('✅ Auto-expanding AI Capabilities section (sub-fields detected)');
+      aiToggle.checked = true;
+      aiBlock.style.display = 'block';
+      
+      // Also show any checked sub-blocks
+      if (document.getElementById('aiCapabilityFieldToggle')?.checked) {
+        document.getElementById('aiCapabilityFieldBlock').style.display = 'block';
+      }
+      if (document.getElementById('aiIntendedUseToggle')?.checked) {
+        document.getElementById('aiIntendedUseBlock').style.display = 'block';
+      }
+      if (document.getElementById('aiPatientImpactToggle')?.checked) {
+        document.getElementById('aiPatientImpactBlock').style.display = 'block';
+      }
+      if (document.getElementById('aiRiskClassificationToggle')?.checked) {
+        document.getElementById('aiRiskClassificationBlock').style.display = 'block';
+      }
+      if (document.getElementById('aiEmbeddedToggle')?.checked) {
+        document.getElementById('aiEmbeddedBlock').style.display = 'block';
+      }
+    }
+  }
+}, 300); // Wait 300ms for all toggles to be initialized
