@@ -96,6 +96,22 @@ class Specification(models.Model):
 
     it_requirements_remarks = models.TextField(blank=True, null=True)
 
+    # AI Capabilities Section
+    has_ai_capabilities = models.BooleanField(default=False)
+    has_ai_capability_field = models.BooleanField(default=False)
+    ai_capability_field = models.TextField(blank=True, null=True)
+    has_ai_intended_use = models.BooleanField(default=False)
+    ai_intended_use = models.TextField(blank=True, null=True)
+    has_ai_patient_impact = models.BooleanField(default=False)
+    ai_patient_impact = models.TextField(blank=True, null=True)
+    has_ai_risk_classification = models.BooleanField(default=False)
+    ai_risk_classification = models.TextField(blank=True, null=True)
+    has_ai_embedded = models.BooleanField(default=False)
+    ai_embedded = models.TextField(blank=True, null=True)
+    
+    ai_capabilities_remarks = models.TextField(blank=True, null=True)
+    
+
     history = HistoricalRecords()
     
     class Meta:
