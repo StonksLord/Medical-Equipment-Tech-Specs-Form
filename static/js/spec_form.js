@@ -73,14 +73,14 @@ document.getElementById('saveAndLeave').addEventListener('click', () => {
 // ========================================
 
 const toggles = [
-  { toggle: 'mdaToggle', block: 'mdaBlock', input: 'mdaInput' },
-  { toggle: 'fdaToggle', block: 'fdaBlock', input: 'fdaInput' },
-  { toggle: 'neaToggle', block: 'neaBlock', input: 'neaInput' },
-  { toggle: 'mohToggle', block: 'mohBlock', input: 'mohInput' },
-  { toggle: 'authToggle', block: 'authBlock', input: 'authInput' }
+  { toggle: 'mdaToggle', block: 'mdaBlock', input: 'mdaInput', defaultText: 'Required; Bidder shall provide a copy of certification' },
+  { toggle: 'fdaToggle', block: 'fdaBlock', input: 'fdaInput', defaultText: 'Required; Bidder to provide a copy of certification' },
+  { toggle: 'neaToggle', block: 'neaBlock', input: 'neaInput', defaultText: 'Shall comply to required standards' },
+  { toggle: 'mohToggle', block: 'mohBlock', input: 'mohInput', defaultText: 'Shall comply to required standards' },
+  { toggle: 'authToggle', block: 'authBlock', input: 'authInput', defaultText: 'Authorization (LOA) from the manufacturer. Bidder shall specify the number of years that they have been appointed and the expiry' }
 ];
 
-toggles.forEach(({ toggle, block, input }) => {
+toggles.forEach(({ toggle, block, input, defaultText }) => {
   const toggleEl = document.getElementById(toggle);
   const blockEl = document.getElementById(block);
   const inputEl = document.getElementById(input);
@@ -90,10 +90,15 @@ toggles.forEach(({ toggle, block, input }) => {
       if (this.checked) {
         blockEl.style.display = 'block';
         inputEl.required = true;
+        
+        // Only restore default text if field is empty
+        if (!inputEl.value || inputEl.value.trim() === '') {
+          inputEl.value = defaultText;
+        }
       } else {
         blockEl.style.display = 'none';
         inputEl.required = false;
-        inputEl.value = '';
+        // DON'T clear the value - it will be preserved
       }
     });
   }
@@ -967,4 +972,76 @@ function applyPriorityColor(selector, field) {
 document.addEventListener('DOMContentLoaded', function() {
   console.log('📄 DOM loaded, initializing priority color coding...');
   initializePriorityColorCoding();
+});
+
+// ========================================
+// SET DEFAULT PRIORITIES FOR NEW SPECS
+// ========================================
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Check if this is a NEW spec (not editing)
+  // For new specs, window.existingComponents won't be defined OR will be empty
+  const isNewSpec = typeof window.existingComponents === 'undefined' || 
+                    !window.existingComponents || 
+                    window.existingComponents.length === 0;
+
+  console.log('🔍 Checking if new spec...');
+  console.log('   window.existingComponents:', window.existingComponents);
+  console.log('   isNewSpec:', isNewSpec);
+
+  if (isNewSpec) {
+    console.log('🎨 Setting default priorities for new spec...');
+    
+    // Define which fields should have which default priority
+    const defaultPriorities = {
+      'manufacturer_name': 'not_specified',
+      'brand': 'not_specified',
+      'model_name': 'not_specified',
+      'country_of_manufacture': 'not_specified',
+      'year_first_production': 'not_specified',
+      'expected_eol': 'required',
+      'brochure': 'required',
+      'instruction_for_use': 'required',
+      'model_picture': 'required',
+      'mda_license': 'required',
+      'fda_clearance': 'required',
+      'nea_standards': 'required',
+      'moh_guidelines': 'required',
+      'auth_letter': 'required',
+      'cleaning_instruction': 'required',
+      'product_demo_available': 'required',
+      'device_dimension': 'not_specified',
+      'device_weight': 'not_specified',
+      'device_remarks': 'not_specified'
+    };
+    
+    // Apply default priorities after a short delay (to ensure DOM is ready)
+    setTimeout(() => {
+      let appliedCount = 0;
+      
+      Object.keys(defaultPriorities).forEach(fieldName => {
+        const selector = document.querySelector(`select[name="priority_${fieldName}"]`);
+        const field = document.querySelector(`.priority-field[data-field-name="${fieldName}"]`);
+        
+        if (selector && field) {
+          // Set the dropdown value
+          selector.value = defaultPriorities[fieldName];
+          
+          // Apply the color coding
+          applyPriorityColor(selector, field);
+          
+          appliedCount++;
+          console.log(`✅ Set ${fieldName} priority to ${defaultPriorities[fieldName]}`);
+        } else {
+          console.log(`⚠️ Could not find selector or field for ${fieldName}`);
+          if (!selector) console.log(`   Missing selector: select[name="priority_${fieldName}"]`);
+          if (!field) console.log(`   Missing field: .priority-field[data-field-name="${fieldName}"]`);
+        }
+      });
+      
+      console.log(`✅ Applied ${appliedCount} default priorities!`);
+    }, 200); // Slightly longer delay
+  } else {
+    console.log('📝 Editing existing spec - keeping saved priorities');
+  }
 });
