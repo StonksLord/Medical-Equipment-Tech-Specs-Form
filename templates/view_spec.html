@@ -22,6 +22,7 @@
         <a href="{% url 'export_spec_to_excel' pk=spec.pk %}" class="btn btn-success me-2">Export to Excel</a>
         <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-warning">Edit</a>
         <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-danger">Delete</a>
+        <a href="{% url 'spec_history' spec.pk %}" class="btn btn-info">Version History</a> 
         <a href="{% url 'spec_list' %}" class="btn btn-secondary">Back to List</a>
       </div>
     </div>
@@ -34,6 +35,12 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     {% endfor %}
+  {% endif %}
+  {% if is_historical %}
+  <div class="alert alert-warning">
+    <strong>You are viewing a historical version from {{ history_date|date:"F d, Y at H:i" }}</strong>
+    <a href="{% url 'view_spec' spec.id %}" class="btn btn-sm btn-primary ms-3">View Current Version</a>
+  </div>
   {% endif %}
 
     <!-- General Information -->
