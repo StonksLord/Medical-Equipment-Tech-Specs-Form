@@ -62,6 +62,40 @@ class Specification(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # IT Requirements Section
+    has_it_requirements = models.BooleanField(default=False)
+    has_interface_system = models.BooleanField(default=False)
+    interface_system = models.TextField(blank=True, null=True)
+    has_dicom = models.BooleanField(default=False)
+    dicom = models.TextField(blank=True, null=True)
+    has_networking = models.BooleanField(default=False)
+    networking = models.TextField(blank=True, null=True)
+    has_middleware = models.BooleanField(default=False)
+    middleware = models.TextField(blank=True, null=True)
+    has_comm_protocol = models.BooleanField(default=False)
+    comm_protocol = models.TextField(blank=True, null=True)
+    has_data_port = models.BooleanField(default=False)
+    data_port = models.TextField(blank=True, null=True)
+    has_upgradeable = models.BooleanField(default=False)
+    upgradeable = models.TextField(blank=True, null=True)
+    has_remote_support = models.BooleanField(default=False)
+    remote_support = models.TextField(blank=True, null=True)
+
+    # Cybersecurity Subsection
+    has_cybersecurity = models.BooleanField(default=False)
+    has_software_version = models.BooleanField(default=False)
+    software_version = models.TextField(blank=True, null=True)
+    has_antivirus = models.BooleanField(default=False)
+    antivirus = models.TextField(blank=True, null=True)
+    has_mds2 = models.BooleanField(default=False)
+    mds2 = models.TextField(blank=True, null=True)
+    has_deactivation = models.BooleanField(default=False)
+    deactivation = models.TextField(blank=True, null=True)
+    has_security_measures = models.BooleanField(default=False)
+    security_measures = models.TextField(blank=True, null=True)
+
+    it_requirements_remarks = models.TextField(blank=True, null=True)
+
     history = HistoricalRecords()
     
     class Meta:
