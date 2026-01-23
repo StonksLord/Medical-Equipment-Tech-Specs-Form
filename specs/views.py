@@ -133,6 +133,28 @@ def spec_form_page1(request, spec_id=None):
             )
 
             spec.it_requirements_remarks = request.POST.get('it_requirements_remarks', '')
+
+            spec.has_ai_capability_field = 'has_ai_capability_field' in request.POST
+            spec.ai_capability_field = request.POST.get('ai_capability_field', '')
+            spec.has_ai_intended_use = 'has_ai_intended_use' in request.POST
+            spec.ai_intended_use = request.POST.get('ai_intended_use', '')
+            spec.has_ai_patient_impact = 'has_ai_patient_impact' in request.POST
+            spec.ai_patient_impact = request.POST.get('ai_patient_impact', '')
+            spec.has_ai_risk_classification = 'has_ai_risk_classification' in request.POST
+            spec.ai_risk_classification = request.POST.get('ai_risk_classification', '')
+            spec.has_ai_embedded = 'has_ai_embedded' in request.POST
+            spec.ai_embedded = request.POST.get('ai_embedded', '')
+            
+            spec.has_ai_capabilities = (
+                'has_ai_capabilities' in request.POST or
+                spec.has_ai_capability_field or
+                spec.has_ai_intended_use or
+                spec.has_ai_patient_impact or
+                spec.has_ai_risk_classification or
+                spec.has_ai_embedded
+            )
+            
+            spec.ai_capabilities_remarks = request.POST.get('ai_capabilities_remarks', '')
             
             # Update boolean fields
             spec.has_mda = request.POST.get('has_mda') == 'on'
@@ -203,6 +225,23 @@ def spec_form_page1(request, spec_id=None):
                 has_remote_support or
                 has_cybersecurity
             )
+
+            # Check AI Capabilities sub-toggles
+            has_ai_capability_field = 'has_ai_capability_field' in request.POST
+            has_ai_intended_use = 'has_ai_intended_use' in request.POST
+            has_ai_patient_impact = 'has_ai_patient_impact' in request.POST
+            has_ai_risk_classification = 'has_ai_risk_classification' in request.POST
+            has_ai_embedded = 'has_ai_embedded' in request.POST
+            
+            # Auto-calculate has_ai_capabilities
+            has_ai_capabilities = (
+                'has_ai_capabilities' in request.POST or
+                has_ai_capability_field or
+                has_ai_intended_use or
+                has_ai_patient_impact or
+                has_ai_risk_classification or
+                has_ai_embedded
+            )
             
             spec = Specification(
                 umdns_number=umdns_number if umdns_number is not None else 0,
@@ -269,6 +308,19 @@ def spec_form_page1(request, spec_id=None):
                 has_security_measures=has_security_measures,
                 security_measures=request.POST.get('security_measures', ''),
                 it_requirements_remarks=request.POST.get('it_requirements_remarks', ''),
+                # AI Capabilities fields
+                has_ai_capabilities=has_ai_capabilities,
+                has_ai_capability_field=has_ai_capability_field,
+                ai_capability_field=request.POST.get('ai_capability_field', ''),
+                has_ai_intended_use=has_ai_intended_use,
+                ai_intended_use=request.POST.get('ai_intended_use', ''),
+                has_ai_patient_impact=has_ai_patient_impact,
+                ai_patient_impact=request.POST.get('ai_patient_impact', ''),
+                has_ai_risk_classification=has_ai_risk_classification,
+                ai_risk_classification=request.POST.get('ai_risk_classification', ''),
+                has_ai_embedded=has_ai_embedded,
+                ai_embedded=request.POST.get('ai_embedded', ''),
+                ai_capabilities_remarks=request.POST.get('ai_capabilities_remarks', ''),
                 is_draft=is_draft
             )
 
@@ -438,6 +490,30 @@ def spec_form_page1_edit(request, spec_id):
         )
 
         spec.it_requirements_remarks = request.POST.get('it_requirements_remarks', '')
+
+        # AI Capabilities Section
+        spec.has_ai_capability_field = 'has_ai_capability_field' in request.POST
+        spec.ai_capability_field = request.POST.get('ai_capability_field', '')
+        spec.has_ai_intended_use = 'has_ai_intended_use' in request.POST
+        spec.ai_intended_use = request.POST.get('ai_intended_use', '')
+        spec.has_ai_patient_impact = 'has_ai_patient_impact' in request.POST
+        spec.ai_patient_impact = request.POST.get('ai_patient_impact', '')
+        spec.has_ai_risk_classification = 'has_ai_risk_classification' in request.POST
+        spec.ai_risk_classification = request.POST.get('ai_risk_classification', '')
+        spec.has_ai_embedded = 'has_ai_embedded' in request.POST
+        spec.ai_embedded = request.POST.get('ai_embedded', '')
+        
+        # Auto-set has_ai_capabilities if ANY AI sub-field is enabled
+        spec.has_ai_capabilities = (
+            'has_ai_capabilities' in request.POST or
+            spec.has_ai_capability_field or
+            spec.has_ai_intended_use or
+            spec.has_ai_patient_impact or
+            spec.has_ai_risk_classification or
+            spec.has_ai_embedded
+        )
+        
+        spec.ai_capabilities_remarks = request.POST.get('ai_capabilities_remarks', '')
         
         # Update boolean fields
         spec.has_mda = "has_mda" in request.POST
