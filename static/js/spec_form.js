@@ -1045,3 +1045,210 @@ document.addEventListener('DOMContentLoaded', function() {
     console.log('📝 Editing existing spec - keeping saved priorities');
   }
 });
+
+// ========================================
+// IT REQUIREMENTS SECTION TOGGLE
+// ========================================
+
+const itRequirementsToggle = document.getElementById('itRequirementsToggle');
+const itRequirementsBlock = document.getElementById('itRequirementsBlock');
+
+if (itRequirementsToggle && itRequirementsBlock) {
+  itRequirementsToggle.addEventListener('change', function() {
+    if (this.checked) {
+      itRequirementsBlock.style.display = 'block';
+    } else {
+      itRequirementsBlock.style.display = 'none';
+    }
+  });
+}
+
+// IT Requirements sub-toggles
+const itToggles = [
+  { toggle: 'interfaceSystemToggle', block: 'interfaceSystemBlock', input: 'interfaceSystemInput', defaultText: 'Required/ Preferred; e.g: HIS, RIS, EMR, etc' },
+  { toggle: 'dicomToggle', block: 'dicomBlock', input: 'dicomInput', defaultText: 'Bidder to specify compatibility e.g DICOM 3.0, PACS Connectivity, DICOM encryption support' },
+  { toggle: 'networkingToggle', block: 'networkingBlock', input: 'networkingInput', defaultText: 'Wireless or LAN-Port, or both. Bidder to specify' },
+  { toggle: 'middlewareToggle', block: 'middlewareBlock', input: 'middlewareInput', defaultText: 'Bidder to specify' },
+  { toggle: 'commProtocolToggle', block: 'commProtocolBlock', input: 'commProtocolInput', defaultText: 'Bidder to specify' },
+  { toggle: 'dataPortToggle', block: 'dataPortBlock', input: 'dataPortInput', defaultText: 'Bidder to specify' },
+  { toggle: 'upgradeableToggle', block: 'upgradeableBlock', input: 'upgradeableInput', defaultText: 'Software and hardware upgradeable at no cost' },
+  { toggle: 'remoteSupportToggle', block: 'remoteSupportBlock', input: 'remoteSupportInput', defaultText: 'Preferred; Off site diagnosis of technical issues and remote fixes' }
+];
+
+itToggles.forEach(({ toggle, block, input, defaultText }) => {
+  const toggleEl = document.getElementById(toggle);
+  const blockEl = document.getElementById(block);
+  const inputEl = document.getElementById(input);
+
+  if (toggleEl && blockEl && inputEl) {
+    toggleEl.addEventListener('change', function() {
+      if (this.checked) {
+        blockEl.style.display = 'block';
+        inputEl.required = false; // IT fields are optional
+        
+        if (!inputEl.value || inputEl.value.trim() === '') {
+          inputEl.value = defaultText;
+        }
+      } else {
+        blockEl.style.display = 'none';
+        inputEl.required = false;
+      }
+    });
+  }
+});
+
+// ========================================
+// CYBERSECURITY SUBSECTION TOGGLE
+// ========================================
+
+const cybersecurityToggle = document.getElementById('cybersecurityToggle');
+const cybersecurityBlock = document.getElementById('cybersecurityBlock');
+
+if (cybersecurityToggle && cybersecurityBlock) {
+  cybersecurityToggle.addEventListener('change', function() {
+    if (this.checked) {
+      cybersecurityBlock.style.display = 'block';
+    } else {
+      cybersecurityBlock.style.display = 'none';
+    }
+  });
+}
+
+// Cybersecurity sub-toggles
+const cyberToggles = [
+  { toggle: 'softwareVersionToggle', block: 'softwareVersionBlock', input: 'softwareVersionInput', defaultText: 'Bidder to provide' },
+  { toggle: 'antivirusToggle', block: 'antivirusBlock', input: 'antivirusInput', defaultText: 'Bidder to specify' },
+  { toggle: 'mds2Toggle', block: 'mds2Block', input: 'mds2Input', defaultText: 'Preferred; Bidder to provide Manufacturer Disclosure Statement for Medical Device Security (MDS2) Form' },
+  { toggle: 'deactivationToggle', block: 'deactivationBlock', input: 'deactivationInput', defaultText: 'Preferred; Ability to disable (software and hardware)' },
+  { toggle: 'securityMeasuresToggle', block: 'securityMeasuresBlock', input: 'securityMeasuresInput', defaultText: 'Bidder to specify if applicable' }
+];
+
+cyberToggles.forEach(({ toggle, block, input, defaultText }) => {
+  const toggleEl = document.getElementById(toggle);
+  const blockEl = document.getElementById(block);
+  const inputEl = document.getElementById(input);
+
+  if (toggleEl && blockEl && inputEl) {
+    toggleEl.addEventListener('change', function() {
+      if (this.checked) {
+        blockEl.style.display = 'block';
+        inputEl.required = false;
+        
+        if (!inputEl.value || inputEl.value.trim() === '') {
+          inputEl.value = defaultText;
+        }
+      } else {
+        blockEl.style.display = 'none';
+        inputEl.required = false;
+      }
+    });
+  }
+});
+
+// ========================================
+// AUTO-EXPAND IT REQUIREMENTS ON EDIT
+// ========================================
+
+// Move this AFTER the toggle listeners are set up
+setTimeout(function() {
+  console.log('🔍 Checking IT Requirements toggles...');
+  
+  // Check if any IT requirement sub-toggles are checked
+  const hasAnyITFields = 
+    document.getElementById('interfaceSystemToggle')?.checked ||
+    document.getElementById('dicomToggle')?.checked ||
+    document.getElementById('networkingToggle')?.checked ||
+    document.getElementById('middlewareToggle')?.checked ||
+    document.getElementById('commProtocolToggle')?.checked ||
+    document.getElementById('dataPortToggle')?.checked ||
+    document.getElementById('upgradeableToggle')?.checked ||
+    document.getElementById('remoteSupportToggle')?.checked ||
+    document.getElementById('cybersecurityToggle')?.checked;
+
+  console.log('  hasAnyITFields:', hasAnyITFields);
+
+  // If any IT fields are enabled, automatically expand the IT Requirements section
+  if (hasAnyITFields) {
+    const itToggle = document.getElementById('itRequirementsToggle');
+    const itBlock = document.getElementById('itRequirementsBlock');
+    
+    if (itToggle && itBlock) {
+      console.log('✅ Auto-expanding IT Requirements section (sub-fields detected)');
+      itToggle.checked = true;
+      itBlock.style.display = 'block';
+      
+      // Also show any checked sub-blocks
+      if (document.getElementById('interfaceSystemToggle')?.checked) {
+        document.getElementById('interfaceSystemBlock').style.display = 'block';
+      }
+      if (document.getElementById('dicomToggle')?.checked) {
+        document.getElementById('dicomBlock').style.display = 'block';
+      }
+      if (document.getElementById('networkingToggle')?.checked) {
+        document.getElementById('networkingBlock').style.display = 'block';
+      }
+      if (document.getElementById('middlewareToggle')?.checked) {
+        document.getElementById('middlewareBlock').style.display = 'block';
+      }
+      if (document.getElementById('commProtocolToggle')?.checked) {
+        document.getElementById('commProtocolBlock').style.display = 'block';
+      }
+      if (document.getElementById('dataPortToggle')?.checked) {
+        document.getElementById('dataPortBlock').style.display = 'block';
+      }
+      if (document.getElementById('upgradeableToggle')?.checked) {
+        document.getElementById('upgradeableBlock').style.display = 'block';
+      }
+      if (document.getElementById('remoteSupportToggle')?.checked) {
+        document.getElementById('remoteSupportBlock').style.display = 'block';
+      }
+    }
+  }
+
+  // Check if any Cybersecurity sub-toggles are checked
+  const hasAnyCyberFields = 
+    document.getElementById('softwareVersionToggle')?.checked ||
+    document.getElementById('antivirusToggle')?.checked ||
+    document.getElementById('mds2Toggle')?.checked ||
+    document.getElementById('deactivationToggle')?.checked ||
+    document.getElementById('securityMeasuresToggle')?.checked;
+
+  console.log('  hasAnyCyberFields:', hasAnyCyberFields);
+
+  // If any Cybersecurity fields are enabled, automatically expand the Cybersecurity section
+  if (hasAnyCyberFields) {
+    const cyberToggle = document.getElementById('cybersecurityToggle');
+    const cyberBlock = document.getElementById('cybersecurityBlock');
+    
+    if (cyberToggle && cyberBlock) {
+      console.log('✅ Auto-expanding Cybersecurity section (sub-fields detected)');
+      cyberToggle.checked = true;
+      cyberBlock.style.display = 'block';
+      
+      // Also expand IT Requirements if Cybersecurity is enabled
+      const itToggle = document.getElementById('itRequirementsToggle');
+      const itBlock = document.getElementById('itRequirementsBlock');
+      if (itToggle && itBlock) {
+        itToggle.checked = true;
+        itBlock.style.display = 'block';
+      }
+      
+      // Show any checked cyber sub-blocks
+      if (document.getElementById('softwareVersionToggle')?.checked) {
+        document.getElementById('softwareVersionBlock').style.display = 'block';
+      }
+      if (document.getElementById('antivirusToggle')?.checked) {
+        document.getElementById('antivirusBlock').style.display = 'block';
+      }
+      if (document.getElementById('mds2Toggle')?.checked) {
+        document.getElementById('mds2Block').style.display = 'block';
+      }
+      if (document.getElementById('deactivationToggle')?.checked) {
+        document.getElementById('deactivationBlock').style.display = 'block';
+      }
+      if (document.getElementById('securityMeasuresToggle')?.checked) {
+        document.getElementById('securityMeasuresBlock').style.display = 'block';
+      }
+    }
+  }
+}, 300); // Wait 300ms for all toggles to be initialized

@@ -403,6 +403,313 @@
         </div>
       </div>
 
+      <!-- IT Requirements Section (Optional) -->
+      <div class="form-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">IT Requirements</h3>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="itRequirementsToggle" name="has_it_requirements" {% if spec and spec.has_it_requirements %}checked{% endif %}>
+            <label class="form-check-label" for="itRequirementsToggle">
+              <strong>Include IT Requirements Section</strong>
+            </label>
+          </div>
+        </div>
+
+        <div id="itRequirementsBlock" class="optional-section" {% if not spec or not spec.has_it_requirements %}style="display: none;"{% endif %}>
+          
+          <!-- Interface with Information System -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="interfaceSystemToggle" name="has_interface_system" {% if spec and spec.has_interface_system %}checked{% endif %}>
+              <label class="form-check-label" for="interfaceSystemToggle">
+                <strong>Interface with Information System</strong>
+              </label>
+            </div>
+            <div id="interfaceSystemBlock" class="optional-field" {% if spec and spec.has_interface_system %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Interface with Information System</label>
+                <select name="priority_interface_system" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.interface_system == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.interface_system == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.interface_system == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="interface_system" id="interfaceSystemInput" class="form-control priority-field" data-field-name="interface_system" value="{% if spec %}{{ spec.interface_system }}{% else %}Required/ Preferred; e.g: HIS, RIS, EMR, etc{% endif %}">
+            </div>
+          </div>
+
+          <!-- Compatibility with DICOM -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="dicomToggle" name="has_dicom" {% if spec and spec.has_dicom %}checked{% endif %}>
+              <label class="form-check-label" for="dicomToggle">
+                <strong>Compatibility with DICOM (Digital Imaging and Communications in Medicine)</strong>
+              </label>
+            </div>
+            <div id="dicomBlock" class="optional-field" {% if spec and spec.has_dicom %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">DICOM Compatibility</label>
+                <select name="priority_dicom" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.dicom == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.dicom == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.dicom == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="dicom" id="dicomInput" class="form-control priority-field" data-field-name="dicom" value="{% if spec %}{{ spec.dicom }}{% else %}Bidder to specify compatibility e.g DICOM 3.0, PACS Connectivity, DICOM encryption support{% endif %}">
+            </div>
+          </div>
+
+          <!-- Type of Networking/Connectivity Interface -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="networkingToggle" name="has_networking" {% if spec and spec.has_networking %}checked{% endif %}>
+              <label class="form-check-label" for="networkingToggle">
+                <strong>Type of Networking/Connectivity Interface</strong>
+              </label>
+            </div>
+            <div id="networkingBlock" class="optional-field" {% if spec and spec.has_networking %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Networking/Connectivity Interface</label>
+                <select name="priority_networking" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.networking == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.networking == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.networking == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="networking" id="networkingInput" class="form-control priority-field" data-field-name="networking" value="{% if spec %}{{ spec.networking }}{% else %}Wireless or LAN-Port, or both. Bidder to specify{% endif %}">
+            </div>
+          </div>
+
+          <!-- Compatible Data Management System (Middleware) -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="middlewareToggle" name="has_middleware" {% if spec and spec.has_middleware %}checked{% endif %}>
+              <label class="form-check-label" for="middlewareToggle">
+                <strong>Compatible Data Management System (Middleware)</strong>
+              </label>
+            </div>
+            <div id="middlewareBlock" class="optional-field" {% if spec and spec.has_middleware %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Data Management System (Middleware)</label>
+                <select name="priority_middleware" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.middleware == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.middleware == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.middleware == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="middleware" id="middlewareInput" class="form-control priority-field" data-field-name="middleware" value="{% if spec %}{{ spec.middleware }}{% else %}Bidder to specify{% endif %}">
+
+              <!-- Communication Protocol (Subcomponent) -->
+              <div class="mt-3 ms-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="commProtocolToggle" name="has_comm_protocol" {% if spec and spec.has_comm_protocol %}checked{% endif %}>
+                  <label class="form-check-label" for="commProtocolToggle">
+                    <strong>Communication Protocol</strong>
+                  </label>
+                </div>
+                <div id="commProtocolBlock" class="optional-field" {% if spec and spec.has_comm_protocol %}style="display: block;"{% endif %}>
+                  <div class="priority-label-container">
+                    <label class="form-label">Communication Protocol</label>
+                    <select name="priority_comm_protocol" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.comm_protocol == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                      <option value="preferred" {% if spec and spec.field_priorities.comm_protocol == 'preferred' %}selected{% endif %}>Preferred</option>
+                      <option value="required" {% if spec and spec.field_priorities.comm_protocol == 'required' %}selected{% endif %}>Required</option>
+                    </select>
+                  </div>
+                  <input type="text" name="comm_protocol" id="commProtocolInput" class="form-control priority-field" data-field-name="comm_protocol" value="{% if spec %}{{ spec.comm_protocol }}{% else %}Bidder to specify{% endif %}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Port -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="dataPortToggle" name="has_data_port" {% if spec and spec.has_data_port %}checked{% endif %}>
+              <label class="form-check-label" for="dataPortToggle">
+                <strong>Data Port</strong>
+              </label>
+            </div>
+            <div id="dataPortBlock" class="optional-field" {% if spec and spec.has_data_port %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Data Port</label>
+                <select name="priority_data_port" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.data_port == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.data_port == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.data_port == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="data_port" id="dataPortInput" class="form-control priority-field" data-field-name="data_port" value="{% if spec %}{{ spec.data_port }}{% else %}Bidder to specify{% endif %}">
+            </div>
+          </div>
+
+          <!-- System Upgradeable in Future -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="upgradeableToggle" name="has_upgradeable" {% if spec and spec.has_upgradeable %}checked{% endif %}>
+              <label class="form-check-label" for="upgradeableToggle">
+                <strong>System Upgradeable in Future</strong>
+              </label>
+            </div>
+            <div id="upgradeableBlock" class="optional-field" {% if spec and spec.has_upgradeable %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">System Upgradeable</label>
+                <select name="priority_upgradeable" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.upgradeable == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.upgradeable == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.upgradeable == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="upgradeable" id="upgradeableInput" class="form-control priority-field" data-field-name="upgradeable" value="{% if spec %}{{ spec.upgradeable }}{% else %}Software and hardware upgradeable at no cost{% endif %}">
+            </div>
+          </div>
+
+          <!-- Remote Support Capability -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="remoteSupportToggle" name="has_remote_support" {% if spec and spec.has_remote_support %}checked{% endif %}>
+              <label class="form-check-label" for="remoteSupportToggle">
+                <strong>Remote Support Capability</strong>
+              </label>
+            </div>
+            <div id="remoteSupportBlock" class="optional-field" {% if spec and spec.has_remote_support %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Remote Support</label>
+                <select name="priority_remote_support" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.remote_support == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.remote_support == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.remote_support == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="remote_support" id="remoteSupportInput" class="form-control priority-field" data-field-name="remote_support" value="{% if spec %}{{ spec.remote_support }}{% else %}Preferred; Off site diagnosis of technical issues and remote fixes{% endif %}">
+            </div>
+          </div>
+
+          <!-- Cybersecurity Considerations Subsection -->
+          <div class="mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4 class="mb-0">Cybersecurity Considerations</h4>
+            </div>
+
+            <div id="cybersecurityBlock" class="optional-section" {% if not spec or not spec.has_cybersecurity %}style="display: none;"{% endif %}></div>
+              
+              <!-- Installation of Current Release Software Version -->
+              <div class="mb-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="softwareVersionToggle" name="has_software_version" {% if spec and spec.has_software_version %}checked{% endif %}>
+                  <label class="form-check-label" for="softwareVersionToggle">
+                    <strong>Installation of Current Release Software Version</strong>
+                  </label>
+                </div>
+                <div id="softwareVersionBlock" class="optional-field" {% if spec and spec.has_software_version %}style="display: block;"{% endif %}>
+                  <div class="priority-label-container">
+                    <label class="form-label">Current Software Version</label>
+                    <select name="priority_software_version" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.software_version == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                      <option value="preferred" {% if spec and spec.field_priorities.software_version == 'preferred' %}selected{% endif %}>Preferred</option>
+                      <option value="required" {% if spec and spec.field_priorities.software_version == 'required' %}selected{% endif %}>Required</option>
+                    </select>
+                  </div>
+                  <input type="text" name="software_version" id="softwareVersionInput" class="form-control priority-field" data-field-name="software_version" value="{% if spec %}{{ spec.software_version }}{% else %}Bidder to provide{% endif %}">
+                </div>
+              </div>
+
+              <!-- Anti-malware or Anti-virus -->
+              <div class="mb-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="antivirusToggle" name="has_antivirus" {% if spec and spec.has_antivirus %}checked{% endif %}>
+                  <label class="form-check-label" for="antivirusToggle">
+                    <strong>Anti-malware or Anti-virus, included or compatible</strong>
+                  </label>
+                </div>
+                <div id="antivirusBlock" class="optional-field" {% if spec and spec.has_antivirus %}style="display: block;"{% endif %}>
+                  <div class="priority-label-container">
+                    <label class="form-label">Anti-malware/Anti-virus</label>
+                    <select name="priority_antivirus" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.antivirus == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                      <option value="preferred" {% if spec and spec.field_priorities.antivirus == 'preferred' %}selected{% endif %}>Preferred</option>
+                      <option value="required" {% if spec and spec.field_priorities.antivirus == 'required' %}selected{% endif %}>Required</option>
+                    </select>
+                  </div>
+                  <input type="text" name="antivirus" id="antivirusInput" class="form-control priority-field" data-field-name="antivirus" value="{% if spec %}{{ spec.antivirus }}{% else %}Bidder to specify{% endif %}">
+                </div>
+              </div>
+
+              <!-- MDS2 -->
+              <div class="mb-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="mds2Toggle" name="has_mds2" {% if spec and spec.has_mds2 %}checked{% endif %}>
+                  <label class="form-check-label" for="mds2Toggle">
+                    <strong>MDS2</strong>
+                  </label>
+                </div>
+                <div id="mds2Block" class="optional-field" {% if spec and spec.has_mds2 %}style="display: block;"{% endif %}>
+                  <div class="priority-label-container">
+                    <label class="form-label">MDS2 Form</label>
+                    <select name="priority_mds2" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.mds2 == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                      <option value="preferred" {% if spec and spec.field_priorities.mds2 == 'preferred' %}selected{% endif %}>Preferred</option>
+                      <option value="required" {% if spec and spec.field_priorities.mds2 == 'required' %}selected{% endif %}>Required</option>
+                    </select>
+                  </div>
+                  <input type="text" name="mds2" id="mds2Input" class="form-control priority-field" data-field-name="mds2" value="{% if spec %}{{ spec.mds2 }}{% else %}Preferred; Bidder to provide Manufacturer Disclosure Statement for Medical Device Security (MDS2) Form{% endif %}">
+                </div>
+              </div>
+
+              <!-- Deactivation of unnecessary open communication channels -->
+              <div class="mb-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="deactivationToggle" name="has_deactivation" {% if spec and spec.has_deactivation %}checked{% endif %}>
+                  <label class="form-check-label" for="deactivationToggle">
+                    <strong>Deactivation of unnecessary open communication channels (e.g.: USB ports)</strong>
+                  </label>
+                </div>
+                <div id="deactivationBlock" class="optional-field" {% if spec and spec.has_deactivation %}style="display: block;"{% endif %}>
+                  <div class="priority-label-container">
+                    <label class="form-label">Channel Deactivation</label>
+                    <select name="priority_deactivation" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.deactivation == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                      <option value="preferred" {% if spec and spec.field_priorities.deactivation == 'preferred' %}selected{% endif %}>Preferred</option>
+                      <option value="required" {% if spec and spec.field_priorities.deactivation == 'required' %}selected{% endif %}>Required</option>
+                    </select>
+                  </div>
+                  <input type="text" name="deactivation" id="deactivationInput" class="form-control priority-field" data-field-name="deactivation" value="{% if spec %}{{ spec.deactivation }}{% else %}Preferred; Ability to disable (software and hardware){% endif %}">
+                </div>
+              </div>
+
+              <!-- Confidentiality and Security Measures -->
+              <div class="mb-3">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="securityMeasuresToggle" name="has_security_measures" {% if spec and spec.has_security_measures %}checked{% endif %}>
+                  <label class="form-check-label" for="securityMeasuresToggle">
+                    <strong>Confidentiality and Security Measures</strong>
+                  </label>
+                </div>
+                <div id="securityMeasuresBlock" class="optional-field" {% if spec and spec.has_security_measures %}style="display: block;"{% endif %}>
+                  <div class="priority-label-container">
+                    <label class="form-label">Security Measures</label>
+                    <select name="priority_security_measures" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.security_measures == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                      <option value="preferred" {% if spec and spec.field_priorities.security_measures == 'preferred' %}selected{% endif %}>Preferred</option>
+                      <option value="required" {% if spec and spec.field_priorities.security_measures == 'required' %}selected{% endif %}>Required</option>
+                    </select>
+                  </div>
+                  <textarea name="security_measures" id="securityMeasuresInput" class="form-control priority-field" data-field-name="security_measures" rows="3">{% if spec %}{{ spec.security_measures }}{% else %}Bidder to specify if applicable{% endif %}</textarea>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- IT Requirements Remarks -->
+          <div class="mt-3">
+            <label class="form-label">IT Requirements Remarks</label>
+            <textarea name="it_requirements_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.it_requirements_remarks }}{% endif %}</textarea>
+          </div>
+
+        </div>
+      </div>
+
       <!-- Submit Buttons Section -->
       <div class="text-center">
         <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Submit Specification</button>

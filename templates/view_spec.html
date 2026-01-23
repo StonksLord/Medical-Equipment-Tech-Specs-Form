@@ -607,6 +607,233 @@
     </div>
     {% endif %}
 
+    <!-- IT Requirements Section -->
+    {% if spec.has_it_requirements %}
+    <div class="detail-section">
+      <h3 class="section-title">IT Requirements</h3>
+      
+      {% if spec.has_interface_system %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Interface with Information System:
+          {% if spec.field_priorities.interface_system %}
+            <span class="priority-badge {{ spec.field_priorities.interface_system }}">
+              {{ spec.field_priorities.interface_system|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.interface_system %}priority-{{ spec.field_priorities.interface_system }}{% endif %}">
+          {{ spec.interface_system }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_dicom %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Compatibility with DICOM:
+          {% if spec.field_priorities.dicom %}
+            <span class="priority-badge {{ spec.field_priorities.dicom }}">
+              {{ spec.field_priorities.dicom|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.dicom %}priority-{{ spec.field_priorities.dicom }}{% endif %}">
+          {{ spec.dicom }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_networking %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Type of Networking/Connectivity Interface:
+          {% if spec.field_priorities.networking %}
+            <span class="priority-badge {{ spec.field_priorities.networking }}">
+              {{ spec.field_priorities.networking|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.networking %}priority-{{ spec.field_priorities.networking }}{% endif %}">
+          {{ spec.networking }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_middleware %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Compatible Data Management System (Middleware):
+          {% if spec.field_priorities.middleware %}
+            <span class="priority-badge {{ spec.field_priorities.middleware }}">
+              {{ spec.field_priorities.middleware|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.middleware %}priority-{{ spec.field_priorities.middleware }}{% endif %}">
+          {{ spec.middleware }}
+        </div>
+      </div>
+
+      {% if spec.has_comm_protocol %}
+      <div class="detail-row" style="margin-left: 2rem; border-left: 3px solid #dee2e6; padding-left: 1rem;">
+        <div class="detail-label">
+          Communication Protocol:
+          {% if spec.field_priorities.comm_protocol %}
+            <span class="priority-badge {{ spec.field_priorities.comm_protocol }}">
+              {{ spec.field_priorities.comm_protocol|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.comm_protocol %}priority-{{ spec.field_priorities.comm_protocol }}{% endif %}">
+          {{ spec.comm_protocol }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {% if spec.has_data_port %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Data Port:
+          {% if spec.field_priorities.data_port %}
+            <span class="priority-badge {{ spec.field_priorities.data_port }}">
+              {{ spec.field_priorities.data_port|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.data_port %}priority-{{ spec.field_priorities.data_port }}{% endif %}">
+          {{ spec.data_port }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_upgradeable %}
+      <div class="detail-row">
+        <div class="detail-label">
+          System Upgradeable in Future:
+          {% if spec.field_priorities.upgradeable %}
+            <span class="priority-badge {{ spec.field_priorities.upgradeable }}">
+              {{ spec.field_priorities.upgradeable|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.upgradeable %}priority-{{ spec.field_priorities.upgradeable }}{% endif %}">
+          {{ spec.upgradeable }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_remote_support %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Remote Support Capability:
+          {% if spec.field_priorities.remote_support %}
+            <span class="priority-badge {{ spec.field_priorities.remote_support }}">
+              {{ spec.field_priorities.remote_support|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.remote_support %}priority-{{ spec.field_priorities.remote_support }}{% endif %}">
+          {{ spec.remote_support }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Cybersecurity Considerations Subsection -->
+      {% if spec.has_cybersecurity %}
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Cybersecurity Considerations</h5>
+      
+      {% if spec.has_software_version %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Installation of Current Release Software Version:
+          {% if spec.field_priorities.software_version %}
+            <span class="priority-badge {{ spec.field_priorities.software_version }}">
+              {{ spec.field_priorities.software_version|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.software_version %}priority-{{ spec.field_priorities.software_version }}{% endif %}">
+          {{ spec.software_version }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_antivirus %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Anti-malware or Anti-virus:
+          {% if spec.field_priorities.antivirus %}
+            <span class="priority-badge {{ spec.field_priorities.antivirus }}">
+              {{ spec.field_priorities.antivirus|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.antivirus %}priority-{{ spec.field_priorities.antivirus }}{% endif %}">
+          {{ spec.antivirus }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_mds2 %}
+      <div class="detail-row">
+        <div class="detail-label">
+          MDS2 (Manufacturer Disclosure Statement):
+          {% if spec.field_priorities.mds2 %}
+            <span class="priority-badge {{ spec.field_priorities.mds2 }}">
+              {{ spec.field_priorities.mds2|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.mds2 %}priority-{{ spec.field_priorities.mds2 }}{% endif %}">
+          {{ spec.mds2 }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_deactivation %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Deactivation of Open Communication Channels:
+          {% if spec.field_priorities.deactivation %}
+            <span class="priority-badge {{ spec.field_priorities.deactivation }}">
+              {{ spec.field_priorities.deactivation|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.deactivation %}priority-{{ spec.field_priorities.deactivation }}{% endif %}">
+          {{ spec.deactivation }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_security_measures %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Confidentiality and Security Measures:
+          {% if spec.field_priorities.security_measures %}
+            <span class="priority-badge {{ spec.field_priorities.security_measures }}">
+              {{ spec.field_priorities.security_measures|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.security_measures %}priority-{{ spec.field_priorities.security_measures }}{% endif %}">
+          {{ spec.security_measures }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {% if spec.it_requirements_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">IT Requirements Remarks:</div>
+        <div class="detail-value">{{ spec.it_requirements_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <!-- Timestamps -->
     <div class="detail-section">
       <div class="detail-row">

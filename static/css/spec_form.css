@@ -247,3 +247,22 @@ body {
   border-left: 4px solid #6c757d;
   background-color: rgba(108, 117, 125, 0.05);
 }
+
+/* Optional section styling */
+.optional-section {
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.optional-section h4 {
+  font-size: 1.25rem;
+}
+
+/* Sub-component indentation */
+.ms-4 {
+  margin-left: 2rem !important;
+  padding-left: 1rem;
+  border-left: 2px solid #dee2e6;
+}
