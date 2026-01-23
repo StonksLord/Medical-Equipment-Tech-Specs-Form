@@ -78,6 +78,62 @@ def spec_form_page1(request, spec_id=None):
             spec.accessories_remarks = request.POST.get('accessories_remarks', '')
             spec.startup_consumables_remarks = request.POST.get('startup_consumables_remarks', '')
             
+            # IT Requirements Section - Check sub-toggles first
+            spec.has_interface_system = 'has_interface_system' in request.POST
+            spec.interface_system = request.POST.get('interface_system', '')
+            spec.has_dicom = 'has_dicom' in request.POST
+            spec.dicom = request.POST.get('dicom', '')
+            spec.has_networking = 'has_networking' in request.POST
+            spec.networking = request.POST.get('networking', '')
+            spec.has_middleware = 'has_middleware' in request.POST
+            spec.middleware = request.POST.get('middleware', '')
+            spec.has_comm_protocol = 'has_comm_protocol' in request.POST
+            spec.comm_protocol = request.POST.get('comm_protocol', '')
+            spec.has_data_port = 'has_data_port' in request.POST
+            spec.data_port = request.POST.get('data_port', '')
+            spec.has_upgradeable = 'has_upgradeable' in request.POST
+            spec.upgradeable = request.POST.get('upgradeable', '')
+            spec.has_remote_support = 'has_remote_support' in request.POST
+            spec.remote_support = request.POST.get('remote_support', '')
+
+            # Cybersecurity Subsection
+            spec.has_software_version = 'has_software_version' in request.POST
+            spec.software_version = request.POST.get('software_version', '')
+            spec.has_antivirus = 'has_antivirus' in request.POST
+            spec.antivirus = request.POST.get('antivirus', '')
+            spec.has_mds2 = 'has_mds2' in request.POST
+            spec.mds2 = request.POST.get('mds2', '')
+            spec.has_deactivation = 'has_deactivation' in request.POST
+            spec.deactivation = request.POST.get('deactivation', '')
+            spec.has_security_measures = 'has_security_measures' in request.POST
+            spec.security_measures = request.POST.get('security_measures', '')
+
+            # Auto-set has_cybersecurity if ANY cyber sub-field is enabled
+            spec.has_cybersecurity = (
+                'has_cybersecurity' in request.POST or
+                spec.has_software_version or
+                spec.has_antivirus or
+                spec.has_mds2 or
+                spec.has_deactivation or
+                spec.has_security_measures
+            )
+
+            # Auto-set has_it_requirements if ANY IT sub-field is enabled
+            spec.has_it_requirements = (
+                'has_it_requirements' in request.POST or
+                spec.has_interface_system or
+                spec.has_dicom or
+                spec.has_networking or
+                spec.has_middleware or
+                spec.has_comm_protocol or
+                spec.has_data_port or
+                spec.has_upgradeable or
+                spec.has_remote_support or
+                spec.has_cybersecurity
+            )
+
+            spec.it_requirements_remarks = request.POST.get('it_requirements_remarks', '')
+            
             # Update boolean fields
             spec.has_mda = request.POST.get('has_mda') == 'on'
             spec.has_fda = request.POST.get('has_fda') == 'on'
@@ -106,6 +162,47 @@ def spec_form_page1(request, spec_id=None):
             if not is_draft and (umdns_number is None or not request.POST.get('umdns_term')):
                 messages.error(request, 'UMDNS Number and Term are required for final submission.')
                 return redirect('spec_form_page1')
+            
+            # Check IT sub-toggles first (before creating spec)
+            has_interface_system = 'has_interface_system' in request.POST
+            has_dicom = 'has_dicom' in request.POST
+            has_networking = 'has_networking' in request.POST
+            has_middleware = 'has_middleware' in request.POST
+            has_comm_protocol = 'has_comm_protocol' in request.POST
+            has_data_port = 'has_data_port' in request.POST
+            has_upgradeable = 'has_upgradeable' in request.POST
+            has_remote_support = 'has_remote_support' in request.POST
+            
+            # Check cybersecurity sub-toggles
+            has_software_version = 'has_software_version' in request.POST
+            has_antivirus = 'has_antivirus' in request.POST
+            has_mds2 = 'has_mds2' in request.POST
+            has_deactivation = 'has_deactivation' in request.POST
+            has_security_measures = 'has_security_measures' in request.POST
+            
+            # Auto-calculate has_cybersecurity
+            has_cybersecurity = (
+                'has_cybersecurity' in request.POST or
+                has_software_version or
+                has_antivirus or
+                has_mds2 or
+                has_deactivation or
+                has_security_measures
+            )
+            
+            # Auto-calculate has_it_requirements
+            has_it_requirements = (
+                'has_it_requirements' in request.POST or
+                has_interface_system or
+                has_dicom or
+                has_networking or
+                has_middleware or
+                has_comm_protocol or
+                has_data_port or
+                has_upgradeable or
+                has_remote_support or
+                has_cybersecurity
+            )
             
             spec = Specification(
                 umdns_number=umdns_number if umdns_number is not None else 0,
@@ -141,8 +238,59 @@ def spec_form_page1(request, spec_id=None):
                 clinical_remarks=request.POST.get('clinical_remarks', ''),
                 accessories_remarks=request.POST.get('accessories_remarks', ''),
                 startup_consumables_remarks=request.POST.get('startup_consumables_remarks', ''),
+                # IT Requirements fields
+                has_it_requirements=has_it_requirements,
+                has_interface_system=has_interface_system,
+                interface_system=request.POST.get('interface_system', ''),
+                has_dicom=has_dicom,
+                dicom=request.POST.get('dicom', ''),
+                has_networking=has_networking,
+                networking=request.POST.get('networking', ''),
+                has_middleware=has_middleware,
+                middleware=request.POST.get('middleware', ''),
+                has_comm_protocol=has_comm_protocol,
+                comm_protocol=request.POST.get('comm_protocol', ''),
+                has_data_port=has_data_port,
+                data_port=request.POST.get('data_port', ''),
+                has_upgradeable=has_upgradeable,
+                upgradeable=request.POST.get('upgradeable', ''),
+                has_remote_support=has_remote_support,
+                remote_support=request.POST.get('remote_support', ''),
+                # Cybersecurity fields
+                has_cybersecurity=has_cybersecurity,
+                has_software_version=has_software_version,
+                software_version=request.POST.get('software_version', ''),
+                has_antivirus=has_antivirus,
+                antivirus=request.POST.get('antivirus', ''),
+                has_mds2=has_mds2,
+                mds2=request.POST.get('mds2', ''),
+                has_deactivation=has_deactivation,
+                deactivation=request.POST.get('deactivation', ''),
+                has_security_measures=has_security_measures,
+                security_measures=request.POST.get('security_measures', ''),
+                it_requirements_remarks=request.POST.get('it_requirements_remarks', ''),
                 is_draft=is_draft
             )
+
+        # Extract priority data for ALL fields (including IT Requirements)
+        field_priorities = {}
+        for key in request.POST:
+            if key.startswith('priority_'):
+                field_name = key.replace('priority_', '')
+                field_priorities[field_name] = request.POST[key]
+
+        # Log what was extracted
+        print(f"✅ Field priorities extracted: {field_priorities}")
+
+        # Check if IT priorities were captured
+        it_priorities = {k: v for k, v in field_priorities.items() if k in [
+            'interface_system', 'dicom', 'networking', 'middleware', 'comm_protocol',
+            'data_port', 'upgradeable', 'remote_support', 'software_version',
+            'antivirus', 'mds2', 'deactivation', 'security_measures'
+        ]}
+        print(f"🔍 IT Requirements priorities: {it_priorities}")
+
+        spec.field_priorities = field_priorities
         
         # Set JSON fields (parsed earlier) - THIS IS THE KEY FIX!
         spec.custom_fields = custom_fields
@@ -234,6 +382,62 @@ def spec_form_page1_edit(request, spec_id):
         spec.clinical_remarks = request.POST.get("clinical_remarks", "")
         spec.accessories_remarks = request.POST.get("accessories_remarks", "")
         spec.startup_consumables_remarks = request.POST.get("startup_consumables_remarks", "")
+
+        # IT Requirements Section - Check sub-toggles first
+        spec.has_interface_system = 'has_interface_system' in request.POST
+        spec.interface_system = request.POST.get('interface_system', '')
+        spec.has_dicom = 'has_dicom' in request.POST
+        spec.dicom = request.POST.get('dicom', '')
+        spec.has_networking = 'has_networking' in request.POST
+        spec.networking = request.POST.get('networking', '')
+        spec.has_middleware = 'has_middleware' in request.POST
+        spec.middleware = request.POST.get('middleware', '')
+        spec.has_comm_protocol = 'has_comm_protocol' in request.POST
+        spec.comm_protocol = request.POST.get('comm_protocol', '')
+        spec.has_data_port = 'has_data_port' in request.POST
+        spec.data_port = request.POST.get('data_port', '')
+        spec.has_upgradeable = 'has_upgradeable' in request.POST
+        spec.upgradeable = request.POST.get('upgradeable', '')
+        spec.has_remote_support = 'has_remote_support' in request.POST
+        spec.remote_support = request.POST.get('remote_support', '')
+
+        # Cybersecurity Subsection
+        spec.has_software_version = 'has_software_version' in request.POST
+        spec.software_version = request.POST.get('software_version', '')
+        spec.has_antivirus = 'has_antivirus' in request.POST
+        spec.antivirus = request.POST.get('antivirus', '')
+        spec.has_mds2 = 'has_mds2' in request.POST
+        spec.mds2 = request.POST.get('mds2', '')
+        spec.has_deactivation = 'has_deactivation' in request.POST
+        spec.deactivation = request.POST.get('deactivation', '')
+        spec.has_security_measures = 'has_security_measures' in request.POST
+        spec.security_measures = request.POST.get('security_measures', '')
+
+        # Auto-set has_cybersecurity if ANY cyber sub-field is enabled
+        spec.has_cybersecurity = (
+            'has_cybersecurity' in request.POST or
+            spec.has_software_version or
+            spec.has_antivirus or
+            spec.has_mds2 or
+            spec.has_deactivation or
+            spec.has_security_measures
+        )
+
+        # Auto-set has_it_requirements if ANY IT sub-field is enabled
+        spec.has_it_requirements = (
+            'has_it_requirements' in request.POST or
+            spec.has_interface_system or
+            spec.has_dicom or
+            spec.has_networking or
+            spec.has_middleware or
+            spec.has_comm_protocol or
+            spec.has_data_port or
+            spec.has_upgradeable or
+            spec.has_remote_support or
+            spec.has_cybersecurity
+        )
+
+        spec.it_requirements_remarks = request.POST.get('it_requirements_remarks', '')
         
         # Update boolean fields
         spec.has_mda = "has_mda" in request.POST
@@ -268,10 +472,19 @@ def spec_form_page1_edit(request, spec_id):
             if key.startswith('priority_'):
                 field_name = key.replace('priority_', '')
                 field_priorities[field_name] = request.POST[key]
-        
+
+        # Log what was extracted
+        print(f"✅ Field priorities extracted: {field_priorities}")
+
+        # Check if IT priorities were captured
+        it_priorities = {k: v for k, v in field_priorities.items() if k in [
+            'interface_system', 'dicom', 'networking', 'middleware', 'comm_protocol',
+            'data_port', 'upgradeable', 'remote_support', 'software_version',
+            'antivirus', 'mds2', 'deactivation', 'security_measures'
+        ]}
+        print(f"🔍 IT Requirements priorities: {it_priorities}")
+
         spec.field_priorities = field_priorities
-        print(f"✅ Field priorities: {field_priorities}")
-        
         spec.is_draft = is_draft
         
         if is_draft:
@@ -510,6 +723,53 @@ def export_spec_to_excel(request, pk):
     row = add_field("Product Demo Available", spec.product_demo_available, row)
     row = add_field("Device Dimension (W×D×H)", spec.device_dimension, row)
     row = add_field("Device Weight", spec.device_weight, row)
+
+    # IT Requirements Section
+    if spec.has_it_requirements:
+        row = add_section_header("IT Requirements", row)
+        
+        if spec.has_interface_system:
+            row = add_field("Interface with Information System", spec.interface_system, row)
+        if spec.has_dicom:
+            row = add_field("Compatibility with DICOM", spec.dicom, row)
+        if spec.has_networking:
+            row = add_field("Type of Networking/Connectivity Interface", spec.networking, row)
+        if spec.has_middleware:
+            row = add_field("Compatible Data Management System (Middleware)", spec.middleware, row)
+            if spec.has_comm_protocol:
+                row = add_field("  → Communication Protocol", spec.comm_protocol, row)
+        if spec.has_data_port:
+            row = add_field("Data Port", spec.data_port, row)
+        if spec.has_upgradeable:
+            row = add_field("System Upgradeable in Future", spec.upgradeable, row)
+        if spec.has_remote_support:
+            row = add_field("Remote Support Capability", spec.remote_support, row)
+        
+        # Cybersecurity Subsection
+        if spec.has_cybersecurity:
+            row += 1
+            ws.merge_cells(f'A{row}:B{row}')
+            subsection_cell = ws[f'A{row}']
+            subsection_cell.value = "Cybersecurity Considerations"
+            subsection_cell.font = Font(bold=True, size=10, italic=True)
+            subsection_cell.alignment = Alignment(horizontal='left', vertical='center')
+            row += 1
+            
+            if spec.has_software_version:
+                row = add_field("Installation of Current Release Software Version", spec.software_version, row)
+            if spec.has_antivirus:
+                row = add_field("Anti-malware or Anti-virus", spec.antivirus, row)
+            if spec.has_mds2:
+                row = add_field("MDS2", spec.mds2, row)
+            if spec.has_deactivation:
+                row = add_field("Deactivation of Open Communication Channels", spec.deactivation, row)
+            if spec.has_security_measures:
+                row = add_field("Confidentiality and Security Measures", spec.security_measures, row)
+        
+        if spec.it_requirements_remarks:
+            row = add_field("IT Requirements Remarks", spec.it_requirements_remarks, row)
+        
+        row += 1
     
     # Adjust column widths
     ws.column_dimensions['A'].width = 40
