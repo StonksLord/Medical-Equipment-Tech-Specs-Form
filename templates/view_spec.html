@@ -928,6 +928,38 @@
     </div>
     {% endif %}
 
+    <!-- Medical Gases Outlet Section -->
+    {% if spec.has_medical_gases %}
+    <div class="detail-section">
+      <h3 class="section-title">Medical Gases Outlet</h3>
+      
+      {% if spec.medical_gases %}
+      {% for gas in spec.medical_gases %}
+      <div class="detail-row">
+        <div class="detail-label">
+          {{ gas.name }}:
+          {% if gas.priority %}
+            <span class="priority-badge {{ gas.priority }}">
+              {{ gas.priority|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if gas.priority %}priority-{{ gas.priority }}{% endif %}">
+          {{ gas.value }}
+        </div>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      {% if spec.medical_gases_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Medical Gases Remarks:</div>
+        <div class="detail-value">{{ spec.medical_gases_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <!-- Timestamps -->
     <div class="detail-section">
       <div class="detail-row">

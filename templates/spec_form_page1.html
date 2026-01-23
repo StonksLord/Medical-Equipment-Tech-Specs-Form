@@ -838,6 +838,29 @@
         </div>
       </div>
 
+      <!-- Medical Gases Outlet Section (Optional) -->
+      <div class="form-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Medical Gases Outlet</h3>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="medicalGasesToggle" name="has_medical_gases" {% if spec and spec.has_medical_gases %}checked{% endif %}>
+            <label class="form-check-label" for="medicalGasesToggle">
+              <strong>Include Medical Gases Outlet Section</strong>
+            </label>
+          </div>
+        </div>
+
+        <div id="medicalGasesBlock" class="optional-section" {% if not spec or not spec.has_medical_gases %}style="display: none;"{% endif %}>
+          <div id="medicalGasesFieldsContainer"></div>
+          <button type="button" class="btn btn-secondary" id="addMedicalGasField">+ Add Gas Field</button>
+          
+          <div class="mt-3">
+            <label class="form-label">Medical Gases Remarks</label>
+            <textarea name="medical_gases_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.medical_gases_remarks }}{% endif %}</textarea>
+          </div>
+        </div>
+      </div>
+
       <!-- Submit Buttons Section -->
       <div class="text-center">
         <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Submit Specification</button>
@@ -907,6 +930,10 @@
     
     {% if spec.startup_consumables %}
       window.existingStartupFields = {{ spec.startup_consumables|safe }};
+    {% endif %}
+
+    {% if spec.medical_gases %}
+      window.existingMedicalGases = {{ spec.medical_gases|safe }};
     {% endif %}
   </script>
 

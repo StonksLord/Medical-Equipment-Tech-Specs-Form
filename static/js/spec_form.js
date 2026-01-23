@@ -826,6 +826,13 @@ function serializeAllDynamicFields() {
   
   const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : [];
   console.log('📦 Comparison data:', comparisonData);
+
+  const medicalGasesFields = Array.from(document.querySelectorAll('#medicalGasesFieldsContainer .custom-field-item')).map(item => ({
+    name: item.querySelector('.medical-gas-name')?.value || '',
+    value: item.querySelector('.medical-gas-value')?.value || '',
+    priority: item.querySelector('.medical-gas-priority')?.value || 'not_specified'
+  }));
+  console.log('📦 Medical Gases fields:', medicalGasesFields);
   
   return {
     customFields,
@@ -833,7 +840,8 @@ function serializeAllDynamicFields() {
     accessoriesFields,
     startupFields,
     componentsData,
-    comparisonData
+    comparisonData,
+    medicalGasesFields,
   };
 }
 
@@ -855,6 +863,7 @@ form.addEventListener('submit', function(e) {
   addHiddenInput('startup_consumables', data.startupFields);
   addHiddenInput('components_data', data.componentsData);
   addHiddenInput('comparison_table_data', data.comparisonData);
+  addHiddenInput('medical_gases', data.medicalGasesFields); 
   
   console.log('✅ All hidden inputs added, form will submit now');
 });
@@ -890,6 +899,7 @@ saveDraftBtn.addEventListener('click', function(e) {
   addHiddenInput('startup_consumables', data.startupFields);
   addHiddenInput('components_data', data.componentsData);
   addHiddenInput('comparison_table_data', data.comparisonData);
+  addHiddenInput('medical_gases', data.medicalGasesFields); 
   
   console.log('📋 Final FormData before submission:');
   const finalFormData = new FormData(form);
@@ -1350,3 +1360,128 @@ setTimeout(function() {
     }
   }
 }, 300); // Wait 300ms for all toggles to be initialized
+
+// ========================================
+// MEDICAL GASES OUTLET SECTION
+// ========================================
+
+const medicalGasesToggle = document.getElementById('medicalGasesToggle');
+const medicalGasesBlock = document.getElementById('medicalGasesBlock');
+
+if (medicalGasesToggle && medicalGasesBlock) {
+  medicalGasesToggle.addEventListener('change', function() {
+    if (this.checked) {
+      medicalGasesBlock.style.display = 'block';
+    } else {
+      medicalGasesBlock.style.display = 'none';
+    }
+  });
+}
+
+// Medical Gases Dynamic Fields
+let medicalGasFieldCounter = 0;
+const medicalGasesFieldsContainer = document.getElementById('medicalGasesFieldsContainer');
+const addMedicalGasFieldBtn = document.getElementById('addMedicalGasField');
+
+function createMedicalGasField(data = null) {
+  medicalGasFieldCounter++;
+  const fieldId = `medicalGasField_${medicalGasFieldCounter}`;
+  
+  const fieldDiv = document.createElement('div');
+  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
+  fieldDiv.id = fieldId;
+  fieldDiv.innerHTML = `
+    <div class="row align-items-start">
+      <div class="col-md-5 mb-2">
+        <label class="form-label">Gas Type <span class="text-danger">*</span></label>
+        <input type="text" class="form-control medical-gas-name" value="${data?.name || ''}" placeholder="e.g., Oxygen, Medical Air, Vacuum" required>
+      </div>
+      <div class="col-md-5 mb-2">
+        <label class="form-label">Requirements</label>
+        <textarea class="form-control medical-gas-value" rows="2" placeholder="e.g., Flow rate, pressure requirements, number of outlets">${data?.value || ''}</textarea>
+      </div>
+      <div class="col-md-2 mb-2">
+        <label class="form-label">Priority</label>
+        <select class="form-select priority-selector medical-gas-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <button type="button" class="btn btn-sm btn-danger" onclick="removeMedicalGasField('${fieldId}')">
+          🗑️ Remove
+        </button>
+      </div>
+    </div>
+  `;
+  
+  medicalGasesFieldsContainer.appendChild(fieldDiv);
+  
+  // Apply priority color coding
+  const prioritySelect = fieldDiv.querySelector('.medical-gas-priority');
+  const valueTextarea = fieldDiv.querySelector('.medical-gas-value');
+  
+  valueTextarea.setAttribute('data-field-name', `medical_gas_${medicalGasFieldCounter}`);
+  valueTextarea.classList.add('priority-field');
+  
+  applyPriorityColor(prioritySelect, valueTextarea);
+  
+  prioritySelect.addEventListener('change', function() {
+    applyPriorityColor(this, valueTextarea);
+  });
+  
+  if (!isInitialLoad) {
+    formChanged = true;
+  }
+}
+
+function removeMedicalGasField(fieldId) {
+  const field = document.getElementById(fieldId);
+  if (field) {
+    field.remove();
+    formChanged = true;
+  }
+}
+
+addMedicalGasFieldBtn.addEventListener('click', () => createMedicalGasField());
+
+// Load existing medical gases fields
+if (window.existingMedicalGases && window.existingMedicalGases.length > 0) {
+  window.existingMedicalGases.forEach(field => {
+    createMedicalGasField(field);
+  });
+}
+
+// Make function available globally
+window.removeMedicalGasField = removeMedicalGasField;
+
+// ========================================
+// AUTO-EXPAND MEDICAL GASES ON EDIT
+// ========================================
+
+// Update the auto-expand setTimeout to include Medical Gases
+setTimeout(function() {
+  console.log('🔍 Checking Medical Gases section...');
+  
+  // Check if any medical gas fields exist
+  const hasMedicalGasFields = 
+    window.existingMedicalGases && 
+    window.existingMedicalGases.length > 0;
+
+  console.log('  hasMedicalGasFields:', hasMedicalGasFields);
+
+  // If any medical gas fields exist, automatically expand the section
+  if (hasMedicalGasFields) {
+    const gasToggle = document.getElementById('medicalGasesToggle');
+    const gasBlock = document.getElementById('medicalGasesBlock');
+    
+    if (gasToggle && gasBlock) {
+      console.log('✅ Auto-expanding Medical Gases section (fields detected)');
+      gasToggle.checked = true;
+      gasBlock.style.display = 'block';
+    }
+  }
+}, 300);
