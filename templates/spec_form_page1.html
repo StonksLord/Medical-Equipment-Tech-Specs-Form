@@ -332,7 +332,7 @@
               <option value="required" {% if spec.field_priorities.cleaning_instruction == 'required' %}selected{% endif %}>Required</option>
             </select>
           </div>
-          <input name="cleaning_instruction" class="form-control priority-field" data-field-name="cleaning_instruction" rows="3">{% if spec %}{{ spec.cleaning_instruction }}{%else %} Bidder to provide{% endif %}</textarea>
+          <input name="cleaning_instruction" class="form-control priority-field" data-field-name="cleaning_instruction" rows="3" value="{% if spec %}{{ spec.cleaning_instruction }}{% else %} Bidder to provide{% endif %}">
         </div>
 
         <div class="mb-3">
@@ -344,7 +344,7 @@
               <option value="required" {% if spec.field_priorities.product_demo_available == 'required' %}selected{% endif %}>Required</option>
             </select>
           </div>
-          <input type="text" name="product_demo_available" class="form-control priority-field" data-field-name="product_demo_available" value="{% if spec %}{{ spec.product_demo_available }}{% endif %}">
+          <input type="text" name="product_demo_available" class="form-control priority-field" data-field-name="product_demo_available" value="{% if spec %}{{ spec.product_demo_available }}{% else %}Required. Bidder to specify notice period (days){% endif %}">
         </div>
         </div>
       </div>
