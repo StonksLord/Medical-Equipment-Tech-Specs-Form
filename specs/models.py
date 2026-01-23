@@ -1,4 +1,5 @@
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 class Specification(models.Model):
     # Before First Section
@@ -60,6 +61,8 @@ class Specification(models.Model):
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    history = HistoricalRecords()
     
     class Meta:
         ordering = ['-updated_at']
