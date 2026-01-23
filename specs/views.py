@@ -41,6 +41,7 @@ def spec_form_page1(request, spec_id=None):
             accessories_required = json.loads(request.POST.get('accessories_required', '[]'))
             startup_consumables = json.loads(request.POST.get('startup_consumables', '[]'))
             components = json.loads(request.POST.get('components_data', '[]'))
+            medical_gases = json.loads(request.POST.get('medical_gases', '[]')) 
             
             # Parse comparison table data
             comparison_data_raw = request.POST.get('comparison_table_data', '{}')
@@ -155,6 +156,13 @@ def spec_form_page1(request, spec_id=None):
             )
             
             spec.ai_capabilities_remarks = request.POST.get('ai_capabilities_remarks', '')
+
+            # Medical Gases Outlet Section
+            spec.has_medical_gases = (
+                'has_medical_gases' in request.POST or
+                len(medical_gases) > 0
+            )
+            spec.medical_gases_remarks = request.POST.get('medical_gases_remarks', '')
             
             # Update boolean fields
             spec.has_mda = request.POST.get('has_mda') == 'on'
@@ -242,6 +250,12 @@ def spec_form_page1(request, spec_id=None):
                 has_ai_risk_classification or
                 has_ai_embedded
             )
+
+            # Auto-calculate has_medical_gases
+            has_medical_gases = (
+                'has_medical_gases' in request.POST or
+                len(medical_gases) > 0
+            )
             
             spec = Specification(
                 umdns_number=umdns_number if umdns_number is not None else 0,
@@ -321,6 +335,10 @@ def spec_form_page1(request, spec_id=None):
                 has_ai_embedded=has_ai_embedded,
                 ai_embedded=request.POST.get('ai_embedded', ''),
                 ai_capabilities_remarks=request.POST.get('ai_capabilities_remarks', ''),
+                # Medical Gases fields
+                has_medical_gases=has_medical_gases,
+                medical_gases_remarks=request.POST.get('medical_gases_remarks', ''),
+                # Draft
                 is_draft=is_draft
             )
 
@@ -351,6 +369,7 @@ def spec_form_page1(request, spec_id=None):
         spec.startup_consumables = startup_consumables
         spec.components = components
         spec.comparison_table_data = comparison_table_data
+        spec.medical_gases = medical_gases 
         
         # Update draft timestamp if saving as draft
         if is_draft:
@@ -400,6 +419,7 @@ def spec_form_page1_edit(request, spec_id):
             accessories_required = json.loads(request.POST.get('accessories_required', '[]'))
             startup_consumables = json.loads(request.POST.get('startup_consumables', '[]'))
             components = json.loads(request.POST.get('components_data', '[]'))
+            medical_gases = json.loads(request.POST.get('medical_gases', '[]')) 
             
             # Parse comparison table data
             comparison_data_raw = request.POST.get('comparison_table_data', '{}')
@@ -514,6 +534,14 @@ def spec_form_page1_edit(request, spec_id):
         )
         
         spec.ai_capabilities_remarks = request.POST.get('ai_capabilities_remarks', '')
+
+        # Medical Gases Outlet Section
+        spec.has_medical_gases = (
+            'has_medical_gases' in request.POST or
+            len(medical_gases) > 0
+        )
+        spec.medical_gases_remarks = request.POST.get('medical_gases_remarks', '')
+        
         
         # Update boolean fields
         spec.has_mda = "has_mda" in request.POST
@@ -536,6 +564,8 @@ def spec_form_page1_edit(request, spec_id):
         spec.startup_consumables = startup_consumables
         spec.components = components
         spec.comparison_table_data = comparison_data
+        spec.medical_gases = medical_gases
+        
         spec.is_draft = is_draft
         
         if is_draft:
@@ -737,7 +767,7 @@ def export_spec_to_excel(request, pk):
         for component in spec.components:
             # Main Component
             component_name = component.get('name', 'Unnamed Component')
-            row = add_field(f" {component_name}", "", row)
+            row = add_field(f"📦 {component_name}", "", row)
             
             # Component's own specifications
             if component.get('specifications'):
@@ -750,27 +780,27 @@ def export_spec_to_excel(request, pk):
             if component.get('subcomponents'):
                 for subcomp in component['subcomponents']:
                     subcomp_name = subcomp.get('name', 'Unnamed Sub-component')
-                    row = add_field(f"    {subcomp_name}", "", row)
+                    row = add_field(f"    ➤ {subcomp_name}", "", row)
                     
                     # Sub-component's specifications
                     if subcomp.get('specifications'):
                         for sub_spec in subcomp['specifications']:
                             sub_spec_name = sub_spec.get('name', '')
                             sub_spec_value = sub_spec.get('value', '')
-                            row = add_field(f"    • {sub_spec_name}", sub_spec_value, row)
+                            row = add_field(f"      • {sub_spec_name}", sub_spec_value, row)
                     
                     # Sub-sub-components
                     if subcomp.get('subsubcomponents'):
                         for subsubcomp in subcomp['subsubcomponents']:
                             subsubcomp_name = subsubcomp.get('name', 'Unnamed Sub-sub-component')
-                            row = add_field(f"       {subsubcomp_name}", "", row)
+                            row = add_field(f"        ➤ {subsubcomp_name}", "", row)
                             
                             # Sub-sub-component's specifications
                             if subsubcomp.get('specifications'):
                                 for subsub_spec in subsubcomp['specifications']:
                                     subsub_spec_name = subsub_spec.get('name', '')
                                     subsub_spec_value = subsub_spec.get('value', '')
-                                    row = add_field(f"      • {subsub_spec_name}", subsub_spec_value, row)
+                                    row = add_field(f"          • {subsub_spec_name}", subsub_spec_value, row)
             
             # Add spacing between main components
             row += 1
@@ -799,6 +829,7 @@ def export_spec_to_excel(request, pk):
     row = add_field("Product Demo Available", spec.product_demo_available, row)
     row = add_field("Device Dimension (W×D×H)", spec.device_dimension, row)
     row = add_field("Device Weight", spec.device_weight, row)
+    row += 1
 
     # IT Requirements Section
     if spec.has_it_requirements:
@@ -836,7 +867,7 @@ def export_spec_to_excel(request, pk):
             if spec.has_antivirus:
                 row = add_field("Anti-malware or Anti-virus", spec.antivirus, row)
             if spec.has_mds2:
-                row = add_field("MDS2", spec.mds2, row)
+                row = add_field("MDS2 (Manufacturer Disclosure Statement)", spec.mds2, row)
             if spec.has_deactivation:
                 row = add_field("Deactivation of Open Communication Channels", spec.deactivation, row)
             if spec.has_security_measures:
@@ -844,6 +875,41 @@ def export_spec_to_excel(request, pk):
         
         if spec.it_requirements_remarks:
             row = add_field("IT Requirements Remarks", spec.it_requirements_remarks, row)
+        
+        row += 1
+    
+    # AI Capabilities Section
+    if spec.has_ai_capabilities:
+        row = add_section_header("Artificial Intelligence (AI) Capabilities", row)
+        
+        if spec.has_ai_capability_field:
+            row = add_field("Does the equipment include any AI Capability?", spec.ai_capability_field, row)
+        if spec.has_ai_intended_use:
+            row = add_field("What is the AI capability intended to assist with?", spec.ai_intended_use, row)
+        if spec.has_ai_patient_impact:
+            row = add_field("Does the AI Capability have High or Low impact on Patient Care?", spec.ai_patient_impact, row)
+        if spec.has_ai_risk_classification:
+            row = add_field("Is this equipment classified as high-risk or low-risk?", spec.ai_risk_classification, row)
+        if spec.has_ai_embedded:
+            row = add_field("Are AI capabilities embedded or require third party applications?", spec.ai_embedded, row)
+        
+        if spec.ai_capabilities_remarks:
+            row = add_field("AI Capabilities Remarks", spec.ai_capabilities_remarks, row)
+        
+        row += 1
+    
+    # Medical Gases Outlet Section
+    if spec.has_medical_gases:
+        row = add_section_header("Medical Gases Outlet", row)
+        
+        if spec.medical_gases:
+            for gas in spec.medical_gases:
+                gas_name = gas.get('name', 'Gas Type')
+                gas_value = gas.get('value', '')
+                row = add_field(gas_name, gas_value, row)
+        
+        if spec.medical_gases_remarks:
+            row = add_field("Medical Gases Remarks", spec.medical_gases_remarks, row)
         
         row += 1
     
