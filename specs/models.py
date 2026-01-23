@@ -110,7 +110,11 @@ class Specification(models.Model):
     ai_embedded = models.TextField(blank=True, null=True)
     
     ai_capabilities_remarks = models.TextField(blank=True, null=True)
-    
+
+    # Medical Gases Outlet Section
+    has_medical_gases = models.BooleanField(default=False)
+    medical_gases = models.JSONField(default=list, blank=True, null=True)
+    medical_gases_remarks = models.TextField(blank=True, null=True)
 
     history = HistoricalRecords()
     
