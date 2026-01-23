@@ -524,3 +524,38 @@ def export_spec_to_excel(request, pk):
     
     wb.save(response)
     return response
+
+def spec_history(request, pk):
+    """Display version history for a specification"""
+    spec = get_object_or_404(Specification, pk=pk)
+    history = spec.history.all()
+    
+    return render(request, 'spec_history.html', {
+        'spec': spec,
+        'history': history
+    })
+
+def view_version(request, pk, history_id):
+    """View a specific historical version"""
+    spec = get_object_or_404(Specification, pk=pk)
+    historical_spec = spec.history.get(history_id=history_id)
+    
+    return render(request, 'view_spec.html', {
+        'spec': historical_spec,
+        'is_historical': True,
+        'history_date': historical_spec.history_date
+    })
+
+def restore_version(request, pk, history_id):
+    """Restore a specific historical version"""
+    if request.method == 'POST':
+        spec = get_object_or_404(Specification, pk=pk)
+        old_version = spec.history.get(history_id=history_id)
+        
+        # Restore all fields from old version
+        old_version.instance.save()
+        
+        messages.success(request, f'✓ Restored version from {old_version.history_date.strftime("%B %d, %Y at %H:%M")}')
+        return redirect('view_spec', pk=spec.pk)
+    
+    return redirect('spec_history', pk=pk)
