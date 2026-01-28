@@ -266,3 +266,41 @@ body {
   padding-left: 1rem;
   border-left: 2px solid #dee2e6;
 }
+
+/* ========================================
+   DRAG AND DROP STYLES
+   ======================================== */
+
+.drag-handle {
+  cursor: grab;
+  user-select: none;
+  line-height: 1;
+  padding: 5px;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.sortable-ghost {
+  opacity: 0.4;
+  background-color: #f0f0f0;
+  border: 2px dashed #0d6efd !important;
+}
+
+.sortable-chosen {
+  background-color: #e3f2fd;
+}
+
+.sortable-drag {
+  opacity: 0.8;
+  transform: rotate(2deg);
+}
+
+.custom-field-item {
+  transition: background-color 0.2s ease;
+}
+
+.custom-field-item:hover .drag-handle {
+  color: #0d6efd;
+}

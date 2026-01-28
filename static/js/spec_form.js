@@ -116,29 +116,38 @@ function createCustomField(data = null) {
   
   const fieldHtml = `
     <div class="custom-field-item mb-3 p-3 border rounded" id="${fieldId}">
-      <div class="row align-items-start">
-        <div class="col-md-5 mb-2">
-          <label class="form-label">Field Name</label>
-          <input type="text" class="form-control custom-field-name" value="${data?.name || ''}">
+      <div class="d-flex align-items-start">
+        <!-- Drag Handle -->
+        <div class="drag-handle me-2" style="cursor: move; font-size: 1.5rem; color: #6c757d;">
+          ⋮⋮
         </div>
-        <div class="col-md-5 mb-2">
-          <label class="form-label">Requirement</label>
-          <input type="text" class="form-control custom-field-value" value="${data?.value || ''}">
-        </div>
-        <div class="col-md-2 mb-2">
-          <label class="form-label">Priority</label>
-          <select class="form-select priority-selector custom-field-priority">
-            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
-            <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-            <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
-          </select>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-12">
-          <button type="button" class="btn btn-sm btn-danger" onclick="removeCustomField('${fieldId}')">
-            🗑️ Remove
-          </button>
+        
+        <div class="flex-grow-1">
+          <div class="row align-items-start">
+            <div class="col-md-5 mb-2">
+              <label class="form-label">Field Name</label>
+              <input type="text" class="form-control custom-field-name" value="${data?.name || ''}">
+            </div>
+            <div class="col-md-5 mb-2">
+              <label class="form-label">Requirement</label>
+              <input type="text" class="form-control custom-field-value" value="${data?.value || ''}">
+            </div>
+            <div class="col-md-2 mb-2">
+              <label class="form-label">Priority</label>
+              <select class="form-select priority-selector custom-field-priority">
+                <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+                <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+                <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <button type="button" class="btn btn-sm btn-danger" onclick="removeCustomField('${fieldId}')">
+                🗑️ Remove
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -146,26 +155,23 @@ function createCustomField(data = null) {
   
   customFieldsContainer.insertAdjacentHTML('beforeend', fieldHtml);
   
-  // Apply priority color coding to the newly added field
+  // Apply priority color coding
   const newField = document.getElementById(fieldId);
   const prioritySelect = newField.querySelector('.custom-field-priority');
   const valueInput = newField.querySelector('.custom-field-value');
   
-  // Add data-field-name for color coding
   valueInput.setAttribute('data-field-name', `custom_field_${customFieldCounter}`);
   valueInput.classList.add('priority-field');
   
-  // Apply initial color
   applyPriorityColor(prioritySelect, valueInput);
   
-  // Add change listener
   prioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, valueInput);
   });
   
   if (!isInitialLoad) {
-  formChanged = true;
-}
+    formChanged = true;
+  }
 }
 
 function removeCustomField(fieldId) {
@@ -207,29 +213,38 @@ function createClinicalField(data = null) {
   fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Application/Procedure Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control clinical-field-name" value="${data?.name || ''}" required>
+    <div class="d-flex align-items-start">
+      <!-- Drag Handle -->
+      <div class="drag-handle me-2" style="cursor: move; font-size: 1.5rem; color: #6c757d;">
+        ⋮⋮
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirement</label>
-        <textarea class="form-control clinical-field-value" rows="2">${data?.value || ''}</textarea>
-      </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector clinical-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeClinicalField('${fieldId}')">
-          🗑️ Remove
-        </button>
+      
+      <div class="flex-grow-1">
+        <div class="row align-items-start">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Application/Procedure Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control clinical-field-name" value="${data?.name || ''}" required>
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Requirement</label>
+            <textarea class="form-control clinical-field-value" rows="2">${data?.value || ''}</textarea>
+          </div>
+          <div class="col-md-2 mb-2">
+            <label class="form-label">Priority</label>
+            <select class="form-select priority-selector clinical-field-priority">
+              <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+              <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+              <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeClinicalField('${fieldId}')">
+              🗑️ Remove
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -284,29 +299,38 @@ function createAccessoriesField(data = null) {
   fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Clinical Application <span class="text-danger">*</span></label>
-        <input type="text" class="form-control accessories-field-name" value="${data?.name || ''}" required>
+    <div class="d-flex align-items-start">
+      <!-- Drag Handle -->
+      <div class="drag-handle me-2" style="cursor: move; font-size: 1.5rem; color: #6c757d;">
+        ⋮⋮
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirements</label>
-        <textarea class="form-control accessories-field-value" rows="2">${data?.value || ''}</textarea>
-      </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector accessories-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeAccessoriesField('${fieldId}')">
-          🗑️ Remove
-        </button>
+      
+      <div class="flex-grow-1">
+        <div class="row align-items-start">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Clinical Application <span class="text-danger">*</span></label>
+            <input type="text" class="form-control accessories-field-name" value="${data?.name || ''}" required>
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Requirements</label>
+            <textarea class="form-control accessories-field-value" rows="2">${data?.value || ''}</textarea>
+          </div>
+          <div class="col-md-2 mb-2">
+            <label class="form-label">Priority</label>
+            <select class="form-select priority-selector accessories-field-priority">
+              <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+              <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+              <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeAccessoriesField('${fieldId}')">
+              🗑️ Remove
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -327,8 +351,8 @@ function createAccessoriesField(data = null) {
   });
   
   if (!isInitialLoad) {
-  formChanged = true;
-}
+    formChanged = true;
+  }
 }
 
 function removeAccessoriesField(fieldId) {
@@ -359,29 +383,38 @@ function createStartupField(data = null) {
   fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Consumable Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control startup-field-name" value="${data?.name || ''}" required>
+    <div class="d-flex align-items-start">
+      <!-- Drag Handle -->
+      <div class="drag-handle me-2" style="cursor: move; font-size: 1.5rem; color: #6c757d;">
+        ⋮⋮
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirements/label>
-        <textarea class="form-control startup-field-value" rows="2">${data?.value || ''}</textarea>
-      </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector startup-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeStartupField('${fieldId}')">
-          🗑️ Remove
-        </button>
+      
+      <div class="flex-grow-1">
+        <div class="row align-items-start">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Consumable Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control startup-field-name" value="${data?.name || ''}" required>
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Requirements</label>
+            <textarea class="form-control startup-field-value" rows="2">${data?.value || ''}</textarea>
+          </div>
+          <div class="col-md-2 mb-2">
+            <label class="form-label">Priority</label>
+            <select class="form-select priority-selector startup-field-priority">
+              <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+              <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+              <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeStartupField('${fieldId}')">
+              🗑️ Remove
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -402,8 +435,8 @@ function createStartupField(data = null) {
   });
   
   if (!isInitialLoad) {
-  formChanged = true;
-}
+    formChanged = true;
+  }
 }
 
 function removeStartupField(fieldId) {
@@ -437,7 +470,13 @@ function addMainComponent() {
   componentDiv.id = compId;
   componentDiv.innerHTML = `
     <div class="component-header">
-      <span class="component-title">Main Component ${componentIdCounter}</span>
+      <div class="d-flex align-items-center">
+        <!-- Drag Handle -->
+        <div class="drag-handle me-2" style="cursor: move; font-size: 1.2rem; color: #6c757d;">
+          ⋮⋮
+        </div>
+        <span class="component-title">Main Component ${componentIdCounter}</span>
+      </div>
       <button type="button" class="btn btn-danger btn-sm" onclick="removeComponent('${compId}')">
         Remove Component
       </button>
@@ -482,6 +521,19 @@ function addMainComponent() {
   
   container.appendChild(componentDiv);
   
+  // Initialize Sortable for this component's subcomponents container
+  const subcompContainer = componentDiv.querySelector('.subcomponents-container');
+  new Sortable(subcompContainer, {
+    animation: 150,
+    handle: '.subcomponent-drag-handle',
+    ghostClass: 'sortable-ghost',
+    group: 'subcomponents',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Subcomponent moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+  
   // Apply priority color coding
   const nameInput = componentDiv.querySelector('.component-name');
   const descTextarea = componentDiv.querySelector('.component-description');
@@ -509,7 +561,13 @@ function addSubcomponent(parentId) {
   subcompDiv.id = subcompId;
   subcompDiv.innerHTML = `
     <div class="subcomponent-header">
-      <span class="subcomponent-title">Subcomponent</span>
+      <div class="d-flex align-items-center">
+        <!-- Drag Handle for Subcomponents -->
+        <div class="drag-handle subcomponent-drag-handle me-2" style="cursor: move; font-size: 1rem; color: #6c757d;">
+          ⋮⋮
+        </div>
+        <span class="subcomponent-title">Subcomponent</span>
+      </div>
       <button type="button" class="btn btn-danger btn-sm" onclick="removeComponent('${subcompId}')">
         Remove
       </button>
@@ -554,6 +612,19 @@ function addSubcomponent(parentId) {
   
   container.appendChild(subcompDiv);
   
+  // Initialize Sortable for this subcomponent's sub-subcomponents container
+  const subsubcompContainer = subcompDiv.querySelector('.sub-subcomponents-container');
+  new Sortable(subsubcompContainer, {
+    animation: 150,
+    handle: '.subsubcomponent-drag-handle',
+    ghostClass: 'sortable-ghost',
+    group: 'subsubcomponents',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Sub-subcomponent moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+  
   // Apply priority color coding
   const nameInput = subcompDiv.querySelector('.subcomponent-name');
   const descTextarea = subcompDiv.querySelector('.subcomponent-description');
@@ -581,7 +652,13 @@ function addSubSubcomponent(parentId) {
   subsubcompDiv.id = subsubcompId;
   subsubcompDiv.innerHTML = `
     <div class="sub-subcomponent-header">
-      <span class="sub-subcomponent-title">Sub-subcomponent</span>
+      <div class="d-flex align-items-center">
+        <!-- Drag Handle for Sub-subcomponents -->
+        <div class="drag-handle subsubcomponent-drag-handle me-2" style="cursor: move; font-size: 0.9rem; color: #6c757d;">
+          ⋮⋮
+        </div>
+        <span class="sub-subcomponent-title">Sub-subcomponent</span>
+      </div>
       <button type="button" class="btn btn-danger btn-sm btn-sm" onclick="removeComponent('${subsubcompId}')">
         Remove
       </button>
@@ -1391,29 +1468,38 @@ function createMedicalGasField(data = null) {
   fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Gas Type <span class="text-danger">*</span></label>
-        <input type="text" class="form-control medical-gas-name" value="${data?.name || ''}" placeholder="e.g., Oxygen, Medical Air, Vacuum" required>
+    <div class="d-flex align-items-start">
+      <!-- Drag Handle -->
+      <div class="drag-handle me-2" style="cursor: move; font-size: 1.5rem; color: #6c757d;">
+        ⋮⋮
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirements</label>
-        <textarea class="form-control medical-gas-value" rows="2" placeholder="e.g., Flow rate, pressure requirements, number of outlets">${data?.value || ''}</textarea>
-      </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector medical-gas-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
-        </select>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeMedicalGasField('${fieldId}')">
-          🗑️ Remove
-        </button>
+      
+      <div class="flex-grow-1">
+        <div class="row align-items-start">
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Gas Type <span class="text-danger">*</span></label>
+            <input type="text" class="form-control medical-gas-name" value="${data?.name || ''}" placeholder="e.g., Oxygen, Medical Air, Vacuum" required>
+          </div>
+          <div class="col-md-5 mb-2">
+            <label class="form-label">Requirements</label>
+            <textarea class="form-control medical-gas-value" rows="2" placeholder="e.g., Flow rate, pressure requirements, number of outlets">${data?.value || ''}</textarea>
+          </div>
+          <div class="col-md-2 mb-2">
+            <label class="form-label">Priority</label>
+            <select class="form-select priority-selector medical-gas-priority">
+              <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+              <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+              <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeMedicalGasField('${fieldId}')">
+              🗑️ Remove
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -1485,3 +1571,88 @@ setTimeout(function() {
     }
   }
 }, 300);
+
+// ========================================
+// DRAG AND DROP FUNCTIONALITY
+// ========================================
+
+// Initialize Sortable for Custom Fields
+if (customFieldsContainer) {
+  new Sortable(customFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    chosenClass: 'sortable-chosen',
+    dragClass: 'sortable-drag',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Custom field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Clinical Fields
+if (clinicalFieldsContainer) {
+  new Sortable(clinicalFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Clinical field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Accessories Fields
+if (accessoriesFieldsContainer) {
+  new Sortable(accessoriesFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Accessory field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Startup Consumables
+if (startupFieldsContainer) {
+  new Sortable(startupFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Startup consumable moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Medical Gases
+if (medicalGasesFieldsContainer) {
+  new Sortable(medicalGasesFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Medical gas field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Components (Main Components only)
+const componentsContainer = document.getElementById('componentsContainer');
+if (componentsContainer) {
+  new Sortable(componentsContainer, {
+    animation: 150,
+    handle: '.component-header',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`📦 Component moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
