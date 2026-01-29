@@ -165,6 +165,7 @@ class Specification(models.Model):
     # Medical Equipment Electrical Requirements Section (REQUIRED SECTION)
     
     # Electrical Requirement Selection (Radio - Either 230V OR 400V)
+    has_electrical_requirement = models.BooleanField(default=False)
     electrical_requirement_type = models.CharField(
         max_length=10,
         choices=[('230V', '230V Single-phase'), ('400V', '400V Three-phase')],
