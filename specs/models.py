@@ -162,6 +162,147 @@ class Specification(models.Model):
     
     room_requirements_remarks = models.TextField(blank=True, null=True)
 
+    # Medical Equipment Electrical Requirements Section (REQUIRED SECTION)
+    
+    # Electrical Requirement Selection (Radio - Either 230V OR 400V)
+    electrical_requirement_type = models.CharField(
+        max_length=10,
+        choices=[('230V', '230V Single-phase'), ('400V', '400V Three-phase')],
+        default='230V',
+        blank=True,
+        null=True
+    )
+    electrical_requirement_amp = models.CharField(max_length=255, blank=True, null=True)
+    
+    # Sub-components of Electrical Requirement (apply to whichever type is selected)
+    has_power_plug = models.BooleanField(default=False)
+    power_plug = models.TextField(blank=True, null=True)
+    
+    has_power_cord = models.BooleanField(default=False)
+    power_cord = models.TextField(blank=True, null=True)
+    
+    power_consumption = models.TextField(blank=True, null=True)  # Required field
+    
+    has_fuse_holder = models.BooleanField(default=False)
+    fuse_holder = models.TextField(blank=True, null=True)
+    
+    has_transient_protection = models.BooleanField(default=False)
+    transient_protection = models.TextField(blank=True, null=True)
+    
+    has_circuit_breaker = models.BooleanField(default=False)
+    circuit_breaker = models.TextField(blank=True, null=True)
+    
+    has_distribution_box = models.BooleanField(default=False)
+    distribution_box = models.TextField(blank=True, null=True)
+    
+    # Internal Battery
+    has_internal_battery = models.BooleanField(default=False)
+    internal_battery = models.TextField(blank=True, null=True)
+    has_internal_battery_type = models.BooleanField(default=False)
+    internal_battery_type = models.TextField(blank=True, null=True)
+    has_internal_battery_operating_time = models.BooleanField(default=False)
+    internal_battery_operating_time = models.TextField(blank=True, null=True)
+    has_internal_battery_recharging_time = models.BooleanField(default=False)
+    internal_battery_recharging_time = models.TextField(blank=True, null=True)
+    has_internal_battery_indicator = models.BooleanField(default=False)
+    internal_battery_indicator = models.TextField(blank=True, null=True)
+    
+    # External Battery
+    has_external_battery = models.BooleanField(default=False)
+    external_battery = models.TextField(blank=True, null=True)
+    has_external_battery_type = models.BooleanField(default=False)
+    external_battery_type = models.TextField(blank=True, null=True)
+    has_external_battery_operating_time = models.BooleanField(default=False)
+    external_battery_operating_time = models.TextField(blank=True, null=True)
+    has_external_battery_recharging_time = models.BooleanField(default=False)
+    external_battery_recharging_time = models.TextField(blank=True, null=True)
+    has_external_battery_indicator = models.BooleanField(default=False)
+    external_battery_indicator = models.TextField(blank=True, null=True)
+    
+    # UPS System
+    has_ups_system = models.BooleanField(default=False)
+    ups_system = models.TextField(blank=True, null=True)
+    has_ups_coverage = models.BooleanField(default=False)
+    ups_coverage = models.TextField(blank=True, null=True)
+    has_ups_power_rating = models.BooleanField(default=False)
+    ups_power_rating = models.TextField(blank=True, null=True)
+    has_ups_iec_62040 = models.BooleanField(default=False)
+    ups_iec_62040 = models.TextField(blank=True, null=True)
+    
+    # Compliance Certificates (Optional Toggles)
+    has_iec_61010 = models.BooleanField(default=False)
+    iec_61010 = models.TextField(blank=True, null=True)
+    
+    has_iso_nsf = models.BooleanField(default=False)
+    iso_nsf = models.TextField(blank=True, null=True)
+    
+    has_iec_61326 = models.BooleanField(default=False)
+    iec_61326 = models.TextField(blank=True, null=True)
+    
+    has_iec_60601 = models.BooleanField(default=False)
+    iec_60601 = models.TextField(blank=True, null=True)
+    
+    has_iec_60529 = models.BooleanField(default=False)
+    iec_60529 = models.TextField(blank=True, null=True)
+    
+    # Required Fields (No Toggles)
+    energy_efficiency_cert = models.TextField(blank=True, null=True)
+    safety_alerts = models.TextField(blank=True, null=True)
+    
+    electrical_requirements_remarks = models.TextField(blank=True, null=True)
+
+    # DELIVERY, INSTALLATION & ACCEPTANCE SECTION (REQUIRED SECTION)
+    
+    # Installation/Site Requirements (Optional Toggle)
+    has_installation_site_requirements = models.BooleanField(default=False)
+    installation_site_requirements = models.TextField(blank=True, null=True)
+    
+    # Site Readiness Inspection (Optional Toggle)
+    has_site_readiness_inspection = models.BooleanField(default=False)
+    site_readiness_inspection = models.TextField(blank=True, null=True)
+    
+    # Pre-Installation Commencement (Optional Toggle with sub-components)
+    has_pre_installation_commencement = models.BooleanField(default=False)
+    pre_installation_commencement = models.TextField(blank=True, null=True)
+    
+    # Sub-components of Pre-Installation Commencement
+    has_floor_trunking_cabling = models.BooleanField(default=False)
+    floor_trunking_cabling = models.TextField(blank=True, null=True)
+    
+    has_backfilling_screeding = models.BooleanField(default=False)
+    backfilling_screeding = models.TextField(blank=True, null=True)
+    
+    # Pre-Installation Completion Inspection (Optional Toggle)
+    has_pre_installation_inspection = models.BooleanField(default=False)
+    pre_installation_inspection = models.TextField(blank=True, null=True)
+    
+    # Delivery Commencement (Required - 2 fields)
+    delivery_commencement_arrangement = models.TextField(blank=True, null=True)
+    delivery_commencement_confirmation = models.TextField(blank=True, null=True)
+    
+    # Delivery Lead Time (Required)
+    delivery_lead_time = models.TextField(blank=True, null=True)
+    
+    # Installation Costs (Required - 3 fields)
+    installation_costs_bidder_responsibility = models.TextField(blank=True, null=True)
+    installation_costs_site_inspection = models.TextField(blank=True, null=True)
+    installation_costs_no_extra_claims = models.TextField(blank=True, null=True)
+    
+    # Acceptance, Testing & Commissioning (Required - 2 fields)
+    acceptance_testing_performance = models.TextField(blank=True, null=True)
+    acceptance_testing_procedures = models.TextField(blank=True, null=True)
+    
+    # Warranty Duration (Required - 3 fields)
+    warranty_duration_coverage = models.TextField(blank=True, null=True)
+    warranty_preventive_maintenance = models.TextField(blank=True, null=True)
+    warranty_model_updates = models.TextField(blank=True, null=True)
+    
+    # After Sales Support (Required)
+    after_sales_support = models.TextField(blank=True, null=True)
+    
+    # Delivery & Installation Remarks
+    delivery_installation_remarks = models.TextField(blank=True, null=True)
+
     history = HistoricalRecords()
     
     class Meta:
