@@ -861,6 +861,304 @@
         </div>
       </div>
 
+      <!-- Room Requirements Section (Optional) -->
+      <div class="form-section">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title mb-0">Room Requirements</h3>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="roomRequirementsToggle" name="has_room_requirements" {% if spec and spec.has_room_requirements %}checked{% endif %}>
+            <label class="form-check-label" for="roomRequirementsToggle">
+              <strong>Include Room Requirements Section</strong>
+            </label>
+          </div>
+        </div>
+
+        <div id="roomRequirementsBlock" class="optional-section" {% if not spec or not spec.has_room_requirements %}style="display: none;"{% endif %}>
+          
+          <!-- Shop Drawing -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="shopDrawingToggle" name="has_shop_drawing" {% if spec and spec.has_shop_drawing %}checked{% endif %}>
+              <label class="form-check-label" for="shopDrawingToggle">
+                <strong>Shop Drawing</strong>
+              </label>
+            </div>
+            <div id="shopDrawingBlock" class="optional-field" {% if spec and spec.has_shop_drawing %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Shop Drawing</label>
+                <select name="priority_shop_drawing" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.shop_drawing == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.shop_drawing == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.shop_drawing == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="shop_drawing" id="shopDrawingInput" class="form-control priority-field" data-field-name="shop_drawing" rows="3">{% if spec %}{{ spec.shop_drawing }}{% else %}Bidder to provide Shop Drawing in AutoCAD and PDF format for the proposed model. Shop Drawing must be in accordance with finalised room drawing attached to the Tender Document. Shop Drawing must clearly indicate installation and room requirement to support successful installation of the equipment in its final location.{% endif %}</textarea>
+            </div>
+          </div>
+
+          <!-- PE Certification -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="peCertificationToggle" name="has_pe_certification" {% if spec and spec.has_pe_certification %}checked{% endif %}>
+              <label class="form-check-label" for="peCertificationToggle">
+                <strong>PE Certification for floor/ceiling loading (if applicable)</strong>
+              </label>
+            </div>
+            <div id="peCertificationBlock" class="optional-field" {% if spec and spec.has_pe_certification %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">PE Certification</label>
+                <select name="priority_pe_certification" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.pe_certification == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.pe_certification == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.pe_certification == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="pe_certification" id="peCertificationInput" class="form-control priority-field" data-field-name="pe_certification" rows="2">{% if spec %}{{ spec.pe_certification }}{% else %}To ensure PE Certification is obtained for floor/ceiling loading. Structural drawing for existing beam layout is attached for information{% endif %}</textarea>
+            </div>
+          </div>
+
+          <!-- Unistruct -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="unistructToggle" name="has_unistruct" {% if spec and spec.has_unistruct %}checked{% endif %}>
+              <label class="form-check-label" for="unistructToggle">
+                <strong>Unistruct (ceiling-beam support) and Pendant Bracket</strong>
+              </label>
+            </div>
+            <div id="unistructBlock" class="optional-field" {% if spec and spec.has_unistruct %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Unistruct and Pendant Bracket</label>
+                <select name="priority_unistruct" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.unistruct == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.unistruct == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.unistruct == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="unistruct" id="unistructInput" class="form-control priority-field" data-field-name="unistruct" rows="2">{% if spec %}{{ spec.unistruct }}{% else %}In the event the distance/height from the false ceiling to the concrete beam is more than 1.5m, the Bidder is required to provide additional bracket or unistruct installation at no extra costs to EGH.{% endif %}</textarea>
+            </div>
+          </div>
+
+          <!-- Assessment of builder work requirement -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="builderWorkToggle" name="has_builder_work_assessment" {% if spec and spec.has_builder_work_assessment %}checked{% endif %}>
+              <label class="form-check-label" for="builderWorkToggle">
+                <strong>Assessment of builder work requirement</strong>
+              </label>
+            </div>
+            <div id="builderWorkBlock" class="optional-field" {% if spec and spec.has_builder_work_assessment %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Builder Work Assessment</label>
+                <select name="priority_builder_work_assessment" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.builder_work_assessment == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.builder_work_assessment == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.builder_work_assessment == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="builder_work_assessment" id="builderWorkInput" class="form-control priority-field" data-field-name="builder_work_assessment" value="{% if spec %}{{ spec.builder_work_assessment }}{% else %}To confirm compliance with radiation protection standards{% endif %}">
+            </div>
+          </div>
+
+          <!-- Minimum Ceiling Height -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="ceilingHeightToggle" name="has_ceiling_height" {% if spec and spec.has_ceiling_height %}checked{% endif %}>
+              <label class="form-check-label" for="ceilingHeightToggle">
+                <strong>Minimum Ceiling Height, m</strong>
+              </label>
+            </div>
+            <div id="ceilingHeightBlock" class="optional-field" {% if spec and spec.has_ceiling_height %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Minimum Ceiling Height (m)</label>
+                <select name="priority_ceiling_height" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ceiling_height == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.ceiling_height == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.ceiling_height == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="ceiling_height" id="ceilingHeightInput" class="form-control priority-field" data-field-name="ceiling_height" placeholder="Minimum floor to false ceiling height required" value="{% if spec %}{{ spec.ceiling_height }}{% else %}Bidder to specify{% endif %}">
+            </div>
+          </div>
+
+          <!-- Wall-Mounted Warning Light -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="warningLightToggle" name="has_warning_light" {% if spec and spec.has_warning_light %}checked{% endif %}>
+              <label class="form-check-label" for="warningLightToggle">
+                <strong>Wall-Mounted Warning Light</strong>
+              </label>
+            </div>
+            <div id="warningLightBlock" class="optional-field" {% if spec and spec.has_warning_light %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Wall-Mounted Warning Light</label>
+                <select name="priority_warning_light" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.warning_light == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.warning_light == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.warning_light == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="warning_light" id="warningLightInput" class="form-control priority-field" data-field-name="warning_light" value="{% if spec %}{{ spec.warning_light }}{% else %}White warning light with red diffuser{% endif %}">
+
+              <!-- Dimensions Sub-component -->
+              <div class="mt-3 ms-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="warningLightDimensionsToggle" name="has_warning_light_dimensions" {% if spec and spec.has_warning_light_dimensions %}checked{% endif %}>
+                  <label class="form-check-label" for="warningLightDimensionsToggle">
+                    <strong>Dimensions (H × W × D, mm)</strong>
+                  </label>
+                </div>
+                <div id="warningLightDimensionsBlock" class="optional-field" {% if spec and spec.has_warning_light_dimensions %}style="display: block;"{% endif %}>
+                  <div class="priority-label-container">
+                    <label class="form-label">Dimensions (H × W × D, mm)</label>
+                    <select name="priority_warning_light_dimensions" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.warning_light_dimensions == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                      <option value="preferred" {% if spec and spec.field_priorities.warning_light_dimensions == 'preferred' %}selected{% endif %}>Preferred</option>
+                      <option value="required" {% if spec and spec.field_priorities.warning_light_dimensions == 'required' %}selected{% endif %}>Required</option>
+                    </select>
+                  </div>
+                  <input type="text" name="warning_light_dimensions" id="warningLightDimensionsInput" class="form-control priority-field" data-field-name="warning_light_dimensions" value="{% if spec %}{{ spec.warning_light_dimensions }}{% else %}45 × 45 × 76.4 mm{% endif %}">
+                </div>
+              </div>
+
+              <!-- Lighting Level Sub-component -->
+              <div class="mt-3 ms-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="lightingLevelToggle" name="has_lighting_level" {% if spec and spec.has_lighting_level %}checked{% endif %}>
+                  <label class="form-check-label" for="lightingLevelToggle">
+                    <strong>Lighting Level</strong>
+                  </label>
+                </div>
+                <div id="lightingLevelBlock" class="optional-field" {% if spec and spec.has_lighting_level %}style="display: block;"{% endif %}>
+                  <div class="mb-2">
+                    <div class="priority-label-container">
+                      <label class="form-label">White Light Level</label>
+                      <select name="priority_lighting_level_white" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                        <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.lighting_level_white == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                        <option value="preferred" {% if spec and spec.field_priorities.lighting_level_white == 'preferred' %}selected{% endif %}>Preferred</option>
+                        <option value="required" {% if spec and spec.field_priorities.lighting_level_white == 'required' %}selected{% endif %}>Required</option>
+                      </select>
+                    </div>
+                    <input type="text" name="lighting_level_white" class="form-control priority-field" data-field-name="lighting_level_white" value="{% if spec %}{{ spec.lighting_level_white }}{% else %}White Light: 100 - 450 candela per m²{% endif %}">
+                  </div>
+                  <div>
+                    <div class="priority-label-container">
+                      <label class="form-label">Red Light Level</label>
+                      <select name="priority_lighting_level_red" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                        <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.lighting_level_red == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                        <option value="preferred" {% if spec and spec.field_priorities.lighting_level_red == 'preferred' %}selected{% endif %}>Preferred</option>
+                        <option value="required" {% if spec and spec.field_priorities.lighting_level_red == 'required' %}selected{% endif %}>Required</option>
+                      </select>
+                    </div>
+                    <input type="text" name="lighting_level_red" class="form-control priority-field" data-field-name="lighting_level_red" value="{% if spec %}{{ spec.lighting_level_red }}{% else %}Red Light: 10 - 45 candela per m²{% endif %}">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Light Installation Sub-component -->
+              <div class="mt-3 ms-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="lightInstallationToggle" name="has_light_installation" {% if spec and spec.has_light_installation %}checked{% endif %}>
+                  <label class="form-check-label" for="lightInstallationToggle">
+                    <strong>Light Installation</strong>
+                  </label>
+                </div>
+                <div id="lightInstallationBlock" class="optional-field" {% if spec and spec.has_light_installation %}style="display: block;"{% endif %}>
+                  <div class="mb-2">
+                    <div class="priority-label-container">
+                      <label class="form-label">Support Frames and Plates</label>
+                      <select name="priority_light_installation_frames" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                        <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.light_installation_frames == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                        <option value="preferred" {% if spec and spec.field_priorities.light_installation_frames == 'preferred' %}selected{% endif %}>Preferred</option>
+                        <option value="required" {% if spec and spec.field_priorities.light_installation_frames == 'required' %}selected{% endif %}>Required</option>
+                      </select>
+                    </div>
+                    <input type="text" name="light_installation_frames" class="form-control priority-field" data-field-name="light_installation_frames" value="{% if spec %}{{ spec.light_installation_frames }}{% else %}Bidder to provide support frames and plates for installation of warning light{% endif %}">
+                  </div>
+                  <div>
+                    <div class="priority-label-container">
+                      <label class="form-label">Access for Replacement</label>
+                      <select name="priority_light_installation_access" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                        <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.light_installation_access == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                        <option value="preferred" {% if spec and spec.field_priorities.light_installation_access == 'preferred' %}selected{% endif %}>Preferred</option>
+                        <option value="required" {% if spec and spec.field_priorities.light_installation_access == 'required' %}selected{% endif %}>Required</option>
+                      </select>
+                    </div>
+                    <input type="text" name="light_installation_access" class="form-control priority-field" data-field-name="light_installation_access" value="{% if spec %}{{ spec.light_installation_access }}{% else %}Ensure warning light can be opened/accessed for replacement of parts{% endif %}">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audio/Video Communication System -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="avSystemToggle" name="has_av_system" {% if spec and spec.has_av_system %}checked{% endif %}>
+              <label class="form-check-label" for="avSystemToggle">
+                <strong>Audio/Video Communication System</strong>
+              </label>
+            </div>
+            <div id="avSystemBlock" class="optional-field" {% if spec and spec.has_av_system %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Audio/Video Communication System</label>
+                <select name="priority_av_system" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.av_system == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.av_system == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.av_system == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="av_system" id="avSystemInput" class="form-control priority-field" data-field-name="av_system" rows="2">{% if spec %}{{ spec.av_system }}{% else %}Bidder to provide 2-ways system. To be integrated with Control Console. Bidder to indicate unit price and include the accessory in the proposed base price.{% endif %}</textarea>
+            </div>
+          </div>
+
+          <!-- Required Fields (No Toggles) -->
+          <div class="mt-4">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <div class="priority-label-container">
+                  <label class="form-label">Room Temperature <span class="text-danger">*</span></label>
+                  <select name="priority_room_temperature" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.room_temperature == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.room_temperature == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.room_temperature == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="room_temperature" class="form-control priority-field" data-field-name="room_temperature" value="{% if spec %}{{ spec.room_temperature }}{% else %}Bidder to specify{% endif %}" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <div class="priority-label-container">
+                  <label class="form-label">Room Humidity <span class="text-danger">*</span></label>
+                  <select name="priority_room_humidity" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.room_humidity == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.room_humidity == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.room_humidity == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="room_humidity" class="form-control priority-field" data-field-name="room_humidity" value="{% if spec %}{{ spec.room_humidity }}{% else %}Bidder to specify{% endif %}" required>
+              </div>
+            </div>
+            <div class="mb-3">
+              <div class="priority-label-container">
+                <label class="form-label">Other Requirements <span class="text-danger">*</span></label>
+                <select name="priority_room_other_requirements" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.room_other_requirements == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.room_other_requirements == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.room_other_requirements == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="room_other_requirements" class="form-control priority-field" data-field-name="room_other_requirements" rows="3" required>{% if spec %}{{ spec.room_other_requirements }}{% else %}Bidder to specify{% endif %}</textarea>
+            </div>
+          </div>
+
+          <!-- Room Requirements Remarks -->
+          <div class="mt-3">
+            <label class="form-label">Room Requirements Remarks</label>
+            <textarea name="room_requirements_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.room_requirements_remarks }}{% endif %}</textarea>
+          </div>
+
+        </div>
+      </div>
+
       <!-- Submit Buttons Section -->
       <div class="text-center">
         <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Submit Specification</button>

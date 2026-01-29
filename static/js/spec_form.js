@@ -1656,3 +1656,148 @@ if (componentsContainer) {
     }
   });
 }
+
+// ========================================
+// ROOM REQUIREMENTS SECTION
+// ========================================
+
+const roomRequirementsToggle = document.getElementById('roomRequirementsToggle');
+const roomRequirementsBlock = document.getElementById('roomRequirementsBlock');
+
+if (roomRequirementsToggle && roomRequirementsBlock) {
+  roomRequirementsToggle.addEventListener('change', function() {
+    if (this.checked) {
+      roomRequirementsBlock.style.display = 'block';
+    } else {
+      roomRequirementsBlock.style.display = 'none';
+    }
+  });
+}
+
+// Room Requirements sub-toggles
+const roomToggles = [
+  { toggle: 'shopDrawingToggle', block: 'shopDrawingBlock', input: 'shopDrawingInput', defaultText: 'Bidder to provide Shop Drawing in AutoCAD and PDF format for the proposed model. Shop Drawing must be in accordance with finalised room drawing attached to the Tender Document. Shop Drawing must clearly indicate installation and room requirement to support successful installation of the equipment in its final location.' },
+  { toggle: 'peCertificationToggle', block: 'peCertificationBlock', input: 'peCertificationInput', defaultText: 'To ensure PE Certification is obtained for floor/ceiling loading. Structural drawing for existing beam layout is attached for information' },
+  { toggle: 'unistructToggle', block: 'unistructBlock', input: 'unistructInput', defaultText: 'In the event the distance/height from the false ceiling to the concrete beam is more than 1.5m, the Bidder is required to provide additional bracket or unistruct installation at no extra costs to EGH.' },
+  { toggle: 'builderWorkToggle', block: 'builderWorkBlock', input: 'builderWorkInput', defaultText: 'To confirm compliance with radiation protection standards' },
+  { toggle: 'ceilingHeightToggle', block: 'ceilingHeightBlock', input: 'ceilingHeightInput', defaultText: 'Bidder to specify' },
+  { toggle: 'warningLightToggle', block: 'warningLightBlock', input: 'warningLightInput', defaultText: 'White warning light with red diffuser' },
+  { toggle: 'avSystemToggle', block: 'avSystemBlock', input: 'avSystemInput', defaultText: 'Bidder to provide 2-ways system. To be integrated with Control Console. Bidder to indicate unit price and include the accessory in the proposed base price.' }
+];
+
+roomToggles.forEach(({ toggle, block, input, defaultText }) => {
+  const toggleEl = document.getElementById(toggle);
+  const blockEl = document.getElementById(block);
+  const inputEl = document.getElementById(input);
+
+  if (toggleEl && blockEl && inputEl) {
+    toggleEl.addEventListener('change', function() {
+      if (this.checked) {
+        blockEl.style.display = 'block';
+        inputEl.required = false;
+        
+        if (!inputEl.value || inputEl.value.trim() === '') {
+          inputEl.value = defaultText;
+        }
+      } else {
+        blockEl.style.display = 'none';
+        inputEl.required = false;
+      }
+    });
+  }
+});
+
+// Sub-component toggles for Warning Light
+const warningLightSubToggles = [
+  { toggle: 'warningLightDimensionsToggle', block: 'warningLightDimensionsBlock', input: 'warningLightDimensionsInput', defaultText: '45 × 45 × 76.4 mm' },
+  { toggle: 'lightingLevelToggle', block: 'lightingLevelBlock' },
+  { toggle: 'lightInstallationToggle', block: 'lightInstallationBlock' }
+];
+
+warningLightSubToggles.forEach(({ toggle, block, input, defaultText }) => {
+  const toggleEl = document.getElementById(toggle);
+  const blockEl = document.getElementById(block);
+
+  if (toggleEl && blockEl) {
+    toggleEl.addEventListener('change', function() {
+      if (this.checked) {
+        blockEl.style.display = 'block';
+        
+        if (input && defaultText) {
+          const inputEl = document.getElementById(input);
+          if (inputEl && (!inputEl.value || inputEl.value.trim() === '')) {
+            inputEl.value = defaultText;
+          }
+        }
+      } else {
+        blockEl.style.display = 'none';
+      }
+    });
+  }
+});
+
+// ========================================
+// AUTO-EXPAND ROOM REQUIREMENTS ON EDIT
+// ========================================
+
+setTimeout(function() {
+  console.log('🔍 Checking Room Requirements section...');
+  
+  // Check if any room requirement sub-toggles are checked
+  const hasAnyRoomFields = 
+    document.getElementById('shopDrawingToggle')?.checked ||
+    document.getElementById('peCertificationToggle')?.checked ||
+    document.getElementById('unistructToggle')?.checked ||
+    document.getElementById('builderWorkToggle')?.checked ||
+    document.getElementById('ceilingHeightToggle')?.checked ||
+    document.getElementById('warningLightToggle')?.checked ||
+    document.getElementById('avSystemToggle')?.checked;
+
+  console.log('  hasAnyRoomFields:', hasAnyRoomFields);
+
+  // If any room fields are enabled, automatically expand the section
+  if (hasAnyRoomFields) {
+    const roomToggle = document.getElementById('roomRequirementsToggle');
+    const roomBlock = document.getElementById('roomRequirementsBlock');
+    
+    if (roomToggle && roomBlock) {
+      console.log('✅ Auto-expanding Room Requirements section (sub-fields detected)');
+      roomToggle.checked = true;
+      roomBlock.style.display = 'block';
+      
+      // Show any checked sub-blocks
+      if (document.getElementById('shopDrawingToggle')?.checked) {
+        document.getElementById('shopDrawingBlock').style.display = 'block';
+      }
+      if (document.getElementById('peCertificationToggle')?.checked) {
+        document.getElementById('peCertificationBlock').style.display = 'block';
+      }
+      if (document.getElementById('unistructToggle')?.checked) {
+        document.getElementById('unistructBlock').style.display = 'block';
+      }
+      if (document.getElementById('builderWorkToggle')?.checked) {
+        document.getElementById('builderWorkBlock').style.display = 'block';
+      }
+      if (document.getElementById('ceilingHeightToggle')?.checked) {
+        document.getElementById('ceilingHeightBlock').style.display = 'block';
+      }
+      if (document.getElementById('warningLightToggle')?.checked) {
+        document.getElementById('warningLightBlock').style.display = 'block';
+        
+        // Also expand warning light sub-components if checked
+        if (document.getElementById('warningLightDimensionsToggle')?.checked) {
+          document.getElementById('warningLightDimensionsBlock').style.display = 'block';
+        }
+        if (document.getElementById('lightingLevelToggle')?.checked) {
+          document.getElementById('lightingLevelBlock').style.display = 'block';
+        }
+        if (document.getElementById('lightInstallationToggle')?.checked) {
+          document.getElementById('lightInstallationBlock').style.display = 'block';
+        }
+      }
+      if (document.getElementById('avSystemToggle')?.checked) {
+        document.getElementById('avSystemBlock').style.display = 'block';
+      }
+    }
+  }
+}, 300);

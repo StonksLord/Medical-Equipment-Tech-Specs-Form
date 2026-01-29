@@ -960,6 +960,255 @@
     </div>
     {% endif %}
 
+    <!-- Room Requirements Section -->
+    {% if spec.has_room_requirements %}
+    <div class="detail-section">
+      <h3 class="section-title">Room Requirements</h3>
+      
+      {% if spec.has_shop_drawing %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Shop Drawing:
+          {% if spec.field_priorities.shop_drawing %}
+            <span class="priority-badge {{ spec.field_priorities.shop_drawing }}">
+              {{ spec.field_priorities.shop_drawing|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.shop_drawing %}priority-{{ spec.field_priorities.shop_drawing }}{% endif %}">
+          {{ spec.shop_drawing }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_pe_certification %}
+      <div class="detail-row">
+        <div class="detail-label">
+          PE Certification for floor/ceiling loading:
+          {% if spec.field_priorities.pe_certification %}
+            <span class="priority-badge {{ spec.field_priorities.pe_certification }}">
+              {{ spec.field_priorities.pe_certification|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.pe_certification %}priority-{{ spec.field_priorities.pe_certification }}{% endif %}">
+          {{ spec.pe_certification }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_unistruct %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Unistruct (ceiling-beam support) and Pendant Bracket:
+          {% if spec.field_priorities.unistruct %}
+            <span class="priority-badge {{ spec.field_priorities.unistruct }}">
+              {{ spec.field_priorities.unistruct|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.unistruct %}priority-{{ spec.field_priorities.unistruct }}{% endif %}">
+          {{ spec.unistruct }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_builder_work_assessment %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Assessment of builder work requirement:
+          {% if spec.field_priorities.builder_work_assessment %}
+            <span class="priority-badge {{ spec.field_priorities.builder_work_assessment }}">
+              {{ spec.field_priorities.builder_work_assessment|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.builder_work_assessment %}priority-{{ spec.field_priorities.builder_work_assessment }}{% endif %}">
+          {{ spec.builder_work_assessment }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_ceiling_height %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Minimum Ceiling Height, m:
+          {% if spec.field_priorities.ceiling_height %}
+            <span class="priority-badge {{ spec.field_priorities.ceiling_height }}">
+              {{ spec.field_priorities.ceiling_height|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ceiling_height %}priority-{{ spec.field_priorities.ceiling_height }}{% endif %}">
+          {{ spec.ceiling_height }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_warning_light %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Wall-Mounted Warning Light:
+          {% if spec.field_priorities.warning_light %}
+            <span class="priority-badge {{ spec.field_priorities.warning_light }}">
+              {{ spec.field_priorities.warning_light|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.warning_light %}priority-{{ spec.field_priorities.warning_light }}{% endif %}">
+          {{ spec.warning_light }}
+        </div>
+      </div>
+      
+      {% if spec.has_warning_light_dimensions %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Dimensions (H × W × D, mm):
+          {% if spec.field_priorities.warning_light_dimensions %}
+            <span class="priority-badge {{ spec.field_priorities.warning_light_dimensions }}">
+              {{ spec.field_priorities.warning_light_dimensions|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.warning_light_dimensions %}priority-{{ spec.field_priorities.warning_light_dimensions }}{% endif %}">
+          {{ spec.warning_light_dimensions }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_lighting_level %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → White Light Level:
+          {% if spec.field_priorities.lighting_level_white %}
+            <span class="priority-badge {{ spec.field_priorities.lighting_level_white }}">
+              {{ spec.field_priorities.lighting_level_white|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.lighting_level_white %}priority-{{ spec.field_priorities.lighting_level_white }}{% endif %}">
+          {{ spec.lighting_level_white }}
+        </div>
+      </div>
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Red Light Level:
+          {% if spec.field_priorities.lighting_level_red %}
+            <span class="priority-badge {{ spec.field_priorities.lighting_level_red }}">
+              {{ spec.field_priorities.lighting_level_red|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.lighting_level_red %}priority-{{ spec.field_priorities.lighting_level_red }}{% endif %}">
+          {{ spec.lighting_level_red }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_light_installation %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Support Frames and Plates:
+          {% if spec.field_priorities.light_installation_frames %}
+            <span class="priority-badge {{ spec.field_priorities.light_installation_frames }}">
+              {{ spec.field_priorities.light_installation_frames|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.light_installation_frames %}priority-{{ spec.field_priorities.light_installation_frames }}{% endif %}">
+          {{ spec.light_installation_frames }}
+        </div>
+      </div>
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Access for Replacement:
+          {% if spec.field_priorities.light_installation_access %}
+            <span class="priority-badge {{ spec.field_priorities.light_installation_access }}">
+              {{ spec.field_priorities.light_installation_access|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.light_installation_access %}priority-{{ spec.field_priorities.light_installation_access }}{% endif %}">
+          {{ spec.light_installation_access }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {% if spec.has_av_system %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Audio/Video Communication System:
+          {% if spec.field_priorities.av_system %}
+            <span class="priority-badge {{ spec.field_priorities.av_system }}">
+              {{ spec.field_priorities.av_system|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.av_system %}priority-{{ spec.field_priorities.av_system }}{% endif %}">
+          {{ spec.av_system }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Required Fields - Always Show When Section is Enabled -->
+      {% if spec.room_temperature %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Room Temperature:
+          {% if spec.field_priorities.room_temperature %}
+            <span class="priority-badge {{ spec.field_priorities.room_temperature }}">
+              {{ spec.field_priorities.room_temperature|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.room_temperature %}priority-{{ spec.field_priorities.room_temperature }}{% endif %}">
+          {{ spec.room_temperature }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.room_humidity %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Room Humidity:
+          {% if spec.field_priorities.room_humidity %}
+            <span class="priority-badge {{ spec.field_priorities.room_humidity }}">
+              {{ spec.field_priorities.room_humidity|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.room_humidity %}priority-{{ spec.field_priorities.room_humidity }}{% endif %}">
+          {{ spec.room_humidity }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.room_other_requirements %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Other Requirements:
+          {% if spec.field_priorities.room_other_requirements %}
+            <span class="priority-badge {{ spec.field_priorities.room_other_requirements }}">
+              {{ spec.field_priorities.room_other_requirements|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.room_other_requirements %}priority-{{ spec.field_priorities.room_other_requirements }}{% endif %}">
+          {{ spec.room_other_requirements }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.room_requirements_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Room Requirements Remarks:</div>
+        <div class="detail-value">{{ spec.room_requirements_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
     <!-- Timestamps -->
     <div class="detail-section">
       <div class="detail-row">
