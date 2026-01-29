@@ -337,6 +337,16 @@ def spec_form_page1(request, spec_id=None):
             # Create new spec
             umdns_number = safe_int(request.POST.get('umdns_number'))
             total_quantity = safe_int(request.POST.get('total_quantity'))
+
+            # Check if UMDNS number already exists
+            if umdns_number and Specification.objects.filter(umdns_number=umdns_number).exists():
+                messages.error(request, f'❌ UMDNS number {umdns_number} already exists. Please use a different number.')
+                # Re-render form with submitted data preserved
+                context = {
+                    'spec': None,
+                    'form_data': request.POST,  # Pass submitted data back to form
+                }
+                return render(request, 'spec_form_page1.html', context)
             
             # For drafts, allow empty required fields
             if not is_draft and (umdns_number is None or not request.POST.get('umdns_term')):
@@ -770,8 +780,22 @@ def spec_form_page1_edit(request, spec_id):
             print(f"❌ JSON Parse Error: {str(e)}")
             return redirect('spec_form_page1_edit', spec_id=spec.pk)
         
-        # Update all fields
+        new_umdns = safe_int(request.POST.get("umdns_number"))
+        old_umdns = spec.umdns_number  # Store original UMDNS
+        
+        if new_umdns and new_umdns != old_umdns:
+            if Specification.objects.filter(umdns_number=new_umdns).exclude(id=spec.id).exists():
+                messages.error(request, f'❌ UMDNS number {new_umdns} already exists. Please use a different number.')
+                # Re-render form with current spec data (don't save the duplicate)
+                context = {
+                    'spec': spec,
+                    'form_data': request.POST,
+                }
+                return render(request, 'spec_form_page1.html', context)
+        
+        # Update all fields (only after validation passes)
         spec.umdns_number = safe_int(request.POST.get("umdns_number"), spec.umdns_number)
+            
         spec.umdns_term = request.POST.get("umdns_term") or spec.umdns_term
         spec.total_quantity = safe_int(request.POST.get("total_quantity"), spec.total_quantity)
         spec.location_quantity = request.POST.get("location_quantity", spec.location_quantity)

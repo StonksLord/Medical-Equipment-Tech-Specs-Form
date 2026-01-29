@@ -3,7 +3,7 @@ from simple_history.models import HistoricalRecords
 
 class Specification(models.Model):
     # Before First Section
-    umdns_number = models.IntegerField()
+    umdns_number = models.IntegerField(unique=True)
     umdns_term = models.CharField(max_length=255)
     total_quantity = models.IntegerField()
     location_quantity = models.CharField(max_length=255)
