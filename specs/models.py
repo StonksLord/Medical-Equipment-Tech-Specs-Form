@@ -116,6 +116,52 @@ class Specification(models.Model):
     medical_gases = models.JSONField(default=list, blank=True, null=True)
     medical_gases_remarks = models.TextField(blank=True, null=True)
 
+    # Room Requirements Section
+    has_room_requirements = models.BooleanField(default=False)
+    
+    # Shop Drawing
+    has_shop_drawing = models.BooleanField(default=False)
+    shop_drawing = models.TextField(blank=True, null=True)
+    
+    # PE Certification
+    has_pe_certification = models.BooleanField(default=False)
+    pe_certification = models.TextField(blank=True, null=True)
+    
+    # Unistruct
+    has_unistruct = models.BooleanField(default=False)
+    unistruct = models.TextField(blank=True, null=True)
+    
+    # Assessment of builder work
+    has_builder_work_assessment = models.BooleanField(default=False)
+    builder_work_assessment = models.TextField(blank=True, null=True)
+    
+    # Minimum Ceiling Height
+    has_ceiling_height = models.BooleanField(default=False)
+    ceiling_height = models.TextField(blank=True, null=True)
+    
+    # Wall-Mounted Warning Light
+    has_warning_light = models.BooleanField(default=False)
+    warning_light = models.TextField(blank=True, null=True)
+    has_warning_light_dimensions = models.BooleanField(default=False)
+    warning_light_dimensions = models.TextField(blank=True, null=True)
+    has_lighting_level = models.BooleanField(default=False)
+    lighting_level_white = models.TextField(blank=True, null=True)
+    lighting_level_red = models.TextField(blank=True, null=True)
+    has_light_installation = models.BooleanField(default=False)
+    light_installation_frames = models.TextField(blank=True, null=True)
+    light_installation_access = models.TextField(blank=True, null=True)
+    
+    # Audio/Video Communication System
+    has_av_system = models.BooleanField(default=False)
+    av_system = models.TextField(blank=True, null=True)
+    
+    # Required fields (no toggles)
+    room_temperature = models.TextField(blank=True, null=True)
+    room_humidity = models.TextField(blank=True, null=True)
+    room_other_requirements = models.TextField(blank=True, null=True)
+    
+    room_requirements_remarks = models.TextField(blank=True, null=True)
+
     history = HistoricalRecords()
     
     class Meta:
