@@ -607,6 +607,500 @@
     </div>
     {% endif %}
 
+    <!-- Medical Equipment Electrical Requirements Section -->
+    <div class="detail-section">
+      <h3 class="section-title">Medical Equipment Electrical Requirements</h3>
+      
+      <!-- Electrical Requirement Type (Radio Selection) -->
+      <div class="detail-row">
+        <div class="detail-label">
+          Electrical Requirement:
+          {% if spec.field_priorities.electrical_requirement_amp %}
+            <span class="priority-badge {{ spec.field_priorities.electrical_requirement_amp }}">
+              {{ spec.field_priorities.electrical_requirement_amp|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.electrical_requirement_amp %}priority-{{ spec.field_priorities.electrical_requirement_amp }}{% endif %}">
+          {% if spec.electrical_requirement_type == '230V' %}
+            <strong>230V ±10%, 50 ± 2Hz Single-phase</strong><br>
+            <small class="text-muted">Single-phase mains electrical supply, in compliance with local electricity standard.</small>
+          {% else %}
+            <strong>400V ±10%, 50 ± 2Hz Three-phase</strong><br>
+            <small class="text-muted">Three-phase mains electrical supply, in compliance with Singapore electricity standard.</small>
+          {% endif %}
+          <br><strong>Required Amperage:</strong> {{ spec.electrical_requirement_amp }}
+        </div>
+      </div>
+
+      <!-- Electrical Requirement Sub-components -->
+      {% if spec.has_power_plug %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Power Plug:
+          {% if spec.field_priorities.power_plug %}
+            <span class="priority-badge {{ spec.field_priorities.power_plug }}">
+              {{ spec.field_priorities.power_plug|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.power_plug %}priority-{{ spec.field_priorities.power_plug }}{% endif %}">
+          {{ spec.power_plug }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_power_cord %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Power Cord:
+          {% if spec.field_priorities.power_cord %}
+            <span class="priority-badge {{ spec.field_priorities.power_cord }}">
+              {{ spec.field_priorities.power_cord|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.power_cord %}priority-{{ spec.field_priorities.power_cord }}{% endif %}">
+          {{ spec.power_cord }}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Power Consumption (kW):
+          {% if spec.field_priorities.power_consumption %}
+            <span class="priority-badge {{ spec.field_priorities.power_consumption }}">
+              {{ spec.field_priorities.power_consumption|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.power_consumption %}priority-{{ spec.field_priorities.power_consumption }}{% endif %}">
+          {{ spec.power_consumption }}
+        </div>
+      </div>
+
+      {% if spec.has_fuse_holder %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Fuse Holder:
+          {% if spec.field_priorities.fuse_holder %}
+            <span class="priority-badge {{ spec.field_priorities.fuse_holder }}">
+              {{ spec.field_priorities.fuse_holder|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.fuse_holder %}priority-{{ spec.field_priorities.fuse_holder }}{% endif %}">
+          {{ spec.fuse_holder }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_transient_protection %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Protection from Transient Power Disruptions:
+          {% if spec.field_priorities.transient_protection %}
+            <span class="priority-badge {{ spec.field_priorities.transient_protection }}">
+              {{ spec.field_priorities.transient_protection|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.transient_protection %}priority-{{ spec.field_priorities.transient_protection }}{% endif %}">
+          {{ spec.transient_protection }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_circuit_breaker %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Circuit Breaker:
+          {% if spec.field_priorities.circuit_breaker %}
+            <span class="priority-badge {{ spec.field_priorities.circuit_breaker }}">
+              {{ spec.field_priorities.circuit_breaker|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.circuit_breaker %}priority-{{ spec.field_priorities.circuit_breaker }}{% endif %}">
+          {{ spec.circuit_breaker }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_distribution_box %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Distribution Box:
+          {% if spec.field_priorities.distribution_box %}
+            <span class="priority-badge {{ spec.field_priorities.distribution_box }}">
+              {{ spec.field_priorities.distribution_box|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.distribution_box %}priority-{{ spec.field_priorities.distribution_box }}{% endif %}">
+          {{ spec.distribution_box }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Internal Battery Section -->
+      {% if spec.has_internal_battery %}
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Internal Battery</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          Internal Battery:
+          {% if spec.field_priorities.internal_battery %}
+            <span class="priority-badge {{ spec.field_priorities.internal_battery }}">
+              {{ spec.field_priorities.internal_battery|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.internal_battery %}priority-{{ spec.field_priorities.internal_battery }}{% endif %}">
+          {{ spec.internal_battery }}
+        </div>
+      </div>
+
+      {% if spec.has_internal_battery_type %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Battery Type:
+          {% if spec.field_priorities.internal_battery_type %}
+            <span class="priority-badge {{ spec.field_priorities.internal_battery_type }}">
+              {{ spec.field_priorities.internal_battery_type|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.internal_battery_type %}priority-{{ spec.field_priorities.internal_battery_type }}{% endif %}">
+          {{ spec.internal_battery_type }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_internal_battery_operating_time %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Operating Time (hr):
+          {% if spec.field_priorities.internal_battery_operating_time %}
+            <span class="priority-badge {{ spec.field_priorities.internal_battery_operating_time }}">
+              {{ spec.field_priorities.internal_battery_operating_time|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.internal_battery_operating_time %}priority-{{ spec.field_priorities.internal_battery_operating_time }}{% endif %}">
+          {{ spec.internal_battery_operating_time }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_internal_battery_recharging_time %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Recharging Time:
+          {% if spec.field_priorities.internal_battery_recharging_time %}
+            <span class="priority-badge {{ spec.field_priorities.internal_battery_recharging_time }}">
+              {{ spec.field_priorities.internal_battery_recharging_time|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.internal_battery_recharging_time %}priority-{{ spec.field_priorities.internal_battery_recharging_time }}{% endif %}">
+          {{ spec.internal_battery_recharging_time }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_internal_battery_indicator %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Battery Indicator:
+          {% if spec.field_priorities.internal_battery_indicator %}
+            <span class="priority-badge {{ spec.field_priorities.internal_battery_indicator }}">
+              {{ spec.field_priorities.internal_battery_indicator|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.internal_battery_indicator %}priority-{{ spec.field_priorities.internal_battery_indicator }}{% endif %}">
+          {{ spec.internal_battery_indicator }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      <!-- External Battery Section -->
+      {% if spec.has_external_battery %}
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">External Battery</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          External Battery:
+          {% if spec.field_priorities.external_battery %}
+            <span class="priority-badge {{ spec.field_priorities.external_battery }}">
+              {{ spec.field_priorities.external_battery|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.external_battery %}priority-{{ spec.field_priorities.external_battery }}{% endif %}">
+          {{ spec.external_battery }}
+        </div>
+      </div>
+
+      {% if spec.has_external_battery_type %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Battery Type:
+          {% if spec.field_priorities.external_battery_type %}
+            <span class="priority-badge {{ spec.field_priorities.external_battery_type }}">
+              {{ spec.field_priorities.external_battery_type|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.external_battery_type %}priority-{{ spec.field_priorities.external_battery_type }}{% endif %}">
+          {{ spec.external_battery_type }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_external_battery_operating_time %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Operating Time (hr):
+          {% if spec.field_priorities.external_battery_operating_time %}
+            <span class="priority-badge {{ spec.field_priorities.external_battery_operating_time }}">
+              {{ spec.field_priorities.external_battery_operating_time|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.external_battery_operating_time %}priority-{{ spec.field_priorities.external_battery_operating_time }}{% endif %}">
+          {{ spec.external_battery_operating_time }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_external_battery_recharging_time %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Recharging Time:
+          {% if spec.field_priorities.external_battery_recharging_time %}
+            <span class="priority-badge {{ spec.field_priorities.external_battery_recharging_time }}">
+              {{ spec.field_priorities.external_battery_recharging_time|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.external_battery_recharging_time %}priority-{{ spec.field_priorities.external_battery_recharging_time }}{% endif %}">
+          {{ spec.external_battery_recharging_time }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_external_battery_indicator %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Battery Indicator:
+          {% if spec.field_priorities.external_battery_indicator %}
+            <span class="priority-badge {{ spec.field_priorities.external_battery_indicator }}">
+              {{ spec.field_priorities.external_battery_indicator|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.external_battery_indicator %}priority-{{ spec.field_priorities.external_battery_indicator }}{% endif %}">
+          {{ spec.external_battery_indicator }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      <!-- UPS System Section -->
+      {% if spec.has_ups_system %}
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Uninterruptible Power Supply (UPS) System</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          UPS System:
+          {% if spec.field_priorities.ups_system %}
+            <span class="priority-badge {{ spec.field_priorities.ups_system }}">
+              {{ spec.field_priorities.ups_system|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ups_system %}priority-{{ spec.field_priorities.ups_system }}{% endif %}">
+          {{ spec.ups_system }}
+        </div>
+      </div>
+
+      {% if spec.has_ups_coverage %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Coverage:
+          {% if spec.field_priorities.ups_coverage %}
+            <span class="priority-badge {{ spec.field_priorities.ups_coverage }}">
+              {{ spec.field_priorities.ups_coverage|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ups_coverage %}priority-{{ spec.field_priorities.ups_coverage }}{% endif %}">
+          {{ spec.ups_coverage }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_ups_power_rating %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Power Rating:
+          {% if spec.field_priorities.ups_power_rating %}
+            <span class="priority-badge {{ spec.field_priorities.ups_power_rating }}">
+              {{ spec.field_priorities.ups_power_rating|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ups_power_rating %}priority-{{ spec.field_priorities.ups_power_rating }}{% endif %}">
+          {{ spec.ups_power_rating }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_ups_iec_62040 %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → IEC 62040 Compliance:
+          {% if spec.field_priorities.ups_iec_62040 %}
+            <span class="priority-badge {{ spec.field_priorities.ups_iec_62040 }}">
+              {{ spec.field_priorities.ups_iec_62040|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.ups_iec_62040 %}priority-{{ spec.field_priorities.ups_iec_62040 }}{% endif %}">
+          {{ spec.ups_iec_62040 }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      <!-- Compliance Certifications Subsection -->
+      {% if spec.has_iec_61010 or spec.has_iso_nsf or spec.has_iec_61326 or spec.has_iec_60601 or spec.has_iec_60529 %}
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Compliance Certifications</h5>
+      
+      {% if spec.has_iec_61010 %}
+      <div class="detail-row">
+        <div class="detail-label">
+          IEC 61010-1 Standard (Safety Requirements for Electrical Equipment):
+          {% if spec.field_priorities.iec_61010 %}
+            <span class="priority-badge {{ spec.field_priorities.iec_61010 }}">
+              {{ spec.field_priorities.iec_61010|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.iec_61010 %}priority-{{ spec.field_priorities.iec_61010 }}{% endif %}">
+          {{ spec.iec_61010 }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_iso_nsf %}
+      <div class="detail-row">
+        <div class="detail-label">
+          ISO or NSF/ANSI Standards (Clean Room Safety and Biosafety Cabinet):
+          {% if spec.field_priorities.iso_nsf %}
+            <span class="priority-badge {{ spec.field_priorities.iso_nsf }}">
+              {{ spec.field_priorities.iso_nsf|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.iso_nsf %}priority-{{ spec.field_priorities.iso_nsf }}{% endif %}">
+          {{ spec.iso_nsf }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_iec_61326 %}
+      <div class="detail-row">
+        <div class="detail-label">
+          IEC 61326-1 Standard (Electromagnetic Compatibility):
+          {% if spec.field_priorities.iec_61326 %}
+            <span class="priority-badge {{ spec.field_priorities.iec_61326 }}">
+              {{ spec.field_priorities.iec_61326|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.iec_61326 %}priority-{{ spec.field_priorities.iec_61326 }}{% endif %}">
+          {{ spec.iec_61326 }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_iec_60601 %}
+      <div class="detail-row">
+        <div class="detail-label">
+          IEC 60601-1 Standard (Medical Electrical Equipment Safety):
+          {% if spec.field_priorities.iec_60601 %}
+            <span class="priority-badge {{ spec.field_priorities.iec_60601 }}">
+              {{ spec.field_priorities.iec_60601|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.iec_60601 %}priority-{{ spec.field_priorities.iec_60601 }}{% endif %}">
+          {{ spec.iec_60601 }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_iec_60529 %}
+      <div class="detail-row">
+        <div class="detail-label">
+          IEC 60529 Standard (IP Code - Enclosure Protection):
+          {% if spec.field_priorities.iec_60529 %}
+            <span class="priority-badge {{ spec.field_priorities.iec_60529 }}">
+              {{ spec.field_priorities.iec_60529|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.iec_60529 %}priority-{{ spec.field_priorities.iec_60529 }}{% endif %}">
+          {{ spec.iec_60529 }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      <!-- Required Fields (Always Show) -->
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Additional Requirements</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          Certifications related to Energy Efficiency:
+          {% if spec.field_priorities.energy_efficiency_cert %}
+            <span class="priority-badge {{ spec.field_priorities.energy_efficiency_cert }}">
+              {{ spec.field_priorities.energy_efficiency_cert|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.energy_efficiency_cert %}priority-{{ spec.field_priorities.energy_efficiency_cert }}{% endif %}">
+          {{ spec.energy_efficiency_cert }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Medical Equipment Safety Alerts:
+          {% if spec.field_priorities.safety_alerts %}
+            <span class="priority-badge {{ spec.field_priorities.safety_alerts }}">
+              {{ spec.field_priorities.safety_alerts|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.safety_alerts %}priority-{{ spec.field_priorities.safety_alerts }}{% endif %}">
+          {{ spec.safety_alerts }}
+        </div>
+      </div>
+
+      {% if spec.electrical_requirements_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Electrical Requirements Remarks:</div>
+        <div class="detail-value">{{ spec.electrical_requirements_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
+
     <!-- IT Requirements Section -->
     {% if spec.has_it_requirements %}
     <div class="detail-section">
@@ -1208,6 +1702,298 @@
       {% endif %}
     </div>
     {% endif %}
+
+    <!-- Delivery, Installation & Acceptance Section -->
+    <div class="detail-section">
+      <h3 class="section-title">Delivery, Installation & Acceptance</h3>
+      
+      <!-- Optional Fields -->
+      {% if spec.has_installation_site_requirements %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Installation/Site Requirements (if applicable):
+          {% if spec.field_priorities.installation_site_requirements %}
+            <span class="priority-badge {{ spec.field_priorities.installation_site_requirements }}">
+              {{ spec.field_priorities.installation_site_requirements|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.installation_site_requirements %}priority-{{ spec.field_priorities.installation_site_requirements }}{% endif %}">
+          {{ spec.installation_site_requirements }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_site_readiness_inspection %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Site Readiness Inspection:
+          {% if spec.field_priorities.site_readiness_inspection %}
+            <span class="priority-badge {{ spec.field_priorities.site_readiness_inspection }}">
+              {{ spec.field_priorities.site_readiness_inspection|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.site_readiness_inspection %}priority-{{ spec.field_priorities.site_readiness_inspection }}{% endif %}">
+          {{ spec.site_readiness_inspection }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_pre_installation_commencement %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Pre-Installation Commencement:
+          {% if spec.field_priorities.pre_installation_commencement %}
+            <span class="priority-badge {{ spec.field_priorities.pre_installation_commencement }}">
+              {{ spec.field_priorities.pre_installation_commencement|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.pre_installation_commencement %}priority-{{ spec.field_priorities.pre_installation_commencement }}{% endif %}">
+          {{ spec.pre_installation_commencement }}
+        </div>
+      </div>
+
+      {% if spec.has_floor_trunking_cabling %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Floor Trunking and Cabling Works:
+          {% if spec.field_priorities.floor_trunking_cabling %}
+            <span class="priority-badge {{ spec.field_priorities.floor_trunking_cabling }}">
+              {{ spec.field_priorities.floor_trunking_cabling|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.floor_trunking_cabling %}priority-{{ spec.field_priorities.floor_trunking_cabling }}{% endif %}">
+          {{ spec.floor_trunking_cabling }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if spec.has_backfilling_screeding %}
+      <div class="detail-row ms-4">
+        <div class="detail-label">
+          → Backfilling and Floor Screeding:
+          {% if spec.field_priorities.backfilling_screeding %}
+            <span class="priority-badge {{ spec.field_priorities.backfilling_screeding }}">
+              {{ spec.field_priorities.backfilling_screeding|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.backfilling_screeding %}priority-{{ spec.field_priorities.backfilling_screeding }}{% endif %}">
+          {{ spec.backfilling_screeding }}
+        </div>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {% if spec.has_pre_installation_inspection %}
+      <div class="detail-row">
+        <div class="detail-label">
+          Pre-Installation Completion Inspection:
+          {% if spec.field_priorities.pre_installation_inspection %}
+            <span class="priority-badge {{ spec.field_priorities.pre_installation_inspection }}">
+              {{ spec.field_priorities.pre_installation_inspection|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.pre_installation_inspection %}priority-{{ spec.field_priorities.pre_installation_inspection }}{% endif %}">
+          {{ spec.pre_installation_inspection }}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Required Fields Section -->
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Delivery Commencement</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          Delivery Arrangement:
+          {% if spec.field_priorities.delivery_commencement_arrangement %}
+            <span class="priority-badge {{ spec.field_priorities.delivery_commencement_arrangement }}">
+              {{ spec.field_priorities.delivery_commencement_arrangement|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.delivery_commencement_arrangement %}priority-{{ spec.field_priorities.delivery_commencement_arrangement }}{% endif %}">
+          {{ spec.delivery_commencement_arrangement }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Delivery Confirmation:
+          {% if spec.field_priorities.delivery_commencement_confirmation %}
+            <span class="priority-badge {{ spec.field_priorities.delivery_commencement_confirmation }}">
+              {{ spec.field_priorities.delivery_commencement_confirmation|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.delivery_commencement_confirmation %}priority-{{ spec.field_priorities.delivery_commencement_confirmation }}{% endif %}">
+          {{ spec.delivery_commencement_confirmation }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Delivery Lead Time:
+          {% if spec.field_priorities.delivery_lead_time %}
+            <span class="priority-badge {{ spec.field_priorities.delivery_lead_time }}">
+              {{ spec.field_priorities.delivery_lead_time|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.delivery_lead_time %}priority-{{ spec.field_priorities.delivery_lead_time }}{% endif %}">
+          {{ spec.delivery_lead_time }}
+        </div>
+      </div>
+
+      <!-- Installation Costs Subsection -->
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Installation Costs</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          Bidder Responsibility:
+          {% if spec.field_priorities.installation_costs_bidder_responsibility %}
+            <span class="priority-badge {{ spec.field_priorities.installation_costs_bidder_responsibility }}">
+              {{ spec.field_priorities.installation_costs_bidder_responsibility|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.installation_costs_bidder_responsibility %}priority-{{ spec.field_priorities.installation_costs_bidder_responsibility }}{% endif %}">
+          {{ spec.installation_costs_bidder_responsibility }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Site Inspection Requirements:
+          {% if spec.field_priorities.installation_costs_site_inspection %}
+            <span class="priority-badge {{ spec.field_priorities.installation_costs_site_inspection }}">
+              {{ spec.field_priorities.installation_costs_site_inspection|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.installation_costs_site_inspection %}priority-{{ spec.field_priorities.installation_costs_site_inspection }}{% endif %}">
+          {{ spec.installation_costs_site_inspection }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          No Extra Claims:
+          {% if spec.field_priorities.installation_costs_no_extra_claims %}
+            <span class="priority-badge {{ spec.field_priorities.installation_costs_no_extra_claims }}">
+              {{ spec.field_priorities.installation_costs_no_extra_claims|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.installation_costs_no_extra_claims %}priority-{{ spec.field_priorities.installation_costs_no_extra_claims }}{% endif %}">
+          {{ spec.installation_costs_no_extra_claims }}
+        </div>
+      </div>
+
+      <!-- Acceptance, Testing & Commissioning Subsection -->
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Acceptance, Testing & Commissioning (T&C)</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          Performance Testing:
+          {% if spec.field_priorities.acceptance_testing_performance %}
+            <span class="priority-badge {{ spec.field_priorities.acceptance_testing_performance }}">
+              {{ spec.field_priorities.acceptance_testing_performance|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.acceptance_testing_performance %}priority-{{ spec.field_priorities.acceptance_testing_performance }}{% endif %}">
+          {{ spec.acceptance_testing_performance }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Test Procedures and Reports:
+          {% if spec.field_priorities.acceptance_testing_procedures %}
+            <span class="priority-badge {{ spec.field_priorities.acceptance_testing_procedures }}">
+              {{ spec.field_priorities.acceptance_testing_procedures|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.acceptance_testing_procedures %}priority-{{ spec.field_priorities.acceptance_testing_procedures }}{% endif %}">
+          {{ spec.acceptance_testing_procedures }}
+        </div>
+      </div>
+
+      <!-- Warranty Duration Subsection -->
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">Warranty Duration</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          Warranty Coverage:
+          {% if spec.field_priorities.warranty_duration_coverage %}
+            <span class="priority-badge {{ spec.field_priorities.warranty_duration_coverage }}">
+              {{ spec.field_priorities.warranty_duration_coverage|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.warranty_duration_coverage %}priority-{{ spec.field_priorities.warranty_duration_coverage }}{% endif %}">
+          {{ spec.warranty_duration_coverage }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Preventive Maintenance:
+          {% if spec.field_priorities.warranty_preventive_maintenance %}
+            <span class="priority-badge {{ spec.field_priorities.warranty_preventive_maintenance }}">
+              {{ spec.field_priorities.warranty_preventive_maintenance|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.warranty_preventive_maintenance %}priority-{{ spec.field_priorities.warranty_preventive_maintenance }}{% endif %}">
+          {{ spec.warranty_preventive_maintenance }}
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          Model Updates:
+          {% if spec.field_priorities.warranty_model_updates %}
+            <span class="priority-badge {{ spec.field_priorities.warranty_model_updates }}">
+              {{ spec.field_priorities.warranty_model_updates|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.warranty_model_updates %}priority-{{ spec.field_priorities.warranty_model_updates }}{% endif %}">
+          {{ spec.warranty_model_updates }}
+        </div>
+      </div>
+
+      <!-- After Sales Support -->
+      <h5 class="mt-4 mb-3" style="color: #495057; font-weight: 600;">After Sales Support</h5>
+      
+      <div class="detail-row">
+        <div class="detail-label">
+          After Sales Support:
+          {% if spec.field_priorities.after_sales_support %}
+            <span class="priority-badge {{ spec.field_priorities.after_sales_support }}">
+              {{ spec.field_priorities.after_sales_support|priority_display }}
+            </span>
+          {% endif %}
+        </div>
+        <div class="detail-value {% if spec.field_priorities.after_sales_support %}priority-{{ spec.field_priorities.after_sales_support }}{% endif %}">
+          {{ spec.after_sales_support }}
+        </div>
+      </div>
+
+      {% if spec.delivery_installation_remarks %}
+      <div class="detail-row">
+        <div class="detail-label">Delivery & Installation Remarks:</div>
+        <div class="detail-value">{{ spec.delivery_installation_remarks }}</div>
+      </div>
+      {% endif %}
+    </div>
 
     <!-- Timestamps -->
     <div class="detail-section">

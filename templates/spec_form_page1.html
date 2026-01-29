@@ -403,6 +403,626 @@
         </div>
       </div>
 
+      <!-- Medical Equipment Electrical Requirements Section (REQUIRED) -->
+      <div class="form-section">
+        <h3 class="section-title">Medical Equipment Electrical Requirements</h3>
+        
+        <!-- Electrical Requirement Selection (Radio Buttons) -->
+        <div class="mb-4">
+          <label class="form-label fw-bold">Electrical Requirement <span class="text-danger">*</span></label>
+          <p class="text-muted small">Select EITHER ONE option</p>
+          
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="radio" name="electrical_requirement_type" id="electrical230V" value="230V" {% if not spec or spec.electrical_requirement_type == '230V' %}checked{% endif %} required>
+            <label class="form-check-label" for="electrical230V">
+              <strong>Option 1: 230V ±10%, 50 ± 2Hz Single-phase</strong><br>
+              <small class="text-muted">230V ±10%, 50 ± 2Hz. Single-phase mains electrical supply, in compliance with local electricity standard.</small>
+            </label>
+          </div>
+          
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="radio" name="electrical_requirement_type" id="electrical400V" value="400V" {% if spec and spec.electrical_requirement_type == '400V' %}checked{% endif %} required>
+            <label class="form-check-label" for="electrical400V">
+              <strong>Option 2: 400V ±10%, 50 ± 2Hz Three-phase</strong><br>
+              <small class="text-muted">400V ±10%, 50 ± 2Hz. Three-phase mains electrical supply, in compliance with Singapore electricity standard.</small>
+            </label>
+          </div>
+          
+          <div class="mt-3">
+            <div class="priority-label-container">
+              <label class="form-label">Required Amperage (Amp) <span class="text-danger">*</span></label>
+              <select name="priority_electrical_requirement_amp" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.electrical_requirement_amp == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.electrical_requirement_amp == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.electrical_requirement_amp == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <input type="text" name="electrical_requirement_amp" class="form-control priority-field" data-field-name="electrical_requirement_amp" placeholder="Bidder to specify required Amp" value="{% if spec %}{{ spec.electrical_requirement_amp }}{% else %}Bidder to specify{% endif %}" required>
+          </div>
+        </div>
+
+        <!-- Sub-components of Electrical Requirement (Common to both options) -->
+        <div class="ms-4 border-start border-3 border-primary ps-4">
+          <h5 class="mb-3">Electrical Requirement Specifications</h5>
+          
+          <!-- Power Plug -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="powerPlugToggle" name="has_power_plug" {% if spec and spec.has_power_plug %}checked{% endif %}>
+              <label class="form-check-label" for="powerPlugToggle">
+                <strong>Power Plug</strong>
+              </label>
+            </div>
+            <div id="powerPlugBlock" class="optional-field" {% if spec and spec.has_power_plug %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Power Plug Specifications</label>
+                <select name="priority_power_plug" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.power_plug == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.power_plug == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.power_plug == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="power_plug" id="powerPlugInput" class="form-control priority-field" data-field-name="power_plug" rows="3">{% if spec %}{{ spec.power_plug }}{% else %}Compliant with BS 1363-1. 3-pins/prongs power plug with strain relief. The unit shall be fully integrated, with single moulded power plug. Connection shall be secured enough to resist accidental disconnection{% endif %}</textarea>
+            </div>
+          </div>
+
+          <!-- Power Cord -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="powerCordToggle" name="has_power_cord" {% if spec and spec.has_power_cord %}checked{% endif %}>
+              <label class="form-check-label" for="powerCordToggle">
+                <strong>Power Cord</strong>
+              </label>
+            </div>
+            <div id="powerCordBlock" class="optional-field" {% if spec and spec.has_power_cord %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Power Cord Specifications</label>
+                <select name="priority_power_cord" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.power_cord == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.power_cord == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.power_cord == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="power_cord" id="powerCordInput" class="form-control priority-field" data-field-name="power_cord" rows="2">{% if spec %}{{ spec.power_cord }}{% else %}Insulated and sheathed three-core hospital grade, flexible (for equipment in Operating Theater requires minimum 5m length){% endif %}</textarea>
+            </div>
+          </div>
+
+          <!-- Power Consumption kW (REQUIRED) -->
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Power Consumption (kW) <span class="text-danger">*</span></label>
+              <select name="priority_power_consumption" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.power_consumption == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.power_consumption == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.power_consumption == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <input type="text" name="power_consumption" class="form-control priority-field" data-field-name="power_consumption" placeholder="Bidder to specify highest power consumption" value="{% if spec %}{{ spec.power_consumption }}{% else %}Bidder to specify highest power consumption{% endif %}" required>
+          </div>
+
+          <!-- Fuse Holder -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="fuseHolderToggle" name="has_fuse_holder" {% if spec and spec.has_fuse_holder %}checked{% endif %}>
+              <label class="form-check-label" for="fuseHolderToggle">
+                <strong>Fuse Holder</strong>
+              </label>
+            </div>
+            <div id="fuseHolderBlock" class="optional-field" {% if spec and spec.has_fuse_holder %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Fuse Holder</label>
+                <select name="priority_fuse_holder" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.fuse_holder == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.fuse_holder == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.fuse_holder == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="fuse_holder" id="fuseHolderInput" class="form-control priority-field" data-field-name="fuse_holder" value="{% if spec %}{{ spec.fuse_holder }}{% else %}Preferably accessible from outer chassis{% endif %}">
+            </div>
+          </div>
+
+          <!-- Protection from Transient Power Disruptions -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="transientProtectionToggle" name="has_transient_protection" {% if spec and spec.has_transient_protection %}checked{% endif %}>
+              <label class="form-check-label" for="transientProtectionToggle">
+                <strong>Protection from Transient Power Disruptions</strong>
+              </label>
+            </div>
+            <div id="transientProtectionBlock" class="optional-field" {% if spec and spec.has_transient_protection %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Transient Power Disruption Protection</label>
+                <select name="priority_transient_protection" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.transient_protection == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.transient_protection == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.transient_protection == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="transient_protection" id="transientProtectionInput" class="form-control priority-field" data-field-name="transient_protection" value="{% if spec %}{{ spec.transient_protection }}{% else %}The performance of the unit shall not be affected from Transient Power Disruptions during use{% endif %}">
+            </div>
+          </div>
+
+          <!-- Circuit Breaker -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="circuitBreakerToggle" name="has_circuit_breaker" {% if spec and spec.has_circuit_breaker %}checked{% endif %}>
+              <label class="form-check-label" for="circuitBreakerToggle">
+                <strong>Circuit Breaker</strong>
+              </label>
+            </div>
+            <div id="circuitBreakerBlock" class="optional-field" {% if spec and spec.has_circuit_breaker %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Circuit Breaker</label>
+                <select name="priority_circuit_breaker" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.circuit_breaker == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.circuit_breaker == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.circuit_breaker == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="circuit_breaker" id="circuitBreakerInput" class="form-control priority-field" data-field-name="circuit_breaker" value="{% if spec %}{{ spec.circuit_breaker }}{% else %}The unit shall be equipped with self-tripping circuit breaker for protection against current overload{% endif %}">
+            </div>
+          </div>
+
+          <!-- Distribution Box -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="distributionBoxToggle" name="has_distribution_box" {% if spec and spec.has_distribution_box %}checked{% endif %}>
+              <label class="form-check-label" for="distributionBoxToggle">
+                <strong>Distribution Box</strong>
+              </label>
+            </div>
+            <div id="distributionBoxBlock" class="optional-field" {% if spec and spec.has_distribution_box %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">Distribution Box</label>
+                <select name="priority_distribution_box" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.distribution_box == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.distribution_box == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.distribution_box == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <textarea name="distribution_box" id="distributionBoxInput" class="form-control priority-field" data-field-name="distribution_box" rows="2">{% if spec %}{{ spec.distribution_box }}{% else %}Bidder is required to supply and install distribution box to support electrical works within exam room, technical room and air-conditioning systems{% endif %}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Internal Battery Section -->
+        <div class="mb-4 mt-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="internalBatteryToggle" name="has_internal_battery" {% if spec and spec.has_internal_battery %}checked{% endif %}>
+            <label class="form-check-label" for="internalBatteryToggle">
+              <strong>Internal Battery</strong>
+            </label>
+          </div>
+          <div id="internalBatteryBlock" class="optional-field" {% if spec and spec.has_internal_battery %}style="display: block;"{% endif %}>
+            <div class="priority-label-container">
+              <label class="form-label">Internal Battery</label>
+              <select name="priority_internal_battery" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.internal_battery == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.internal_battery == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.internal_battery == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <input type="text" name="internal_battery" id="internalBatteryInput" class="form-control priority-field" data-field-name="internal_battery" value="{% if spec %}{{ spec.internal_battery }}{% else %}Required{% endif %}">
+
+            <!-- Battery Type Sub-component -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="internalBatteryTypeToggle" name="has_internal_battery_type" {% if spec and spec.has_internal_battery_type %}checked{% endif %}>
+                <label class="form-check-label" for="internalBatteryTypeToggle">
+                  <strong>Battery Type</strong>
+                </label>
+              </div>
+              <div id="internalBatteryTypeBlock" class="optional-field" {% if spec and spec.has_internal_battery_type %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Internal Battery Type</label>
+                  <select name="priority_internal_battery_type" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.internal_battery_type == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.internal_battery_type == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.internal_battery_type == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="internal_battery_type" class="form-control priority-field" data-field-name="internal_battery_type" placeholder="e.g., Lithium-ion, Rechargeable" value="{% if spec %}{{ spec.internal_battery_type }}{% else %}Bidder to specify (e.g. lithium-ion){% endif %}">
+              </div>
+            </div>
+
+            <!-- Battery Operating Time -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="internalBatteryOperatingTimeToggle" name="has_internal_battery_operating_time" {% if spec and spec.has_internal_battery_operating_time %}checked{% endif %}>
+                <label class="form-check-label" for="internalBatteryOperatingTimeToggle">
+                  <strong>Battery Operating Time (hr)</strong>
+                </label>
+              </div>
+              <div id="internalBatteryOperatingTimeBlock" class="optional-field" {% if spec and spec.has_internal_battery_operating_time %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Operating Time</label>
+                  <select name="priority_internal_battery_operating_time" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.internal_battery_operating_time == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.internal_battery_operating_time == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.internal_battery_operating_time == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="internal_battery_operating_time" class="form-control priority-field" data-field-name="internal_battery_operating_time" value="{% if spec %}{{ spec.internal_battery_operating_time }}{% else %}Bidder to specify{% endif %}">
+              </div>
+            </div>
+
+            <!-- Battery Recharging Time -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="internalBatteryRechargingTimeToggle" name="has_internal_battery_recharging_time" {% if spec and spec.has_internal_battery_recharging_time %}checked{% endif %}>
+                <label class="form-check-label" for="internalBatteryRechargingTimeToggle">
+                  <strong>Battery Recharging Time</strong>
+                </label>
+              </div>
+              <div id="internalBatteryRechargingTimeBlock" class="optional-field" {% if spec and spec.has_internal_battery_recharging_time %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Recharging Time</label>
+                  <select name="priority_internal_battery_recharging_time" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.internal_battery_recharging_time == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.internal_battery_recharging_time == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.internal_battery_recharging_time == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="internal_battery_recharging_time" class="form-control priority-field" data-field-name="internal_battery_recharging_time" value="{% if spec %}{{ spec.internal_battery_recharging_time }}{% else %}Bidder to specify{% endif %}">
+              </div>
+            </div>
+
+            <!-- Battery Indicator -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="internalBatteryIndicatorToggle" name="has_internal_battery_indicator" {% if spec and spec.has_internal_battery_indicator %}checked{% endif %}>
+                <label class="form-check-label" for="internalBatteryIndicatorToggle">
+                  <strong>Battery Indicator</strong>
+                </label>
+              </div>
+              <div id="internalBatteryIndicatorBlock" class="optional-field" {% if spec and spec.has_internal_battery_indicator %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Battery Indicator</label>
+                  <select name="priority_internal_battery_indicator" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.internal_battery_indicator == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.internal_battery_indicator == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.internal_battery_indicator == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="internal_battery_indicator" class="form-control priority-field" data-field-name="internal_battery_indicator" value="{% if spec %}{{ spec.internal_battery_indicator }}{% else %}Bidder to specify{% endif %}">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- External Battery Section (same structure as Internal) -->
+        <div class="mb-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="externalBatteryToggle" name="has_external_battery" {% if spec and spec.has_external_battery %}checked{% endif %}>
+            <label class="form-check-label" for="externalBatteryToggle">
+              <strong>External Battery</strong>
+            </label>
+          </div>
+          <div id="externalBatteryBlock" class="optional-field" {% if spec and spec.has_external_battery %}style="display: block;"{% endif %}>
+            <div class="priority-label-container">
+              <label class="form-label">External Battery</label>
+              <select name="priority_external_battery" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.external_battery == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.external_battery == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.external_battery == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <input type="text" name="external_battery" id="externalBatteryInput" class="form-control priority-field" data-field-name="external_battery" value="{% if spec %}{{ spec.external_battery }}{% else %}Required{% endif %}">
+
+            <!-- External Battery Sub-components (same as Internal) -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="externalBatteryTypeToggle" name="has_external_battery_type" {% if spec and spec.has_external_battery_type %}checked{% endif %}>
+                <label class="form-check-label" for="externalBatteryTypeToggle">
+                  <strong>Battery Type</strong>
+                </label>
+              </div>
+              <div id="externalBatteryTypeBlock" class="optional-field" {% if spec and spec.has_external_battery_type %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">External Battery Type</label>
+                  <select name="priority_external_battery_type" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.external_battery_type == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.external_battery_type == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.external_battery_type == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="external_battery_type" class="form-control priority-field" data-field-name="external_battery_type" placeholder="e.g., AA, AAA, Rechargeable" value="{% if spec %}{{ spec.external_battery_type }}{% else %}Bidder to specify (AA, AAA){% endif %}">
+              </div>
+            </div>
+
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="externalBatteryOperatingTimeToggle" name="has_external_battery_operating_time" {% if spec and spec.has_external_battery_operating_time %}checked{% endif %}>
+                <label class="form-check-label" for="externalBatteryOperatingTimeToggle">
+                  <strong>Battery Operating Time (hr)</strong>
+                </label>
+              </div>
+              <div id="externalBatteryOperatingTimeBlock" class="optional-field" {% if spec and spec.has_external_battery_operating_time %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Operating Time</label>
+                  <select name="priority_external_battery_operating_time" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.external_battery_operating_time == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.external_battery_operating_time == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.external_battery_operating_time == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="external_battery_operating_time" class="form-control priority-field" data-field-name="external_battery_operating_time" value="{% if spec %}{{ spec.external_battery_operating_time }}{% else %}Bidder to specify{% endif %}">
+              </div>
+            </div>
+
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="externalBatteryRechargingTimeToggle" name="has_external_battery_recharging_time" {% if spec and spec.has_external_battery_recharging_time %}checked{% endif %}>
+                <label class="form-check-label" for="externalBatteryRechargingTimeToggle">
+                  <strong>Battery Recharging Time</strong>
+                </label>
+              </div>
+              <div id="externalBatteryRechargingTimeBlock" class="optional-field" {% if spec and spec.has_external_battery_recharging_time %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Recharging Time</label>
+                  <select name="priority_external_battery_recharging_time" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.external_battery_recharging_time == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.external_battery_recharging_time == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.external_battery_recharging_time == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="external_battery_recharging_time" class="form-control priority-field" data-field-name="external_battery_recharging_time" value="{% if spec %}{{ spec.external_battery_recharging_time }}{% else %}Bidder to specify{% endif %}">
+              </div>
+            </div>
+
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="externalBatteryIndicatorToggle" name="has_external_battery_indicator" {% if spec and spec.has_external_battery_indicator %}checked{% endif %}>
+                <label class="form-check-label" for="externalBatteryIndicatorToggle">
+                  <strong>Battery Indicator</strong>
+                </label>
+              </div>
+              <div id="externalBatteryIndicatorBlock" class="optional-field" {% if spec and spec.has_external_battery_indicator %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Battery Indicator</label>
+                  <select name="priority_external_battery_indicator" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.external_battery_indicator == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.external_battery_indicator == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.external_battery_indicator == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="external_battery_indicator" class="form-control priority-field" data-field-name="external_battery_indicator" value="{% if spec %}{{ spec.external_battery_indicator }}{% else %}Bidder to specify{% endif %}">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPS System Section -->
+        <div class="mb-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="upsSystemToggle" name="has_ups_system" {% if spec and spec.has_ups_system %}checked{% endif %}>
+            <label class="form-check-label" for="upsSystemToggle">
+              <strong>Uninterruptible Power Supply (UPS) System</strong>
+            </label>
+          </div>
+          <div id="upsSystemBlock" class="optional-field" {% if spec and spec.has_ups_system %}style="display: block;"{% endif %}>
+            <div class="priority-label-container">
+              <label class="form-label">UPS System</label>
+              <select name="priority_ups_system" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ups_system == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.ups_system == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.ups_system == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <input type="text" name="ups_system" id="upsSystemInput" class="form-control priority-field" data-field-name="ups_system" value="{% if spec %}{{ spec.ups_system }}{% else %}Required. Bidder must provide sufficient UPS supply for the proposed system.{% endif %}">
+
+            <!-- UPS Coverage -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="upsCoverageToggle" name="has_ups_coverage" {% if spec and spec.has_ups_coverage %}checked{% endif %}>
+                <label class="form-check-label" for="upsCoverageToggle">
+                  <strong>Coverage</strong>
+                </label>
+              </div>
+              <div id="upsCoverageBlock" class="optional-field" {% if spec and spec.has_ups_coverage %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">UPS Coverage</label>
+                  <select name="priority_ups_coverage" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ups_coverage == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.ups_coverage == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.ups_coverage == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="ups_coverage" class="form-control priority-field" data-field-name="ups_coverage" value="{% if spec %}{{ spec.ups_coverage }}{% else %}Angiography system function and control console{% endif %}">
+              </div>
+            </div>
+
+            <!-- UPS Power Rating -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="upsPowerRatingToggle" name="has_ups_power_rating" {% if spec and spec.has_ups_power_rating %}checked{% endif %}>
+                <label class="form-check-label" for="upsPowerRatingToggle">
+                  <strong>UPS System Power Rating</strong>
+                </label>
+              </div>
+              <div id="upsPowerRatingBlock" class="optional-field" {% if spec and spec.has_ups_power_rating %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Power Rating</label>
+                  <select name="priority_ups_power_rating" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ups_power_rating == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.ups_power_rating == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.ups_power_rating == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="ups_power_rating" class="form-control priority-field" data-field-name="ups_power_rating" value="{% if spec %}{{ spec.ups_power_rating }}{% else %}Bidder to provide power rating sufficient for at least 10 minutes{% endif %}">
+              </div>
+            </div>
+
+            <!-- IEC 62040 Compliance -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="upsIec62040Toggle" name="has_ups_iec_62040" {% if spec and spec.has_ups_iec_62040 %}checked{% endif %}>
+                <label class="form-check-label" for="upsIec62040Toggle">
+                  <strong>Compliant with IEC 62040 - Uninterruptible Power Systems (UPS)</strong>
+                </label>
+              </div>
+              <div id="upsIec62040Block" class="optional-field" {% if spec and spec.has_ups_iec_62040 %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">IEC 62040 Compliance</label>
+                  <select name="priority_ups_iec_62040" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ups_iec_62040 == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.ups_iec_62040 == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.ups_iec_62040 == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <input type="text" name="ups_iec_62040" class="form-control priority-field" data-field-name="ups_iec_62040" value="{% if spec %}{{ spec.ups_iec_62040 }}{% else %}Required. Bidder to provide certificate.{% endif %}">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compliance Certificates Section -->
+        <div class="mt-5">
+          <h5 class="mb-3">Compliance Certifications</h5>
+
+          <!-- IEC 61010-1 -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="iec61010Toggle" name="has_iec_61010" {% if spec and spec.has_iec_61010 %}checked{% endif %}>
+              <label class="form-check-label" for="iec61010Toggle">
+                <strong>Compliant with IEC 61010-1 Standard (Safety Requirements for Electrical Equipment for Measurement, Control, and Laboratory Use)</strong>
+              </label>
+            </div>
+            <div id="iec61010Block" class="optional-field" {% if spec and spec.has_iec_61010 %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">IEC 61010-1 Compliance</label>
+                <select name="priority_iec_61010" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.iec_61010 == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.iec_61010 == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.iec_61010 == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="iec_61010" id="iec61010Input" class="form-control priority-field" data-field-name="iec_61010" value="{% if spec %}{{ spec.iec_61010 }}{% else %}Required. Bidder to provide certificate.{% endif %}">
+            </div>
+          </div>
+
+          <!-- ISO or NSF/ANSI -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="isoNsfToggle" name="has_iso_nsf" {% if spec and spec.has_iso_nsf %}checked{% endif %}>
+              <label class="form-check-label" for="isoNsfToggle">
+                <strong>Compliant with ISO or NSF/ANSI Standards (Clean Room Safety and Biosafety Cabinet Design and Performance)</strong>
+              </label>
+            </div>
+            <div id="isoNsfBlock" class="optional-field" {% if spec and spec.has_iso_nsf %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">ISO or NSF/ANSI Compliance</label>
+                <select name="priority_iso_nsf" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.iso_nsf == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.iso_nsf == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.iso_nsf == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="iso_nsf" id="isoNsfInput" class="form-control priority-field" data-field-name="iso_nsf" value="{% if spec %}{{ spec.iso_nsf }}{% else %}Required. Bidder to provide certificate.{% endif %}">
+            </div>
+          </div>
+
+          <!-- IEC 61326-1 -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="iec61326Toggle" name="has_iec_61326" {% if spec and spec.has_iec_61326 %}checked{% endif %}>
+              <label class="form-check-label" for="iec61326Toggle">
+                <strong>Compliant with IEC 61326-1 Standard (Electrical equipment for measurement, control and laboratory use - Electromagnetic Compatibility)</strong>
+              </label>
+            </div>
+            <div id="iec61326Block" class="optional-field" {% if spec and spec.has_iec_61326 %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">IEC 61326-1 Compliance</label>
+                <select name="priority_iec_61326" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.iec_61326 == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.iec_61326 == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.iec_61326 == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="iec_61326" id="iec61326Input" class="form-control priority-field" data-field-name="iec_61326" value="{% if spec %}{{ spec.iec_61326 }}{% else %}Required. Bidder to provide certificate.{% endif %}">
+            </div>
+          </div>
+
+          <!-- IEC 60601-1 -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="iec60601Toggle" name="has_iec_60601" {% if spec and spec.has_iec_60601 %}checked{% endif %}>
+              <label class="form-check-label" for="iec60601Toggle">
+                <strong>Compliant with IEC 60601-1 Standard (Medical electrical equipment - Part 1: General requirements for basic safety and essential performance)</strong>
+              </label>
+            </div>
+            <div id="iec60601Block" class="optional-field" {% if spec and spec.has_iec_60601 %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">IEC 60601-1 Compliance</label>
+                <select name="priority_iec_60601" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.iec_60601 == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.iec_60601 == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.iec_60601 == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="iec_60601" id="iec60601Input" class="form-control priority-field" data-field-name="iec_60601" value="{% if spec %}{{ spec.iec_60601 }}{% else %}Required. Bidder to provide certificate.{% endif %}">
+            </div>
+          </div>
+
+          <!-- IEC 60529 -->
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="iec60529Toggle" name="has_iec_60529" {% if spec and spec.has_iec_60529 %}checked{% endif %}>
+              <label class="form-check-label" for="iec60529Toggle">
+                <strong>Compliant with IEC 60529 Standard (Degree of enclosure protection from liquid or dust)</strong>
+              </label>
+            </div>
+            <div id="iec60529Block" class="optional-field" {% if spec and spec.has_iec_60529 %}style="display: block;"{% endif %}>
+              <div class="priority-label-container">
+                <label class="form-label">IEC 60529 Compliance (IP Code)</label>
+                <select name="priority_iec_60529" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.iec_60529 == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.iec_60529 == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.iec_60529 == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="iec_60529" id="iec60529Input" class="form-control priority-field" data-field-name="iec_60529" placeholder="e.g., IP54, IP65" value="{% if spec %}{{ spec.iec_60529 }}{% else %}Required. Bidder to provide IP Code.{% endif %}">
+            </div>
+          </div>
+        </div>
+
+        <!-- Required Fields (No Toggles) -->
+        <div class="mt-5">
+          <h5 class="mb-3">Additional Requirements</h5>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Certifications related to Energy Efficiency <span class="text-danger">*</span></label>
+              <select name="priority_energy_efficiency_cert" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.energy_efficiency_cert == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.energy_efficiency_cert == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.energy_efficiency_cert == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="energy_efficiency_cert" class="form-control priority-field" data-field-name="energy_efficiency_cert" rows="2" required>{% if spec %}{{ spec.energy_efficiency_cert }}{% else %}Bidder to provide relevant certification/documentation{% endif %}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Medical Equipment Safety Alerts <span class="text-danger">*</span></label>
+              <select name="priority_safety_alerts" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.safety_alerts == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.safety_alerts == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.safety_alerts == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="safety_alerts" class="form-control priority-field" data-field-name="safety_alerts" rows="3" required>{% if spec %}{{ spec.safety_alerts }}{% else %}Bidder to specify if there are any reported Safety Alerts or Safety Notice for the proposed model. Bidder to provide alerts/recall letter and corrective action document.{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Electrical Requirements Remarks -->
+        <div class="mt-3">
+          <label class="form-label">Electrical Requirements Remarks</label>
+          <textarea name="electrical_requirements_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.electrical_requirements_remarks }}{% endif %}</textarea>
+        </div>
+      </div>
+
+
       <!-- IT Requirements Section (Optional) -->
       <div class="form-section">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -1156,6 +1776,314 @@
             <textarea name="room_requirements_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.room_requirements_remarks }}{% endif %}</textarea>
           </div>
 
+        </div>
+      </div>
+
+      <!-- Delivery, Installation & Acceptance Section (REQUIRED) -->
+      <div class="form-section">
+        <h3 class="section-title">Delivery, Installation & Acceptance</h3>
+        
+        <!-- Installation/Site Requirements (Optional Toggle) -->
+        <div class="mb-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="installationSiteRequirementsToggle" name="has_installation_site_requirements" {% if spec and spec.has_installation_site_requirements %}checked{% endif %}>
+            <label class="form-check-label" for="installationSiteRequirementsToggle">
+              <strong>Installation/Site Requirements (if applicable)</strong>
+            </label>
+          </div>
+          <div id="installationSiteRequirementsBlock" class="optional-field" {% if spec and spec.has_installation_site_requirements %}style="display: block;"{% endif %}>
+            <div class="priority-label-container">
+              <label class="form-label">Installation/Site Requirements</label>
+              <select name="priority_installation_site_requirements" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.installation_site_requirements == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.installation_site_requirements == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.installation_site_requirements == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="installation_site_requirements" id="installationSiteRequirementsInput" class="form-control priority-field" data-field-name="installation_site_requirements" rows="8">{% if spec %}{{ spec.installation_site_requirements }}{% else %}Bidder to provide documentation clearly describing all services/requirements (e.g. water, drain, power, floor drop, ducting, etc.) necessary to complete the installation of the equipment. This includes Shop Drawing, Method Statement and other documents deemed necessary. The Method Statement shall include the following details at minimum;
+a. Timeline for equipment delivery, installation, testing & commissioning and hand-over methodology
+b. Equipment setting out/layout
+c. Delivery and installation approach (including delivery route)
+d. Testing & Commissioning approach and checklist
+e. Risk Assessment for installation, operating and servicing of equipment (This includes identifying, assessing risks and prioritising measures to control identified risks){% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Site Readiness Inspection (Optional Toggle) -->
+        <div class="mb-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="siteReadinessInspectionToggle" name="has_site_readiness_inspection" {% if spec and spec.has_site_readiness_inspection %}checked{% endif %}>
+            <label class="form-check-label" for="siteReadinessInspectionToggle">
+              <strong>Site Readiness Inspection</strong>
+            </label>
+          </div>
+          <div id="siteReadinessInspectionBlock" class="optional-field" {% if spec and spec.has_site_readiness_inspection %}style="display: block;"{% endif %}>
+            <div class="priority-label-container">
+              <label class="form-label">Site Readiness Inspection</label>
+              <select name="priority_site_readiness_inspection" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.site_readiness_inspection == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.site_readiness_inspection == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.site_readiness_inspection == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="site_readiness_inspection" id="siteReadinessInspectionInput" class="form-control priority-field" data-field-name="site_readiness_inspection" rows="2">{% if spec %}{{ spec.site_readiness_inspection }}{% else %}Bidder to conduct site inspection and provide site inspection report prior to commencement of pre-installation works.{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Pre-Installation Commencement (Optional Toggle with Sub-components) -->
+        <div class="mb-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="preInstallationCommencementToggle" name="has_pre_installation_commencement" {% if spec and spec.has_pre_installation_commencement %}checked{% endif %}>
+            <label class="form-check-label" for="preInstallationCommencementToggle">
+              <strong>Pre-Installation Commencement</strong>
+            </label>
+          </div>
+          <div id="preInstallationCommencementBlock" class="optional-field" {% if spec and spec.has_pre_installation_commencement %}style="display: block;"{% endif %}>
+            <div class="priority-label-container">
+              <label class="form-label">Pre-Installation Commencement</label>
+              <select name="priority_pre_installation_commencement" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.pre_installation_commencement == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.pre_installation_commencement == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.pre_installation_commencement == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="pre_installation_commencement" id="preInstallationCommencementInput" class="form-control priority-field" data-field-name="pre_installation_commencement" rows="2">{% if spec %}{{ spec.pre_installation_commencement }}{% else %}Bidder to plan and carry out all required pre-installation works as stipulated in the approved Method Statement.{% endif %}</textarea>
+
+            <!-- Sub-component: Floor Trunking and Cabling Works -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="floorTrunkingCablingToggle" name="has_floor_trunking_cabling" {% if spec and spec.has_floor_trunking_cabling %}checked{% endif %}>
+                <label class="form-check-label" for="floorTrunkingCablingToggle">
+                  <strong>Floor Trunking and Cabling Works</strong>
+                </label>
+              </div>
+              <div id="floorTrunkingCablingBlock" class="optional-field" {% if spec and spec.has_floor_trunking_cabling %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Floor Trunking and Cabling Works</label>
+                  <select name="priority_floor_trunking_cabling" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.floor_trunking_cabling == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.floor_trunking_cabling == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.floor_trunking_cabling == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <textarea name="floor_trunking_cabling" id="floorTrunkingCablingInput" class="form-control priority-field" data-field-name="floor_trunking_cabling" rows="2">{% if spec %}{{ spec.floor_trunking_cabling }}{% else %}Bidder to plan and install all necessary floor and wall trunking, conduits, and cabling. This is to ensure efficient, safe and seamless connectivity between the imaging modality in the exam room to the monitors, AV equipment, dedicated control room and technical room.{% endif %}</textarea>
+              </div>
+            </div>
+
+            <!-- Sub-component: Backfilling and Floor Screeding -->
+            <div class="mt-3 ms-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="backfillingScreedinToggle" name="has_backfilling_screeding" {% if spec and spec.has_backfilling_screeding %}checked{% endif %}>
+                <label class="form-check-label" for="backfillingScreedinToggle">
+                  <strong>Backfilling and Floor Screeding</strong>
+                </label>
+              </div>
+              <div id="backfillingScreedinBlock" class="optional-field" {% if spec and spec.has_backfilling_screeding %}style="display: block;"{% endif %}>
+                <div class="priority-label-container">
+                  <label class="form-label">Backfilling and Floor Screeding</label>
+                  <select name="priority_backfilling_screeding" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                    <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.backfilling_screeding == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    <option value="preferred" {% if spec and spec.field_priorities.backfilling_screeding == 'preferred' %}selected{% endif %}>Preferred</option>
+                    <option value="required" {% if spec and spec.field_priorities.backfilling_screeding == 'required' %}selected{% endif %}>Required</option>
+                  </select>
+                </div>
+                <textarea name="backfilling_screeding" id="backfillingScreedinInput" class="form-control priority-field" data-field-name="backfilling_screeding" rows="2">{% if spec %}{{ spec.backfilling_screeding }}{% else %}Upon completion of floor trunking and cabling works, bidder to complete necessary backfilling and floor screeding works in compliance with the architectural standard sets by the client.{% endif %}</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pre-Installation Completion Inspection (Optional Toggle) -->
+        <div class="mb-4">
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="preInstallationInspectionToggle" name="has_pre_installation_inspection" {% if spec and spec.has_pre_installation_inspection %}checked{% endif %}>
+            <label class="form-check-label" for="preInstallationInspectionToggle">
+              <strong>Pre-Installation Completion Inspection</strong>
+            </label>
+          </div>
+          <div id="preInstallationInspectionBlock" class="optional-field" {% if spec and spec.has_pre_installation_inspection %}style="display: block;"{% endif %}>
+            <div class="priority-label-container">
+              <label class="form-label">Pre-Installation Completion Inspection</label>
+              <select name="priority_pre_installation_inspection" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.pre_installation_inspection == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.pre_installation_inspection == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.pre_installation_inspection == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="pre_installation_inspection" id="preInstallationInspectionInput" class="form-control priority-field" data-field-name="pre_installation_inspection" rows="2">{% if spec %}{{ spec.pre_installation_inspection }}{% else %}Bidder to conduct inspection of pre-installation works completed with the Hospital and relevant consultants. A pre-installation works completion report shall be provided, indicating the final location is ready for equipment delivery and installation.{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Delivery Commencement (Required - 2 Fields) -->
+        <div class="mt-5">
+          <h5 class="mb-3">Delivery Commencement <span class="text-danger">*</span></h5>
+          
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Delivery Arrangement <span class="text-danger">*</span></label>
+              <select name="priority_delivery_commencement_arrangement" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.delivery_commencement_arrangement == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.delivery_commencement_arrangement == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.delivery_commencement_arrangement == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="delivery_commencement_arrangement" class="form-control priority-field" data-field-name="delivery_commencement_arrangement" rows="2" required>{% if spec %}{{ spec.delivery_commencement_arrangement }}{% else %}Arrangement for equipment delivery shall only commenced upon site readiness confirmation by Bidder and the Hospital.{% endif %}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Delivery Confirmation <span class="text-danger">*</span></label>
+              <select name="priority_delivery_commencement_confirmation" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.delivery_commencement_confirmation == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.delivery_commencement_confirmation == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.delivery_commencement_confirmation == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="delivery_commencement_confirmation" class="form-control priority-field" data-field-name="delivery_commencement_confirmation" rows="2" required>{% if spec %}{{ spec.delivery_commencement_confirmation }}{% else %}Delivery of equipment to the hospital shall be commenced upon confirmation from the Hospital.{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Delivery Lead Time (Required) -->
+        <div class="mb-3">
+          <div class="priority-label-container">
+            <label class="form-label">Delivery Lead Time <span class="text-danger">*</span></label>
+            <select name="priority_delivery_lead_time" class="form-select form-select-sm priority-selector" style="width: 150px;">
+              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.delivery_lead_time == 'not_specified' %}selected{% endif %}>Not Specified</option>
+              <option value="preferred" {% if spec and spec.field_priorities.delivery_lead_time == 'preferred' %}selected{% endif %}>Preferred</option>
+              <option value="required" {% if spec and spec.field_priorities.delivery_lead_time == 'required' %}selected{% endif %}>Required</option>
+            </select>
+          </div>
+          <input type="text" name="delivery_lead_time" class="form-control priority-field" data-field-name="delivery_lead_time" placeholder="e.g., 90 days from Tender Award" value="{% if spec %}{{ spec.delivery_lead_time }}{% else %}Bidder to indicate number of days required to deliver equipment to site from the date of Tender Award{% endif %}" required>
+        </div>
+
+        <!-- Installation Costs (Required - 3 Fields) -->
+        <div class="mt-5">
+          <h5 class="mb-3">Installation Costs <span class="text-danger">*</span></h5>
+          
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Bidder Responsibility <span class="text-danger">*</span></label>
+              <select name="priority_installation_costs_bidder_responsibility" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.installation_costs_bidder_responsibility == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.installation_costs_bidder_responsibility == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.installation_costs_bidder_responsibility == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="installation_costs_bidder_responsibility" class="form-control priority-field" data-field-name="installation_costs_bidder_responsibility" rows="3" required>{% if spec %}{{ spec.installation_costs_bidder_responsibility }}{% else %}All costs involved for pre-installation, delivery and installation of equipment at the final locations must be borne by the bidder. The Bidder shall inspect the site and fully acquaint with the nature of the work, local conditions and facilities available including water, drainage, ventilation and air conditioning, where the equipment is to be installed before tender submission.{% endif %}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Site Inspection Requirements <span class="text-danger">*</span></label>
+              <select name="priority_installation_costs_site_inspection" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.installation_costs_site_inspection == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.installation_costs_site_inspection == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.installation_costs_site_inspection == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="installation_costs_site_inspection" class="form-control priority-field" data-field-name="installation_costs_site_inspection" rows="3" required>{% if spec %}{{ spec.installation_costs_site_inspection }}{% else %}Bidder shall also utilise other methods necessary to fully ascertain other matters, site accessibility to equipment, condition or constructions that may affect the preparation of the tender (e.g. installation completion, works subject to inspection by Infection Control Unit, AHU Engineers and Fire Safety Officer etc.).{% endif %}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">No Extra Claims <span class="text-danger">*</span></label>
+              <select name="priority_installation_costs_no_extra_claims" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.installation_costs_no_extra_claims == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.installation_costs_no_extra_claims == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.installation_costs_no_extra_claims == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="installation_costs_no_extra_claims" class="form-control priority-field" data-field-name="installation_costs_no_extra_claims" rows="2" required>{% if spec %}{{ spec.installation_costs_no_extra_claims }}{% else %}No claim for extra payment will be entertained by the hospital. The Bidder shall be liable for the full execution of all works necessary to complete the installation.{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Acceptance, Testing & Commissioning (Required - 2 Fields) -->
+        <div class="mt-5">
+          <h5 class="mb-3">Acceptance, Testing & Commissioning (T&C) <span class="text-danger">*</span></h5>
+          
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Performance Testing <span class="text-danger">*</span></label>
+              <select name="priority_acceptance_testing_performance" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.acceptance_testing_performance == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.acceptance_testing_performance == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.acceptance_testing_performance == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="acceptance_testing_performance" class="form-control priority-field" data-field-name="acceptance_testing_performance" rows="3" required>{% if spec %}{{ spec.acceptance_testing_performance }}{% else %}After equipment delivery, Bidder must perform comprehensive acceptance, testing & commissioning (e.g: performance test, electrical safety test, pressure test, etc). During testing, the Bidder shall be represented by a competent staff suitably equipped with all necessary (calibrated) test equipment and tools, and procedural checklist.{% endif %}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Test Procedures and Reports <span class="text-danger">*</span></label>
+              <select name="priority_acceptance_testing_procedures" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.acceptance_testing_procedures == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.acceptance_testing_procedures == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.acceptance_testing_procedures == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="acceptance_testing_procedures" class="form-control priority-field" data-field-name="acceptance_testing_procedures" rows="2" required>{% if spec %}{{ spec.acceptance_testing_procedures }}{% else %}Bidder shall inspect and test all medical equipment supplied to hospital in accordance to the manufacturer's recommended procedures. Verified printed test reports shall be submitted for each unit of equipment by serial number.{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Warranty Duration (Required - 3 Fields) -->
+        <div class="mt-5">
+          <h5 class="mb-3">Warranty Duration <span class="text-danger">*</span></h5>
+          
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Warranty Coverage <span class="text-danger">*</span></label>
+              <select name="priority_warranty_duration_coverage" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.warranty_duration_coverage == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.warranty_duration_coverage == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.warranty_duration_coverage == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="warranty_duration_coverage" class="form-control priority-field" data-field-name="warranty_duration_coverage" rows="2" required>{% if spec %}{{ spec.warranty_duration_coverage }}{% else %}24 months, commencing from the hospital operation date. Warranty shall cover preventative maintenance, unlimited breakdown service calls, calibration, spare parts, consumables, and software updates at no additional costs.{% endif %}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Preventive Maintenance <span class="text-danger">*</span></label>
+              <select name="priority_warranty_preventive_maintenance" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.warranty_preventive_maintenance == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.warranty_preventive_maintenance == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.warranty_preventive_maintenance == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="warranty_preventive_maintenance" class="form-control priority-field" data-field-name="warranty_preventive_maintenance" rows="2" required>{% if spec %}{{ spec.warranty_preventive_maintenance }}{% else %}Preventive Maintenance of the unit shall be in accordance with the manufacturer's recommended procedures and intervals.{% endif %}</textarea>
+          </div>
+
+          <div class="mb-3">
+            <div class="priority-label-container">
+              <label class="form-label">Model Updates <span class="text-danger">*</span></label>
+              <select name="priority_warranty_model_updates" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.warranty_model_updates == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                <option value="preferred" {% if spec and spec.field_priorities.warranty_model_updates == 'preferred' %}selected{% endif %}>Preferred</option>
+                <option value="required" {% if spec and spec.field_priorities.warranty_model_updates == 'required' %}selected{% endif %}>Required</option>
+              </select>
+            </div>
+            <textarea name="warranty_model_updates" class="form-control priority-field" data-field-name="warranty_model_updates" rows="2" required>{% if spec %}{{ spec.warranty_model_updates }}{% else %}Bidder to inform of newer improved model or software or database update which is introduced during the warranty & contract period.{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- After Sales Support (Required) -->
+        <div class="mb-3">
+          <div class="priority-label-container">
+            <label class="form-label">After Sales Support <span class="text-danger">*</span></label>
+            <select name="priority_after_sales_support" class="form-select form-select-sm priority-selector" style="width: 150px;">
+              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.after_sales_support == 'not_specified' %}selected{% endif %}>Not Specified</option>
+              <option value="preferred" {% if spec and spec.field_priorities.after_sales_support == 'preferred' %}selected{% endif %}>Preferred</option>
+              <option value="required" {% if spec and spec.field_priorities.after_sales_support == 'required' %}selected{% endif %}>Required</option>
+            </select>
+          </div>
+          <input type="text" name="after_sales_support" class="form-control priority-field" data-field-name="after_sales_support" value="{% if spec %}{{ spec.after_sales_support }}{% else %}Locally based technical and applications support personnel shall be available{% endif %}" required>
+        </div>
+
+        <!-- Delivery & Installation Remarks -->
+        <div class="mt-3">
+          <label class="form-label">Delivery & Installation Remarks</label>
+          <textarea name="delivery_installation_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.delivery_installation_remarks }}{% endif %}</textarea>
         </div>
       </div>
 

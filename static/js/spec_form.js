@@ -1801,3 +1801,328 @@ setTimeout(function() {
     }
   }
 }, 300);
+
+// ========================================
+// MEDICAL EQUIPMENT ELECTRICAL REQUIREMENTS SECTION
+// ========================================
+
+// Power Plug Toggle
+const powerPlugToggle = document.getElementById('powerPlugToggle');
+const powerPlugBlock = document.getElementById('powerPlugBlock');
+if (powerPlugToggle && powerPlugBlock) {
+  powerPlugToggle.addEventListener('change', function() {
+    powerPlugBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Power Cord Toggle
+const powerCordToggle = document.getElementById('powerCordToggle');
+const powerCordBlock = document.getElementById('powerCordBlock');
+if (powerCordToggle && powerCordBlock) {
+  powerCordToggle.addEventListener('change', function() {
+    powerCordBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Fuse Holder Toggle
+const fuseHolderToggle = document.getElementById('fuseHolderToggle');
+const fuseHolderBlock = document.getElementById('fuseHolderBlock');
+if (fuseHolderToggle && fuseHolderBlock) {
+  fuseHolderToggle.addEventListener('change', function() {
+    fuseHolderBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Transient Protection Toggle
+const transientProtectionToggle = document.getElementById('transientProtectionToggle');
+const transientProtectionBlock = document.getElementById('transientProtectionBlock');
+if (transientProtectionToggle && transientProtectionBlock) {
+  transientProtectionToggle.addEventListener('change', function() {
+    transientProtectionBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Circuit Breaker Toggle
+const circuitBreakerToggle = document.getElementById('circuitBreakerToggle');
+const circuitBreakerBlock = document.getElementById('circuitBreakerBlock');
+if (circuitBreakerToggle && circuitBreakerBlock) {
+  circuitBreakerToggle.addEventListener('change', function() {
+    circuitBreakerBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Distribution Box Toggle
+const distributionBoxToggle = document.getElementById('distributionBoxToggle');
+const distributionBoxBlock = document.getElementById('distributionBoxBlock');
+if (distributionBoxToggle && distributionBoxBlock) {
+  distributionBoxToggle.addEventListener('change', function() {
+    distributionBoxBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Internal Battery Toggle (with sub-components)
+const internalBatteryToggle = document.getElementById('internalBatteryToggle');
+const internalBatteryBlock = document.getElementById('internalBatteryBlock');
+if (internalBatteryToggle && internalBatteryBlock) {
+  internalBatteryToggle.addEventListener('change', function() {
+    internalBatteryBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Internal Battery Sub-components
+['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+  const toggle = document.getElementById(`internalBattery${subcomp}Toggle`);
+  const block = document.getElementById(`internalBattery${subcomp}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// External Battery Toggle (with sub-components)
+const externalBatteryToggle = document.getElementById('externalBatteryToggle');
+const externalBatteryBlock = document.getElementById('externalBatteryBlock');
+if (externalBatteryToggle && externalBatteryBlock) {
+  externalBatteryToggle.addEventListener('change', function() {
+    externalBatteryBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// External Battery Sub-components
+['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+  const toggle = document.getElementById(`externalBattery${subcomp}Toggle`);
+  const block = document.getElementById(`externalBattery${subcomp}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// UPS System Toggle (with sub-components)
+const upsSystemToggle = document.getElementById('upsSystemToggle');
+const upsSystemBlock = document.getElementById('upsSystemBlock');
+if (upsSystemToggle && upsSystemBlock) {
+  upsSystemToggle.addEventListener('change', function() {
+    upsSystemBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// UPS Sub-components
+['Coverage', 'PowerRating', 'Iec62040'].forEach(subcomp => {
+  const toggle = document.getElementById(`ups${subcomp}Toggle`);
+  const block = document.getElementById(`ups${subcomp}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// Compliance Certificate Toggles
+['iec61010', 'isoNsf', 'iec61326', 'iec60601', 'iec60529'].forEach(cert => {
+  const toggle = document.getElementById(`${cert}Toggle`);
+  const block = document.getElementById(`${cert}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// ========================================
+// AUTO-EXPAND ELECTRICAL REQUIREMENTS ON EDIT
+// ========================================
+
+setTimeout(function() {
+  console.log('🔍 Checking Electrical Requirements toggles...');
+  
+  // Check if any electrical requirement fields are enabled
+  const hasAnyElectricalFields = 
+    document.getElementById('powerPlugToggle')?.checked ||
+    document.getElementById('powerCordToggle')?.checked ||
+    document.getElementById('fuseHolderToggle')?.checked ||
+    document.getElementById('transientProtectionToggle')?.checked ||
+    document.getElementById('circuitBreakerToggle')?.checked ||
+    document.getElementById('distributionBoxToggle')?.checked ||
+    document.getElementById('internalBatteryToggle')?.checked ||
+    document.getElementById('externalBatteryToggle')?.checked ||
+    document.getElementById('upsSystemToggle')?.checked ||
+    document.getElementById('iec61010Toggle')?.checked ||
+    document.getElementById('isoNsfToggle')?.checked ||
+    document.getElementById('iec61326Toggle')?.checked ||
+    document.getElementById('iec60601Toggle')?.checked ||
+    document.getElementById('iec60529Toggle')?.checked;
+
+  console.log('  hasAnyElectricalFields:', hasAnyElectricalFields);
+
+  if (hasAnyElectricalFields) {
+    console.log('✅ Auto-expanding Electrical Requirements section (sub-fields detected)');
+    
+    // Show all checked blocks
+    if (document.getElementById('powerPlugToggle')?.checked) {
+      document.getElementById('powerPlugBlock').style.display = 'block';
+    }
+    if (document.getElementById('powerCordToggle')?.checked) {
+      document.getElementById('powerCordBlock').style.display = 'block';
+    }
+    if (document.getElementById('fuseHolderToggle')?.checked) {
+      document.getElementById('fuseHolderBlock').style.display = 'block';
+    }
+    if (document.getElementById('transientProtectionToggle')?.checked) {
+      document.getElementById('transientProtectionBlock').style.display = 'block';
+    }
+    if (document.getElementById('circuitBreakerToggle')?.checked) {
+      document.getElementById('circuitBreakerBlock').style.display = 'block';
+    }
+    if (document.getElementById('distributionBoxToggle')?.checked) {
+      document.getElementById('distributionBoxBlock').style.display = 'block';
+    }
+    
+    // Internal Battery
+    if (document.getElementById('internalBatteryToggle')?.checked) {
+      document.getElementById('internalBatteryBlock').style.display = 'block';
+      ['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+        const toggle = document.getElementById(`internalBattery${subcomp}Toggle`);
+        const block = document.getElementById(`internalBattery${subcomp}Block`);
+        if (toggle?.checked && block) {
+          block.style.display = 'block';
+        }
+      });
+    }
+    
+    // External Battery
+    if (document.getElementById('externalBatteryToggle')?.checked) {
+      document.getElementById('externalBatteryBlock').style.display = 'block';
+      ['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+        const toggle = document.getElementById(`externalBattery${subcomp}Toggle`);
+        const block = document.getElementById(`externalBattery${subcomp}Block`);
+        if (toggle?.checked && block) {
+          block.style.display = 'block';
+        }
+      });
+    }
+    
+    // UPS System
+    if (document.getElementById('upsSystemToggle')?.checked) {
+      document.getElementById('upsSystemBlock').style.display = 'block';
+      ['Coverage', 'PowerRating', 'Iec62040'].forEach(subcomp => {
+        const toggle = document.getElementById(`ups${subcomp}Toggle`);
+        const block = document.getElementById(`ups${subcomp}Block`);
+        if (toggle?.checked && block) {
+          block.style.display = 'block';
+        }
+      });
+    }
+    
+    // Compliance Certificates
+    ['iec61010', 'isoNsf', 'iec61326', 'iec60601', 'iec60529'].forEach(cert => {
+      const toggle = document.getElementById(`${cert}Toggle`);
+      const block = document.getElementById(`${cert}Block`);
+      if (toggle?.checked && block) {
+        block.style.display = 'block';
+      }
+    });
+  }
+}, 300);
+
+// ========================================
+// DELIVERY, INSTALLATION & ACCEPTANCE SECTION
+// ========================================
+
+// Installation/Site Requirements Toggle
+const installationSiteRequirementsToggle = document.getElementById('installationSiteRequirementsToggle');
+const installationSiteRequirementsBlock = document.getElementById('installationSiteRequirementsBlock');
+if (installationSiteRequirementsToggle && installationSiteRequirementsBlock) {
+  installationSiteRequirementsToggle.addEventListener('change', function() {
+    installationSiteRequirementsBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Site Readiness Inspection Toggle
+const siteReadinessInspectionToggle = document.getElementById('siteReadinessInspectionToggle');
+const siteReadinessInspectionBlock = document.getElementById('siteReadinessInspectionBlock');
+if (siteReadinessInspectionToggle && siteReadinessInspectionBlock) {
+  siteReadinessInspectionToggle.addEventListener('change', function() {
+    siteReadinessInspectionBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Pre-Installation Commencement Toggle (with sub-components)
+const preInstallationCommencementToggle = document.getElementById('preInstallationCommencementToggle');
+const preInstallationCommencementBlock = document.getElementById('preInstallationCommencementBlock');
+if (preInstallationCommencementToggle && preInstallationCommencementBlock) {
+  preInstallationCommencementToggle.addEventListener('change', function() {
+    preInstallationCommencementBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Pre-Installation Sub-components
+const floorTrunkingCablingToggle = document.getElementById('floorTrunkingCablingToggle');
+const floorTrunkingCablingBlock = document.getElementById('floorTrunkingCablingBlock');
+if (floorTrunkingCablingToggle && floorTrunkingCablingBlock) {
+  floorTrunkingCablingToggle.addEventListener('change', function() {
+    floorTrunkingCablingBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+const backfillingScreedinToggle = document.getElementById('backfillingScreedinToggle');
+const backfillingScreedinBlock = document.getElementById('backfillingScreedinBlock');
+if (backfillingScreedinToggle && backfillingScreedinBlock) {
+  backfillingScreedinToggle.addEventListener('change', function() {
+    backfillingScreedinBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Pre-Installation Completion Inspection Toggle
+const preInstallationInspectionToggle = document.getElementById('preInstallationInspectionToggle');
+const preInstallationInspectionBlock = document.getElementById('preInstallationInspectionBlock');
+if (preInstallationInspectionToggle && preInstallationInspectionBlock) {
+  preInstallationInspectionToggle.addEventListener('change', function() {
+    preInstallationInspectionBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// ========================================
+// AUTO-EXPAND DELIVERY & INSTALLATION ON EDIT
+// ========================================
+
+setTimeout(function() {
+  console.log('🔍 Checking Delivery & Installation toggles...');
+  
+  // Check if any optional delivery fields are enabled
+  const hasAnyDeliveryFields = 
+    document.getElementById('installationSiteRequirementsToggle')?.checked ||
+    document.getElementById('siteReadinessInspectionToggle')?.checked ||
+    document.getElementById('preInstallationCommencementToggle')?.checked ||
+    document.getElementById('preInstallationInspectionToggle')?.checked;
+
+  console.log('  hasAnyDeliveryFields:', hasAnyDeliveryFields);
+
+  if (hasAnyDeliveryFields) {
+    console.log('✅ Auto-expanding Delivery & Installation optional fields');
+    
+    // Show all checked blocks
+    if (document.getElementById('installationSiteRequirementsToggle')?.checked) {
+      document.getElementById('installationSiteRequirementsBlock').style.display = 'block';
+    }
+    if (document.getElementById('siteReadinessInspectionToggle')?.checked) {
+      document.getElementById('siteReadinessInspectionBlock').style.display = 'block';
+    }
+    if (document.getElementById('preInstallationCommencementToggle')?.checked) {
+      document.getElementById('preInstallationCommencementBlock').style.display = 'block';
+      
+      // Also expand sub-components if checked
+      if (document.getElementById('floorTrunkingCablingToggle')?.checked) {
+        document.getElementById('floorTrunkingCablingBlock').style.display = 'block';
+      }
+      if (document.getElementById('backfillingScreedinToggle')?.checked) {
+        document.getElementById('backfillingScreedinBlock').style.display = 'block';
+      }
+    }
+    if (document.getElementById('preInstallationInspectionToggle')?.checked) {
+      document.getElementById('preInstallationInspectionBlock').style.display = 'block';
+    }
+  }
+}, 300);
