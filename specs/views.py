@@ -163,7 +163,54 @@ def spec_form_page1(request, spec_id=None):
                 len(medical_gases) > 0
             )
             spec.medical_gases_remarks = request.POST.get('medical_gases_remarks', '')
-            
+
+            # Medical Gases Outlet Section
+            spec.has_medical_gases = (
+                'has_medical_gases' in request.POST or
+                len(medical_gases) > 0
+            )
+            spec.medical_gases_remarks = request.POST.get('medical_gases_remarks', '')
+
+            # Room Requirements Section
+            spec.has_shop_drawing = 'has_shop_drawing' in request.POST
+            spec.shop_drawing = request.POST.get('shop_drawing', '')
+            spec.has_pe_certification = 'has_pe_certification' in request.POST
+            spec.pe_certification = request.POST.get('pe_certification', '')
+            spec.has_unistruct = 'has_unistruct' in request.POST
+            spec.unistruct = request.POST.get('unistruct', '')
+            spec.has_builder_work_assessment = 'has_builder_work_assessment' in request.POST
+            spec.builder_work_assessment = request.POST.get('builder_work_assessment', '')
+            spec.has_ceiling_height = 'has_ceiling_height' in request.POST
+            spec.ceiling_height = request.POST.get('ceiling_height', '')
+            spec.has_warning_light = 'has_warning_light' in request.POST
+            spec.warning_light = request.POST.get('warning_light', '')
+            spec.has_warning_light_dimensions = 'has_warning_light_dimensions' in request.POST
+            spec.warning_light_dimensions = request.POST.get('warning_light_dimensions', '')
+            spec.has_lighting_level = 'has_lighting_level' in request.POST
+            spec.lighting_level_white = request.POST.get('lighting_level_white', '')
+            spec.lighting_level_red = request.POST.get('lighting_level_red', '')
+            spec.has_light_installation = 'has_light_installation' in request.POST
+            spec.light_installation_frames = request.POST.get('light_installation_frames', '')
+            spec.light_installation_access = request.POST.get('light_installation_access', '')
+            spec.has_av_system = 'has_av_system' in request.POST
+            spec.av_system = request.POST.get('av_system', '')
+            spec.room_temperature = request.POST.get('room_temperature', '')
+            spec.room_humidity = request.POST.get('room_humidity', '')
+            spec.room_other_requirements = request.POST.get('room_other_requirements', '')
+            spec.room_requirements_remarks = request.POST.get('room_requirements_remarks', '')
+
+            # Auto-set has_room_requirements if ANY room sub-field is enabled
+            spec.has_room_requirements = (
+                'has_room_requirements' in request.POST or
+                spec.has_shop_drawing or
+                spec.has_pe_certification or
+                spec.has_unistruct or
+                spec.has_builder_work_assessment or
+                spec.has_ceiling_height or
+                spec.has_warning_light or
+                spec.has_av_system
+            )
+                
             # Update boolean fields
             spec.has_mda = request.POST.get('has_mda') == 'on'
             spec.has_fda = request.POST.get('has_fda') == 'on'
@@ -255,6 +302,30 @@ def spec_form_page1(request, spec_id=None):
             has_medical_gases = (
                 'has_medical_gases' in request.POST or
                 len(medical_gases) > 0
+            )
+
+            # Room Requirements sub-toggles
+            has_shop_drawing = 'has_shop_drawing' in request.POST
+            has_pe_certification = 'has_pe_certification' in request.POST
+            has_unistruct = 'has_unistruct' in request.POST
+            has_builder_work_assessment = 'has_builder_work_assessment' in request.POST
+            has_ceiling_height = 'has_ceiling_height' in request.POST
+            has_warning_light = 'has_warning_light' in request.POST
+            has_warning_light_dimensions = 'has_warning_light_dimensions' in request.POST
+            has_lighting_level = 'has_lighting_level' in request.POST
+            has_light_installation = 'has_light_installation' in request.POST
+            has_av_system = 'has_av_system' in request.POST
+            
+            # Auto-calculate has_room_requirements
+            has_room_requirements = (
+                'has_room_requirements' in request.POST or
+                has_shop_drawing or
+                has_pe_certification or
+                has_unistruct or
+                has_builder_work_assessment or
+                has_ceiling_height or
+                has_warning_light or
+                has_av_system
             )
             
             spec = Specification(
@@ -541,6 +612,46 @@ def spec_form_page1_edit(request, spec_id):
             len(medical_gases) > 0
         )
         spec.medical_gases_remarks = request.POST.get('medical_gases_remarks', '')
+
+        # Room Requirements Section
+        spec.has_shop_drawing = 'has_shop_drawing' in request.POST
+        spec.shop_drawing = request.POST.get('shop_drawing', '')
+        spec.has_pe_certification = 'has_pe_certification' in request.POST
+        spec.pe_certification = request.POST.get('pe_certification', '')
+        spec.has_unistruct = 'has_unistruct' in request.POST
+        spec.unistruct = request.POST.get('unistruct', '')
+        spec.has_builder_work_assessment = 'has_builder_work_assessment' in request.POST
+        spec.builder_work_assessment = request.POST.get('builder_work_assessment', '')
+        spec.has_ceiling_height = 'has_ceiling_height' in request.POST
+        spec.ceiling_height = request.POST.get('ceiling_height', '')
+        spec.has_warning_light = 'has_warning_light' in request.POST
+        spec.warning_light = request.POST.get('warning_light', '')
+        spec.has_warning_light_dimensions = 'has_warning_light_dimensions' in request.POST
+        spec.warning_light_dimensions = request.POST.get('warning_light_dimensions', '')
+        spec.has_lighting_level = 'has_lighting_level' in request.POST
+        spec.lighting_level_white = request.POST.get('lighting_level_white', '')
+        spec.lighting_level_red = request.POST.get('lighting_level_red', '')
+        spec.has_light_installation = 'has_light_installation' in request.POST
+        spec.light_installation_frames = request.POST.get('light_installation_frames', '')
+        spec.light_installation_access = request.POST.get('light_installation_access', '')
+        spec.has_av_system = 'has_av_system' in request.POST
+        spec.av_system = request.POST.get('av_system', '')
+        spec.room_temperature = request.POST.get('room_temperature', '')
+        spec.room_humidity = request.POST.get('room_humidity', '')
+        spec.room_other_requirements = request.POST.get('room_other_requirements', '')
+        spec.room_requirements_remarks = request.POST.get('room_requirements_remarks', '')
+
+        # Auto-set has_room_requirements if ANY room sub-field is enabled
+        spec.has_room_requirements = (
+            'has_room_requirements' in request.POST or
+            spec.has_shop_drawing or
+            spec.has_pe_certification or
+            spec.has_unistruct or
+            spec.has_builder_work_assessment or
+            spec.has_ceiling_height or
+            spec.has_warning_light or
+            spec.has_av_system
+        )
         
         
         # Update boolean fields
@@ -913,6 +1024,44 @@ def export_spec_to_excel(request, pk):
         
         row += 1
     
+    # Room Requirements Section
+    if spec.has_room_requirements:
+        row = add_section_header("Room Requirements", row)
+        
+        if spec.has_shop_drawing:
+            row = add_field("Shop Drawing", spec.shop_drawing, row)
+        if spec.has_pe_certification:
+            row = add_field("PE Certification for floor/ceiling loading", spec.pe_certification, row)
+        if spec.has_unistruct:
+            row = add_field("Unistruct (ceiling-beam support) and Pendant Bracket", spec.unistruct, row)
+        if spec.has_builder_work_assessment:
+            row = add_field("Assessment of builder work requirement", spec.builder_work_assessment, row)
+        if spec.has_ceiling_height:
+            row = add_field("Minimum Ceiling Height, m", spec.ceiling_height, row)
+        
+        if spec.has_warning_light:
+            row = add_field("Wall-Mounted Warning Light", spec.warning_light, row)
+            if spec.has_warning_light_dimensions:
+                row = add_field("  → Dimensions (H × W × D, mm)", spec.warning_light_dimensions, row)
+            if spec.has_lighting_level:
+                row = add_field("  → White Light Level", spec.lighting_level_white, row)
+                row = add_field("  → Red Light Level", spec.lighting_level_red, row)
+            if spec.has_light_installation:
+                row = add_field("  → Support Frames and Plates", spec.light_installation_frames, row)
+                row = add_field("  → Access for Replacement", spec.light_installation_access, row)
+        
+        if spec.has_av_system:
+            row = add_field("Audio/Video Communication System", spec.av_system, row)
+        
+        row = add_field("Room Temperature", spec.room_temperature, row)
+        row = add_field("Room Humidity", spec.room_humidity, row)
+        row = add_field("Other Requirements", spec.room_other_requirements, row)
+        
+        if spec.room_requirements_remarks:
+            row = add_field("Room Requirements Remarks", spec.room_requirements_remarks, row)
+        
+        row += 1
+
     # Adjust column widths
     ws.column_dimensions['A'].width = 40
     ws.column_dimensions['B'].width = 60
