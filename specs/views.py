@@ -212,6 +212,7 @@ def spec_form_page1(request, spec_id=None):
             )
 
             # Medical Equipment Electrical Requirements Section
+            spec.has_electrical_requirement = 'has_electrical_requirement' in request.POST 
             spec.electrical_requirement_type = request.POST.get('electrical_requirement_type', '230V')
             spec.electrical_requirement_amp = request.POST.get('electrical_requirement_amp', '')
             
@@ -442,6 +443,7 @@ def spec_form_page1(request, spec_id=None):
             )
 
             # Medical Equipment Electrical Requirements toggles
+            has_electrical_requirement = 'has_electrical_requirement' in request.POST
             has_power_plug = 'has_power_plug' in request.POST
             has_power_cord = 'has_power_cord' in request.POST
             has_fuse_holder = 'has_fuse_holder' in request.POST
@@ -562,6 +564,7 @@ def spec_form_page1(request, spec_id=None):
                 has_medical_gases=has_medical_gases,
                 medical_gases_remarks=request.POST.get('medical_gases_remarks', ''),
                 # Medical Equipment Electrical Requirements fields
+                has_electrical_requirement=has_electrical_requirement,
                 electrical_requirement_type=request.POST.get('electrical_requirement_type', '230V'),
                 electrical_requirement_amp=request.POST.get('electrical_requirement_amp', ''),
                 has_power_plug=has_power_plug,
@@ -947,6 +950,7 @@ def spec_form_page1_edit(request, spec_id):
         )
 
         # Medical Equipment Electrical Requirements Section
+        spec.has_electrical_requirement = 'has_electrical_requirement' in request.POST
         spec.electrical_requirement_type = request.POST.get('electrical_requirement_type', '230V')
         spec.electrical_requirement_amp = request.POST.get('electrical_requirement_amp', '')
         
