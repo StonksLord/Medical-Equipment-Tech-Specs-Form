@@ -210,6 +210,109 @@ def spec_form_page1(request, spec_id=None):
                 spec.has_warning_light or
                 spec.has_av_system
             )
+
+            # Medical Equipment Electrical Requirements Section
+            spec.electrical_requirement_type = request.POST.get('electrical_requirement_type', '230V')
+            spec.electrical_requirement_amp = request.POST.get('electrical_requirement_amp', '')
+            
+            # Electrical Requirement Sub-components
+            spec.has_power_plug = 'has_power_plug' in request.POST
+            spec.power_plug = request.POST.get('power_plug', '')
+            spec.has_power_cord = 'has_power_cord' in request.POST
+            spec.power_cord = request.POST.get('power_cord', '')
+            spec.power_consumption = request.POST.get('power_consumption', '')
+            spec.has_fuse_holder = 'has_fuse_holder' in request.POST
+            spec.fuse_holder = request.POST.get('fuse_holder', '')
+            spec.has_transient_protection = 'has_transient_protection' in request.POST
+            spec.transient_protection = request.POST.get('transient_protection', '')
+            spec.has_circuit_breaker = 'has_circuit_breaker' in request.POST
+            spec.circuit_breaker = request.POST.get('circuit_breaker', '')
+            spec.has_distribution_box = 'has_distribution_box' in request.POST
+            spec.distribution_box = request.POST.get('distribution_box', '')
+            
+            # Internal Battery
+            spec.has_internal_battery = 'has_internal_battery' in request.POST
+            spec.internal_battery = request.POST.get('internal_battery', '')
+            spec.has_internal_battery_type = 'has_internal_battery_type' in request.POST
+            spec.internal_battery_type = request.POST.get('internal_battery_type', '')
+            spec.has_internal_battery_operating_time = 'has_internal_battery_operating_time' in request.POST
+            spec.internal_battery_operating_time = request.POST.get('internal_battery_operating_time', '')
+            spec.has_internal_battery_recharging_time = 'has_internal_battery_recharging_time' in request.POST
+            spec.internal_battery_recharging_time = request.POST.get('internal_battery_recharging_time', '')
+            spec.has_internal_battery_indicator = 'has_internal_battery_indicator' in request.POST
+            spec.internal_battery_indicator = request.POST.get('internal_battery_indicator', '')
+            
+            # External Battery
+            spec.has_external_battery = 'has_external_battery' in request.POST
+            spec.external_battery = request.POST.get('external_battery', '')
+            spec.has_external_battery_type = 'has_external_battery_type' in request.POST
+            spec.external_battery_type = request.POST.get('external_battery_type', '')
+            spec.has_external_battery_operating_time = 'has_external_battery_operating_time' in request.POST
+            spec.external_battery_operating_time = request.POST.get('external_battery_operating_time', '')
+            spec.has_external_battery_recharging_time = 'has_external_battery_recharging_time' in request.POST
+            spec.external_battery_recharging_time = request.POST.get('external_battery_recharging_time', '')
+            spec.has_external_battery_indicator = 'has_external_battery_indicator' in request.POST
+            spec.external_battery_indicator = request.POST.get('external_battery_indicator', '')
+            
+            # UPS System
+            spec.has_ups_system = 'has_ups_system' in request.POST
+            spec.ups_system = request.POST.get('ups_system', '')
+            spec.has_ups_coverage = 'has_ups_coverage' in request.POST
+            spec.ups_coverage = request.POST.get('ups_coverage', '')
+            spec.has_ups_power_rating = 'has_ups_power_rating' in request.POST
+            spec.ups_power_rating = request.POST.get('ups_power_rating', '')
+            spec.has_ups_iec_62040 = 'has_ups_iec_62040' in request.POST
+            spec.ups_iec_62040 = request.POST.get('ups_iec_62040', '')
+            
+            # Compliance Certificates
+            spec.has_iec_61010 = 'has_iec_61010' in request.POST
+            spec.iec_61010 = request.POST.get('iec_61010', '')
+            spec.has_iso_nsf = 'has_iso_nsf' in request.POST
+            spec.iso_nsf = request.POST.get('iso_nsf', '')
+            spec.has_iec_61326 = 'has_iec_61326' in request.POST
+            spec.iec_61326 = request.POST.get('iec_61326', '')
+            spec.has_iec_60601 = 'has_iec_60601' in request.POST
+            spec.iec_60601 = request.POST.get('iec_60601', '')
+            spec.has_iec_60529 = 'has_iec_60529' in request.POST
+            spec.iec_60529 = request.POST.get('iec_60529', '')
+            
+            # Required Fields
+            spec.energy_efficiency_cert = request.POST.get('energy_efficiency_cert', '')
+            spec.safety_alerts = request.POST.get('safety_alerts', '')
+            spec.electrical_requirements_remarks = request.POST.get('electrical_requirements_remarks', '')
+
+            # Delivery, Installation & Acceptance Section
+            # Optional Fields
+            spec.has_installation_site_requirements = 'has_installation_site_requirements' in request.POST
+            spec.installation_site_requirements = request.POST.get('installation_site_requirements', '')
+            spec.has_site_readiness_inspection = 'has_site_readiness_inspection' in request.POST
+            spec.site_readiness_inspection = request.POST.get('site_readiness_inspection', '')
+            spec.has_pre_installation_commencement = 'has_pre_installation_commencement' in request.POST
+            spec.pre_installation_commencement = request.POST.get('pre_installation_commencement', '')
+            
+            # Pre-Installation Sub-components
+            spec.has_floor_trunking_cabling = 'has_floor_trunking_cabling' in request.POST
+            spec.floor_trunking_cabling = request.POST.get('floor_trunking_cabling', '')
+            spec.has_backfilling_screeding = 'has_backfilling_screeding' in request.POST
+            spec.backfilling_screeding = request.POST.get('backfilling_screeding', '')
+            
+            spec.has_pre_installation_inspection = 'has_pre_installation_inspection' in request.POST
+            spec.pre_installation_inspection = request.POST.get('pre_installation_inspection', '')
+            
+            # Required Fields (Delivery, Installation & Acceptance)
+            spec.delivery_commencement_arrangement = request.POST.get('delivery_commencement_arrangement', '')
+            spec.delivery_commencement_confirmation = request.POST.get('delivery_commencement_confirmation', '')
+            spec.delivery_lead_time = request.POST.get('delivery_lead_time', '')
+            spec.installation_costs_bidder_responsibility = request.POST.get('installation_costs_bidder_responsibility', '')
+            spec.installation_costs_site_inspection = request.POST.get('installation_costs_site_inspection', '')
+            spec.installation_costs_no_extra_claims = request.POST.get('installation_costs_no_extra_claims', '')
+            spec.acceptance_testing_performance = request.POST.get('acceptance_testing_performance', '')
+            spec.acceptance_testing_procedures = request.POST.get('acceptance_testing_procedures', '')
+            spec.warranty_duration_coverage = request.POST.get('warranty_duration_coverage', '')
+            spec.warranty_preventive_maintenance = request.POST.get('warranty_preventive_maintenance', '')
+            spec.warranty_model_updates = request.POST.get('warranty_model_updates', '')
+            spec.after_sales_support = request.POST.get('after_sales_support', '')
+            spec.delivery_installation_remarks = request.POST.get('delivery_installation_remarks', '')
                 
             # Update boolean fields
             spec.has_mda = request.POST.get('has_mda') == 'on'
@@ -327,6 +430,45 @@ def spec_form_page1(request, spec_id=None):
                 has_warning_light or
                 has_av_system
             )
+
+            # Medical Equipment Electrical Requirements toggles
+            has_power_plug = 'has_power_plug' in request.POST
+            has_power_cord = 'has_power_cord' in request.POST
+            has_fuse_holder = 'has_fuse_holder' in request.POST
+            has_transient_protection = 'has_transient_protection' in request.POST
+            has_circuit_breaker = 'has_circuit_breaker' in request.POST
+            has_distribution_box = 'has_distribution_box' in request.POST
+            
+            has_internal_battery = 'has_internal_battery' in request.POST
+            has_internal_battery_type = 'has_internal_battery_type' in request.POST
+            has_internal_battery_operating_time = 'has_internal_battery_operating_time' in request.POST
+            has_internal_battery_recharging_time = 'has_internal_battery_recharging_time' in request.POST
+            has_internal_battery_indicator = 'has_internal_battery_indicator' in request.POST
+            
+            has_external_battery = 'has_external_battery' in request.POST
+            has_external_battery_type = 'has_external_battery_type' in request.POST
+            has_external_battery_operating_time = 'has_external_battery_operating_time' in request.POST
+            has_external_battery_recharging_time = 'has_external_battery_recharging_time' in request.POST
+            has_external_battery_indicator = 'has_external_battery_indicator' in request.POST
+            
+            has_ups_system = 'has_ups_system' in request.POST
+            has_ups_coverage = 'has_ups_coverage' in request.POST
+            has_ups_power_rating = 'has_ups_power_rating' in request.POST
+            has_ups_iec_62040 = 'has_ups_iec_62040' in request.POST
+            
+            has_iec_61010 = 'has_iec_61010' in request.POST
+            has_iso_nsf = 'has_iso_nsf' in request.POST
+            has_iec_61326 = 'has_iec_61326' in request.POST
+            has_iec_60601 = 'has_iec_60601' in request.POST
+            has_iec_60529 = 'has_iec_60529' in request.POST
+
+             # Delivery, Installation & Acceptance toggles
+            has_installation_site_requirements = 'has_installation_site_requirements' in request.POST
+            has_site_readiness_inspection = 'has_site_readiness_inspection' in request.POST
+            has_pre_installation_commencement = 'has_pre_installation_commencement' in request.POST
+            has_floor_trunking_cabling = 'has_floor_trunking_cabling' in request.POST
+            has_backfilling_screeding = 'has_backfilling_screeding' in request.POST
+            has_pre_installation_inspection = 'has_pre_installation_inspection' in request.POST
             
             spec = Specification(
                 umdns_number=umdns_number if umdns_number is not None else 0,
@@ -409,27 +551,154 @@ def spec_form_page1(request, spec_id=None):
                 # Medical Gases fields
                 has_medical_gases=has_medical_gases,
                 medical_gases_remarks=request.POST.get('medical_gases_remarks', ''),
+                # Medical Equipment Electrical Requirements fields
+                electrical_requirement_type=request.POST.get('electrical_requirement_type', '230V'),
+                electrical_requirement_amp=request.POST.get('electrical_requirement_amp', ''),
+                has_power_plug=has_power_plug,
+                power_plug=request.POST.get('power_plug', ''),
+                has_power_cord=has_power_cord,
+                power_cord=request.POST.get('power_cord', ''),
+                power_consumption=request.POST.get('power_consumption', ''),
+                has_fuse_holder=has_fuse_holder,
+                fuse_holder=request.POST.get('fuse_holder', ''),
+                has_transient_protection=has_transient_protection,
+                transient_protection=request.POST.get('transient_protection', ''),
+                has_circuit_breaker=has_circuit_breaker,
+                circuit_breaker=request.POST.get('circuit_breaker', ''),
+                has_distribution_box=has_distribution_box,
+                distribution_box=request.POST.get('distribution_box', ''),
+                has_internal_battery=has_internal_battery,
+                internal_battery=request.POST.get('internal_battery', ''),
+                has_internal_battery_type=has_internal_battery_type,
+                internal_battery_type=request.POST.get('internal_battery_type', ''),
+                has_internal_battery_operating_time=has_internal_battery_operating_time,
+                internal_battery_operating_time=request.POST.get('internal_battery_operating_time', ''),
+                has_internal_battery_recharging_time=has_internal_battery_recharging_time,
+                internal_battery_recharging_time=request.POST.get('internal_battery_recharging_time', ''),
+                has_internal_battery_indicator=has_internal_battery_indicator,
+                internal_battery_indicator=request.POST.get('internal_battery_indicator', ''),
+                has_external_battery=has_external_battery,
+                external_battery=request.POST.get('external_battery', ''),
+                has_external_battery_type=has_external_battery_type,
+                external_battery_type=request.POST.get('external_battery_type', ''),
+                has_external_battery_operating_time=has_external_battery_operating_time,
+                external_battery_operating_time=request.POST.get('external_battery_operating_time', ''),
+                has_external_battery_recharging_time=has_external_battery_recharging_time,
+                external_battery_recharging_time=request.POST.get('external_battery_recharging_time', ''),
+                has_external_battery_indicator=has_external_battery_indicator,
+                external_battery_indicator=request.POST.get('external_battery_indicator', ''),
+                has_ups_system=has_ups_system,
+                ups_system=request.POST.get('ups_system', ''),
+                has_ups_coverage=has_ups_coverage,
+                ups_coverage=request.POST.get('ups_coverage', ''),
+                has_ups_power_rating=has_ups_power_rating,
+                ups_power_rating=request.POST.get('ups_power_rating', ''),
+                has_ups_iec_62040=has_ups_iec_62040,
+                ups_iec_62040=request.POST.get('ups_iec_62040', ''),
+                has_iec_61010=has_iec_61010,
+                iec_61010=request.POST.get('iec_61010', ''),
+                has_iso_nsf=has_iso_nsf,
+                iso_nsf=request.POST.get('iso_nsf', ''),
+                has_iec_61326=has_iec_61326,
+                iec_61326=request.POST.get('iec_61326', ''),
+                has_iec_60601=has_iec_60601,
+                iec_60601=request.POST.get('iec_60601', ''),
+                has_iec_60529=has_iec_60529,
+                iec_60529=request.POST.get('iec_60529', ''),
+                energy_efficiency_cert=request.POST.get('energy_efficiency_cert', ''),
+                safety_alerts=request.POST.get('safety_alerts', ''),
+                electrical_requirements_remarks=request.POST.get('electrical_requirements_remarks', ''),
+                # Delivery, Installation & Acceptance fields
+                has_installation_site_requirements=has_installation_site_requirements,
+                installation_site_requirements=request.POST.get('installation_site_requirements', ''),
+                has_site_readiness_inspection=has_site_readiness_inspection,
+                site_readiness_inspection=request.POST.get('site_readiness_inspection', ''),
+                has_pre_installation_commencement=has_pre_installation_commencement,
+                pre_installation_commencement=request.POST.get('pre_installation_commencement', ''),
+                has_floor_trunking_cabling=has_floor_trunking_cabling,
+                floor_trunking_cabling=request.POST.get('floor_trunking_cabling', ''),
+                has_backfilling_screeding=has_backfilling_screeding,
+                backfilling_screeding=request.POST.get('backfilling_screeding', ''),
+                has_pre_installation_inspection=has_pre_installation_inspection,
+                pre_installation_inspection=request.POST.get('pre_installation_inspection', ''),
+                delivery_commencement_arrangement=request.POST.get('delivery_commencement_arrangement', ''),
+                delivery_commencement_confirmation=request.POST.get('delivery_commencement_confirmation', ''),
+                delivery_lead_time=request.POST.get('delivery_lead_time', ''),
+                installation_costs_bidder_responsibility=request.POST.get('installation_costs_bidder_responsibility', ''),
+                installation_costs_site_inspection=request.POST.get('installation_costs_site_inspection', ''),
+                installation_costs_no_extra_claims=request.POST.get('installation_costs_no_extra_claims', ''),
+                acceptance_testing_performance=request.POST.get('acceptance_testing_performance', ''),
+                acceptance_testing_procedures=request.POST.get('acceptance_testing_procedures', ''),
+                warranty_duration_coverage=request.POST.get('warranty_duration_coverage', ''),
+                warranty_preventive_maintenance=request.POST.get('warranty_preventive_maintenance', ''),
+                warranty_model_updates=request.POST.get('warranty_model_updates', ''),
+                after_sales_support=request.POST.get('after_sales_support', ''),
+                delivery_installation_remarks=request.POST.get('delivery_installation_remarks', ''),
                 # Draft
                 is_draft=is_draft
             )
 
-        # Extract priority data for ALL fields (including IT Requirements)
+        # Extract priority data for ALL fields (including default values)
         field_priorities = {}
+        
+        # Get existing priorities if updating
+        if spec and spec.field_priorities:
+            field_priorities = spec.field_priorities.copy()
+        
+        # Update with submitted priorities (will override defaults if changed)
         for key in request.POST:
             if key.startswith('priority_'):
                 field_name = key.replace('priority_', '')
                 field_priorities[field_name] = request.POST[key]
+        
+        # Also capture priorities from hidden fields in the form
+        # This ensures default "not_specified" values are saved even if not changed
+        priority_fields = [
+            # General Info
+            'umdns_number', 'umdns_term', 'total_quantity', 'location_quantity', 'description', 'general_remarks',
+            # Device Info
+            'manufacturer_name', 'brand', 'model_name', 'year_first_production', 'expected_eol',
+            'brochure', 'instruction_for_use', 'model_picture', 'country_of_manufacture', 'device_remarks',
+            'mda_license', 'fda_clearance', 'nea_standards', 'moh_guidelines', 'auth_letter',
+            'cleaning_instruction', 'product_demo_available', 'device_dimension', 'device_weight',
+            # IT Requirements
+            'interface_system', 'dicom', 'networking', 'middleware', 'comm_protocol', 'data_port',
+            'upgradeable', 'remote_support', 'software_version', 'antivirus', 'mds2', 'deactivation',
+            'security_measures', 'it_requirements_remarks',
+            # AI Capabilities
+            'ai_capability_field', 'ai_intended_use', 'ai_patient_impact', 'ai_risk_classification',
+            'ai_embedded', 'ai_capabilities_remarks',
+            # Room Requirements
+            'shop_drawing', 'pe_certification', 'unistruct', 'builder_work_assessment', 'ceiling_height',
+            'warning_light', 'warning_light_dimensions', 'lighting_level_white', 'lighting_level_red',
+            'light_installation_frames', 'light_installation_access', 'av_system', 'room_temperature',
+            'room_humidity', 'room_other_requirements', 'room_requirements_remarks',
+            # Medical Equipment Electrical Requirements
+            'electrical_requirement_amp', 'power_plug', 'power_cord', 'power_consumption', 'fuse_holder',
+            'transient_protection', 'circuit_breaker', 'distribution_box', 'internal_battery',
+            'internal_battery_type', 'internal_battery_operating_time', 'internal_battery_recharging_time',
+            'internal_battery_indicator', 'external_battery', 'external_battery_type',
+            'external_battery_operating_time', 'external_battery_recharging_time', 'external_battery_indicator',
+            'ups_system', 'ups_coverage', 'ups_power_rating', 'ups_iec_62040', 'iec_61010', 'iso_nsf',
+            'iec_61326', 'iec_60601', 'iec_60529', 'energy_efficiency_cert', 'safety_alerts',
+            'electrical_requirements_remarks'
+            # Delivery, Installation & Acceptance
+            'installation_site_requirements', 'site_readiness_inspection', 'pre_installation_commencement',
+            'floor_trunking_cabling', 'backfilling_screeding', 'pre_installation_inspection',
+            'delivery_commencement_arrangement', 'delivery_commencement_confirmation', 'delivery_lead_time',
+            'installation_costs_bidder_responsibility', 'installation_costs_site_inspection', 
+            'installation_costs_no_extra_claims', 'acceptance_testing_performance', 
+            'acceptance_testing_procedures', 'warranty_duration_coverage', 'warranty_preventive_maintenance',
+            'warranty_model_updates', 'after_sales_support'
+        ]
+        
+        # Set default priority for any field that doesn't have one yet
+        for field in priority_fields:
+            if field not in field_priorities:
+                field_priorities[field] = 'not_specified'
 
         # Log what was extracted
-        print(f"✅ Field priorities extracted: {field_priorities}")
-
-        # Check if IT priorities were captured
-        it_priorities = {k: v for k, v in field_priorities.items() if k in [
-            'interface_system', 'dicom', 'networking', 'middleware', 'comm_protocol',
-            'data_port', 'upgradeable', 'remote_support', 'software_version',
-            'antivirus', 'mds2', 'deactivation', 'security_measures'
-        ]}
-        print(f"🔍 IT Requirements priorities: {it_priorities}")
+        print(f"✅ Field priorities extracted: {len(field_priorities)} fields")
 
         spec.field_priorities = field_priorities
         
@@ -652,7 +921,109 @@ def spec_form_page1_edit(request, spec_id):
             spec.has_warning_light or
             spec.has_av_system
         )
+
+        # Medical Equipment Electrical Requirements Section
+        spec.electrical_requirement_type = request.POST.get('electrical_requirement_type', '230V')
+        spec.electrical_requirement_amp = request.POST.get('electrical_requirement_amp', '')
         
+        # Electrical Requirement Sub-components
+        spec.has_power_plug = 'has_power_plug' in request.POST
+        spec.power_plug = request.POST.get('power_plug', '')
+        spec.has_power_cord = 'has_power_cord' in request.POST
+        spec.power_cord = request.POST.get('power_cord', '')
+        spec.power_consumption = request.POST.get('power_consumption', '')
+        spec.has_fuse_holder = 'has_fuse_holder' in request.POST
+        spec.fuse_holder = request.POST.get('fuse_holder', '')
+        spec.has_transient_protection = 'has_transient_protection' in request.POST
+        spec.transient_protection = request.POST.get('transient_protection', '')
+        spec.has_circuit_breaker = 'has_circuit_breaker' in request.POST
+        spec.circuit_breaker = request.POST.get('circuit_breaker', '')
+        spec.has_distribution_box = 'has_distribution_box' in request.POST
+        spec.distribution_box = request.POST.get('distribution_box', '')
+        
+        # Internal Battery
+        spec.has_internal_battery = 'has_internal_battery' in request.POST
+        spec.internal_battery = request.POST.get('internal_battery', '')
+        spec.has_internal_battery_type = 'has_internal_battery_type' in request.POST
+        spec.internal_battery_type = request.POST.get('internal_battery_type', '')
+        spec.has_internal_battery_operating_time = 'has_internal_battery_operating_time' in request.POST
+        spec.internal_battery_operating_time = request.POST.get('internal_battery_operating_time', '')
+        spec.has_internal_battery_recharging_time = 'has_internal_battery_recharging_time' in request.POST
+        spec.internal_battery_recharging_time = request.POST.get('internal_battery_recharging_time', '')
+        spec.has_internal_battery_indicator = 'has_internal_battery_indicator' in request.POST
+        spec.internal_battery_indicator = request.POST.get('internal_battery_indicator', '')
+        
+        # External Battery
+        spec.has_external_battery = 'has_external_battery' in request.POST
+        spec.external_battery = request.POST.get('external_battery', '')
+        spec.has_external_battery_type = 'has_external_battery_type' in request.POST
+        spec.external_battery_type = request.POST.get('external_battery_type', '')
+        spec.has_external_battery_operating_time = 'has_external_battery_operating_time' in request.POST
+        spec.external_battery_operating_time = request.POST.get('external_battery_operating_time', '')
+        spec.has_external_battery_recharging_time = 'has_external_battery_recharging_time' in request.POST
+        spec.external_battery_recharging_time = request.POST.get('external_battery_recharging_time', '')
+        spec.has_external_battery_indicator = 'has_external_battery_indicator' in request.POST
+        spec.external_battery_indicator = request.POST.get('external_battery_indicator', '')
+        
+        # UPS System
+        spec.has_ups_system = 'has_ups_system' in request.POST
+        spec.ups_system = request.POST.get('ups_system', '')
+        spec.has_ups_coverage = 'has_ups_coverage' in request.POST
+        spec.ups_coverage = request.POST.get('ups_coverage', '')
+        spec.has_ups_power_rating = 'has_ups_power_rating' in request.POST
+        spec.ups_power_rating = request.POST.get('ups_power_rating', '')
+        spec.has_ups_iec_62040 = 'has_ups_iec_62040' in request.POST
+        spec.ups_iec_62040 = request.POST.get('ups_iec_62040', '')
+        
+        # Compliance Certificates
+        spec.has_iec_61010 = 'has_iec_61010' in request.POST
+        spec.iec_61010 = request.POST.get('iec_61010', '')
+        spec.has_iso_nsf = 'has_iso_nsf' in request.POST
+        spec.iso_nsf = request.POST.get('iso_nsf', '')
+        spec.has_iec_61326 = 'has_iec_61326' in request.POST
+        spec.iec_61326 = request.POST.get('iec_61326', '')
+        spec.has_iec_60601 = 'has_iec_60601' in request.POST
+        spec.iec_60601 = request.POST.get('iec_60601', '')
+        spec.has_iec_60529 = 'has_iec_60529' in request.POST
+        spec.iec_60529 = request.POST.get('iec_60529', '')
+        
+        # Required Fields
+        spec.energy_efficiency_cert = request.POST.get('energy_efficiency_cert', '')
+        spec.safety_alerts = request.POST.get('safety_alerts', '')
+        spec.electrical_requirements_remarks = request.POST.get('electrical_requirements_remarks', '')
+
+        # Delivery, Installation & Acceptance Section
+        # Optional Fields
+        spec.has_installation_site_requirements = 'has_installation_site_requirements' in request.POST
+        spec.installation_site_requirements = request.POST.get('installation_site_requirements', '')
+        spec.has_site_readiness_inspection = 'has_site_readiness_inspection' in request.POST
+        spec.site_readiness_inspection = request.POST.get('site_readiness_inspection', '')
+        spec.has_pre_installation_commencement = 'has_pre_installation_commencement' in request.POST
+        spec.pre_installation_commencement = request.POST.get('pre_installation_commencement', '')
+        
+        # Pre-Installation Sub-components
+        spec.has_floor_trunking_cabling = 'has_floor_trunking_cabling' in request.POST
+        spec.floor_trunking_cabling = request.POST.get('floor_trunking_cabling', '')
+        spec.has_backfilling_screeding = 'has_backfilling_screeding' in request.POST
+        spec.backfilling_screeding = request.POST.get('backfilling_screeding', '')
+        
+        spec.has_pre_installation_inspection = 'has_pre_installation_inspection' in request.POST
+        spec.pre_installation_inspection = request.POST.get('pre_installation_inspection', '')
+        
+        # Required Fields (Delivery, Installation & Acceptance)
+        spec.delivery_commencement_arrangement = request.POST.get('delivery_commencement_arrangement', '')
+        spec.delivery_commencement_confirmation = request.POST.get('delivery_commencement_confirmation', '')
+        spec.delivery_lead_time = request.POST.get('delivery_lead_time', '')
+        spec.installation_costs_bidder_responsibility = request.POST.get('installation_costs_bidder_responsibility', '')
+        spec.installation_costs_site_inspection = request.POST.get('installation_costs_site_inspection', '')
+        spec.installation_costs_no_extra_claims = request.POST.get('installation_costs_no_extra_claims', '')
+        spec.acceptance_testing_performance = request.POST.get('acceptance_testing_performance', '')
+        spec.acceptance_testing_procedures = request.POST.get('acceptance_testing_procedures', '')
+        spec.warranty_duration_coverage = request.POST.get('warranty_duration_coverage', '')
+        spec.warranty_preventive_maintenance = request.POST.get('warranty_preventive_maintenance', '')
+        spec.warranty_model_updates = request.POST.get('warranty_model_updates', '')
+        spec.after_sales_support = request.POST.get('after_sales_support', '')
+        spec.delivery_installation_remarks = request.POST.get('delivery_installation_remarks', '')
         
         # Update boolean fields
         spec.has_mda = "has_mda" in request.POST
@@ -683,23 +1054,59 @@ def spec_form_page1_edit(request, spec_id):
             spec.draft_saved_at = timezone.now()
 
         
-        # Extract priority data for static fields
+        # Extract priority data for ALL fields (including default values)
         field_priorities = {}
+        
+        # Get existing priorities if updating
+        if spec and spec.field_priorities:
+            field_priorities = spec.field_priorities.copy()
+        
+        # Update with submitted priorities (will override defaults if changed)
         for key in request.POST:
             if key.startswith('priority_'):
                 field_name = key.replace('priority_', '')
                 field_priorities[field_name] = request.POST[key]
+        
+        # Also capture priorities from hidden fields in the form
+        # This ensures default "not_specified" values are saved even if not changed
+        priority_fields = [
+            # General Info
+            'umdns_number', 'umdns_term', 'total_quantity', 'location_quantity', 'description', 'general_remarks',
+            # Device Info
+            'manufacturer_name', 'brand', 'model_name', 'year_first_production', 'expected_eol',
+            'brochure', 'instruction_for_use', 'model_picture', 'country_of_manufacture', 'device_remarks',
+            'mda_license', 'fda_clearance', 'nea_standards', 'moh_guidelines', 'auth_letter',
+            'cleaning_instruction', 'product_demo_available', 'device_dimension', 'device_weight',
+            # IT Requirements
+            'interface_system', 'dicom', 'networking', 'middleware', 'comm_protocol', 'data_port',
+            'upgradeable', 'remote_support', 'software_version', 'antivirus', 'mds2', 'deactivation',
+            'security_measures', 'it_requirements_remarks',
+            # AI Capabilities
+            'ai_capability_field', 'ai_intended_use', 'ai_patient_impact', 'ai_risk_classification',
+            'ai_embedded', 'ai_capabilities_remarks',
+            # Room Requirements
+            'shop_drawing', 'pe_certification', 'unistruct', 'builder_work_assessment', 'ceiling_height',
+            'warning_light', 'warning_light_dimensions', 'lighting_level_white', 'lighting_level_red',
+            'light_installation_frames', 'light_installation_access', 'av_system', 'room_temperature',
+            'room_humidity', 'room_other_requirements', 'room_requirements_remarks',
+            # Medical Equipment Electrical Requirements
+            'electrical_requirement_amp', 'power_plug', 'power_cord', 'power_consumption', 'fuse_holder',
+            'transient_protection', 'circuit_breaker', 'distribution_box', 'internal_battery',
+            'internal_battery_type', 'internal_battery_operating_time', 'internal_battery_recharging_time',
+            'internal_battery_indicator', 'external_battery', 'external_battery_type',
+            'external_battery_operating_time', 'external_battery_recharging_time', 'external_battery_indicator',
+            'ups_system', 'ups_coverage', 'ups_power_rating', 'ups_iec_62040', 'iec_61010', 'iso_nsf',
+            'iec_61326', 'iec_60601', 'iec_60529', 'energy_efficiency_cert', 'safety_alerts',
+            'electrical_requirements_remarks'
+        ]
+        
+        # Set default priority for any field that doesn't have one yet
+        for field in priority_fields:
+            if field not in field_priorities:
+                field_priorities[field] = 'not_specified'
 
         # Log what was extracted
-        print(f"✅ Field priorities extracted: {field_priorities}")
-
-        # Check if IT priorities were captured
-        it_priorities = {k: v for k, v in field_priorities.items() if k in [
-            'interface_system', 'dicom', 'networking', 'middleware', 'comm_protocol',
-            'data_port', 'upgradeable', 'remote_support', 'software_version',
-            'antivirus', 'mds2', 'deactivation', 'security_measures'
-        ]}
-        print(f"🔍 IT Requirements priorities: {it_priorities}")
+        print(f"✅ Field priorities extracted: {len(field_priorities)} fields")
 
         spec.field_priorities = field_priorities
         spec.is_draft = is_draft
