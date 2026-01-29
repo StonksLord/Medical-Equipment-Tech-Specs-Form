@@ -611,7 +611,8 @@
     <div class="detail-section">
       <h3 class="section-title">Medical Equipment Electrical Requirements</h3>
       
-      <!-- Electrical Requirement Type (Radio Selection) -->
+      <!-- Electrical Requirement (Optional) -->
+      {% if spec.has_electrical_requirement %}
       <div class="detail-row">
         <div class="detail-label">
           Electrical Requirement:
@@ -632,6 +633,7 @@
           <br><strong>Required Amperage:</strong> {{ spec.electrical_requirement_amp }}
         </div>
       </div>
+      {% endif %}
 
       <!-- Electrical Requirement Sub-components -->
       {% if spec.has_power_plug %}

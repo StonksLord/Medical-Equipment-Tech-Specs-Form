@@ -407,37 +407,45 @@
       <div class="form-section">
         <h3 class="section-title">Medical Equipment Electrical Requirements</h3>
         
-        <!-- Electrical Requirement Selection (Radio Buttons) -->
+        <!-- Electrical Requirement Selection (Optional Toggle) -->
         <div class="mb-4">
-          <label class="form-label fw-bold">Electrical Requirement <span class="text-danger">*</span></label>
-          <p class="text-muted small">Select EITHER ONE option</p>
-          
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="radio" name="electrical_requirement_type" id="electrical230V" value="230V" {% if not spec or spec.electrical_requirement_type == '230V' %}checked{% endif %} required>
-            <label class="form-check-label" for="electrical230V">
-              <strong>Option 1: 230V ±10%, 50 ± 2Hz Single-phase</strong><br>
-              <small class="text-muted">230V ±10%, 50 ± 2Hz. Single-phase mains electrical supply, in compliance with local electricity standard.</small>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="electricalRequirementToggle" name="has_electrical_requirement" {% if spec and spec.has_electrical_requirement %}checked{% endif %}>
+            <label class="form-check-label" for="electricalRequirementToggle">
+              <strong>Electrical Requirement</strong>
             </label>
           </div>
-          
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="radio" name="electrical_requirement_type" id="electrical400V" value="400V" {% if spec and spec.electrical_requirement_type == '400V' %}checked{% endif %} required>
-            <label class="form-check-label" for="electrical400V">
-              <strong>Option 2: 400V ±10%, 50 ± 2Hz Three-phase</strong><br>
-              <small class="text-muted">400V ±10%, 50 ± 2Hz. Three-phase mains electrical supply, in compliance with Singapore electricity standard.</small>
-            </label>
-          </div>
-          
-          <div class="mt-3">
-            <div class="priority-label-container">
-              <label class="form-label">Required Amperage (Amp) <span class="text-danger">*</span></label>
-              <select name="priority_electrical_requirement_amp" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.electrical_requirement_amp == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec and spec.field_priorities.electrical_requirement_amp == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec and spec.field_priorities.electrical_requirement_amp == 'required' %}selected{% endif %}>Required</option>
-              </select>
+          <div id="electricalRequirementBlock" class="optional-field" {% if spec and spec.has_electrical_requirement %}style="display: block;"{% endif %}>
+            <label class="form-label fw-bold">Electrical Requirement</label>
+            <p class="text-muted small">Select EITHER ONE option</p>
+            
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="radio" name="electrical_requirement_type" id="electrical230V" value="230V" {% if not spec or spec.electrical_requirement_type == '230V' %}checked{% endif %}>
+              <label class="form-check-label" for="electrical230V">
+                <strong>Option 1: 230V ±10%, 50 ± 2Hz Single-phase</strong><br>
+                <small class="text-muted">230V ±10%, 50 ± 2Hz. Single-phase mains electrical supply, in compliance with local electricity standard.</small>
+              </label>
             </div>
-            <input type="text" name="electrical_requirement_amp" class="form-control priority-field" data-field-name="electrical_requirement_amp" placeholder="Bidder to specify required Amp" value="{% if spec %}{{ spec.electrical_requirement_amp }}{% else %}Bidder to specify{% endif %}" required>
+            
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="radio" name="electrical_requirement_type" id="electrical400V" value="400V" {% if spec and spec.electrical_requirement_type == '400V' %}checked{% endif %}>
+              <label class="form-check-label" for="electrical400V">
+                <strong>Option 2: 400V ±10%, 50 ± 2Hz Three-phase</strong><br>
+                <small class="text-muted">400V ±10%, 50 ± 2Hz. Three-phase mains electrical supply, in compliance with Singapore electricity standard.</small>
+              </label>
+            </div>
+            
+            <div class="mt-3">
+              <div class="priority-label-container">
+                <label class="form-label">Required Amperage (Amp)</label>
+                <select name="priority_electrical_requirement_amp" class="form-select form-select-sm priority-selector" style="width: 150px;">
+                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.electrical_requirement_amp == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                  <option value="preferred" {% if spec and spec.field_priorities.electrical_requirement_amp == 'preferred' %}selected{% endif %}>Preferred</option>
+                  <option value="required" {% if spec and spec.field_priorities.electrical_requirement_amp == 'required' %}selected{% endif %}>Required</option>
+                </select>
+              </div>
+              <input type="text" name="electrical_requirement_amp" class="form-control priority-field" data-field-name="electrical_requirement_amp" placeholder="Bidder to specify required Amp" value="{% if spec %}{{ spec.electrical_requirement_amp }}{% else %}Bidder to specify{% endif %}">
+            </div>
           </div>
         </div>
 

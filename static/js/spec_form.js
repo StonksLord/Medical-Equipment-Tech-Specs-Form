@@ -483,17 +483,9 @@ function addMainComponent() {
     </div>
     
     <div class="row mb-3">
-      <div class="col-md-10">
+      <div class="col-md-12">
         <label class="form-label">Component Name</label>
-        <input type="text" class="form-control component-name priority-field" data-field-name="comp_name_${compId}" required>
-      </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector component-priority">
-          <option value="not_specified" selected>Not Specified</option>
-          <option value="preferred">Preferred</option>
-          <option value="required">Required</option>
-        </select>
+        <input type="text" class="form-control component-name" data-field-name="comp_name_${compId}" required>
       </div>
     </div>
     
@@ -534,18 +526,11 @@ function addMainComponent() {
     }
   });
   
-  // Apply priority color coding
-  const nameInput = componentDiv.querySelector('.component-name');
+  // Apply priority color coding ONLY to requirements field
   const descTextarea = componentDiv.querySelector('.component-description');
-  const namePrioritySelect = componentDiv.querySelector('.component-priority');
   const descPrioritySelect = componentDiv.querySelector('.component-desc-priority');
   
-  applyPriorityColor(namePrioritySelect, nameInput);
   applyPriorityColor(descPrioritySelect, descTextarea);
-  
-  namePrioritySelect.addEventListener('change', function() {
-    applyPriorityColor(this, nameInput);
-  });
   
   descPrioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, descTextarea);
@@ -574,17 +559,9 @@ function addSubcomponent(parentId) {
     </div>
     
     <div class="row mb-3">
-      <div class="col-md-10">
+      <div class="col-md-12">
         <label class="form-label">Subcomponent Name</label>
-        <input type="text" class="form-control subcomponent-name priority-field" data-field-name="subcomp_name_${subcompId}" required>
-      </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector subcomponent-priority">
-          <option value="not_specified" selected>Not Specified</option>
-          <option value="preferred">Preferred</option>
-          <option value="required">Required</option>
-        </select>
+        <input type="text" class="form-control subcomponent-name" data-field-name="subcomp_name_${subcompId}" required>
       </div>
     </div>
     
@@ -625,18 +602,11 @@ function addSubcomponent(parentId) {
     }
   });
   
-  // Apply priority color coding
-  const nameInput = subcompDiv.querySelector('.subcomponent-name');
+  // Apply priority color coding ONLY to requirements field
   const descTextarea = subcompDiv.querySelector('.subcomponent-description');
-  const namePrioritySelect = subcompDiv.querySelector('.subcomponent-priority');
   const descPrioritySelect = subcompDiv.querySelector('.subcomponent-desc-priority');
   
-  applyPriorityColor(namePrioritySelect, nameInput);
   applyPriorityColor(descPrioritySelect, descTextarea);
-  
-  namePrioritySelect.addEventListener('change', function() {
-    applyPriorityColor(this, nameInput);
-  });
   
   descPrioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, descTextarea);
@@ -665,17 +635,9 @@ function addSubSubcomponent(parentId) {
     </div>
     
     <div class="row mb-2">
-      <div class="col-md-10">
+      <div class="col-md-12">
         <label class="form-label">Sub-subcomponent Name</label>
-        <input type="text" class="form-control sub-subcomponent-name priority-field" data-field-name="subsubcomp_name_${subsubcompId}" required>
-      </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector sub-subcomponent-priority">
-          <option value="not_specified" selected>Not Specified</option>
-          <option value="preferred">Preferred</option>
-          <option value="required">Required</option>
-        </select>
+        <input type="text" class="form-control sub-subcomponent-name" data-field-name="subsubcomp_name_${subsubcompId}" required>
       </div>
     </div>
     
@@ -697,18 +659,11 @@ function addSubSubcomponent(parentId) {
   
   container.appendChild(subsubcompDiv);
   
-  // Apply priority color coding
-  const nameInput = subsubcompDiv.querySelector('.sub-subcomponent-name');
+  // Apply priority color coding ONLY to requirements field
   const descTextarea = subsubcompDiv.querySelector('.sub-subcomponent-description');
-  const namePrioritySelect = subsubcompDiv.querySelector('.sub-subcomponent-priority');
   const descPrioritySelect = subsubcompDiv.querySelector('.sub-subcomponent-desc-priority');
   
-  applyPriorityColor(namePrioritySelect, nameInput);
   applyPriorityColor(descPrioritySelect, descTextarea);
-  
-  namePrioritySelect.addEventListener('change', function() {
-    applyPriorityColor(this, nameInput);
-  });
   
   descPrioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, descTextarea);
@@ -731,7 +686,6 @@ function serializeComponents() {
     const component = {
       name: compBlock.querySelector('.component-name').value,
       description: compBlock.querySelector('.component-description').value,
-      namePriority: compBlock.querySelector('.component-priority')?.value || 'not_specified',
       descriptionPriority: compBlock.querySelector('.component-desc-priority')?.value || 'not_specified',
       subcomponents: []
     };
@@ -740,7 +694,6 @@ function serializeComponents() {
       const subcomponent = {
         name: subcompBlock.querySelector('.subcomponent-name').value,
         description: subcompBlock.querySelector('.subcomponent-description').value,
-        namePriority: subcompBlock.querySelector('.subcomponent-priority')?.value || 'not_specified',
         descriptionPriority: subcompBlock.querySelector('.subcomponent-desc-priority')?.value || 'not_specified',
         subsubcomponents: []
       };
@@ -749,7 +702,6 @@ function serializeComponents() {
         const subsubcomponent = {
           name: subsubcompBlock.querySelector('.sub-subcomponent-name').value,
           description: subsubcompBlock.querySelector('.sub-subcomponent-description').value,
-          namePriority: subsubcompBlock.querySelector('.sub-subcomponent-priority')?.value || 'not_specified',
           descriptionPriority: subsubcompBlock.querySelector('.sub-subcomponent-desc-priority')?.value || 'not_specified'
         };
         subcomponent.subsubcomponents.push(subsubcomponent);
@@ -771,12 +723,7 @@ function loadExistingComponents(componentsData) {
     compBlock.querySelector('.component-name').value = comp.name;
     compBlock.querySelector('.component-description').value = comp.description;
     
-    // Restore main component priorities
-    if (comp.namePriority) {
-      const namePrioritySelect = compBlock.querySelector('.component-priority');
-      namePrioritySelect.value = comp.namePriority;
-      applyPriorityColor(namePrioritySelect, compBlock.querySelector('.component-name'));
-    }
+    // Restore ONLY description priority (no name priority)
     if (comp.descriptionPriority) {
       const descPrioritySelect = compBlock.querySelector('.component-desc-priority');
       descPrioritySelect.value = comp.descriptionPriority;
@@ -791,12 +738,7 @@ function loadExistingComponents(componentsData) {
         subcompBlock.querySelector('.subcomponent-name').value = subcomp.name;
         subcompBlock.querySelector('.subcomponent-description').value = subcomp.description;
         
-        // Restore subcomponent priorities
-        if (subcomp.namePriority) {
-          const namePrioritySelect = subcompBlock.querySelector('.subcomponent-priority');
-          namePrioritySelect.value = subcomp.namePriority;
-          applyPriorityColor(namePrioritySelect, subcompBlock.querySelector('.subcomponent-name'));
-        }
+        // Restore ONLY description priority
         if (subcomp.descriptionPriority) {
           const descPrioritySelect = subcompBlock.querySelector('.subcomponent-desc-priority');
           descPrioritySelect.value = subcomp.descriptionPriority;
@@ -811,12 +753,7 @@ function loadExistingComponents(componentsData) {
             subsubcompBlock.querySelector('.sub-subcomponent-name').value = subsubcomp.name;
             subsubcompBlock.querySelector('.sub-subcomponent-description').value = subsubcomp.description;
             
-            // Restore sub-subcomponent priorities
-            if (subsubcomp.namePriority) {
-              const namePrioritySelect = subsubcompBlock.querySelector('.sub-subcomponent-priority');
-              namePrioritySelect.value = subsubcomp.namePriority;
-              applyPriorityColor(namePrioritySelect, subsubcompBlock.querySelector('.sub-subcomponent-name'));
-            }
+            // Restore ONLY description priority
             if (subsubcomp.descriptionPriority) {
               const descPrioritySelect = subsubcompBlock.querySelector('.sub-subcomponent-desc-priority');
               descPrioritySelect.value = subsubcomp.descriptionPriority;
@@ -1805,6 +1742,15 @@ setTimeout(function() {
 // ========================================
 // MEDICAL EQUIPMENT ELECTRICAL REQUIREMENTS SECTION
 // ========================================
+
+// Electrical Requirement Toggle (NEW)
+const electricalRequirementToggle = document.getElementById('electricalRequirementToggle');
+const electricalRequirementBlock = document.getElementById('electricalRequirementBlock');
+if (electricalRequirementToggle && electricalRequirementBlock) {
+  electricalRequirementToggle.addEventListener('change', function() {
+    electricalRequirementBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
 
 // Power Plug Toggle
 const powerPlugToggle = document.getElementById('powerPlugToggle');
