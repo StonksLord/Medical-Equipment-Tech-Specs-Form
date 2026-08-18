@@ -1,0 +1,41 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Technical Specifications{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% with url_name=request.resolver_match.url_name %}
+  <header class="app-bar">
+    <div class="shell app-bar__inner">
+      <a class="app-bar__brand" href="{% url 'spec_list' %}">
+        <span class="app-bar__mark">TS</span>
+        <span>Technical Specifications</span>
+      </a>
+      <nav class="app-bar__nav">
+        <a class="app-bar__link" href="{% url 'spec_list' %}"
+           {% if url_name == 'spec_list' %}aria-current="page"{% endif %}>Register</a>
+        <a class="app-bar__link" href="{% url 'spec_form_page1' %}"
+           {% if url_name == 'spec_form_page1' %}aria-current="page"{% endif %}>New Record</a>
+      </nav>
+    </div>
+  </header>
+  {% endwith %}
+
+  <main class="shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="shell">
+    <p class="kicker mt-10 border-t border-line pt-8 pb-10">
+      Medical equipment technical specification register
+    </p>
+  </footer>
+
+  <script src="{% static 'js/ui.js' %}"></script>
+  {% block body_end %}{% endblock %}
+</body>
+</html>

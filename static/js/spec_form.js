@@ -16,8 +16,7 @@ document.getElementById('backToListBtn').addEventListener('click', (e) => {
   if (formChanged) {
     // Show unsaved changes modal
     pendingNavigation = '/list/';
-    const modal = new bootstrap.Modal(document.getElementById('unsavedChangesModal'));
-    modal.show();
+    window.openModal('unsavedChangesModal');
   } else {
     // No changes, navigate directly
     window.location.href = '/list/';
@@ -30,21 +29,19 @@ document.getElementById('backToListBtn').addEventListener('click', (e) => {
 
 document.getElementById('leaveWithoutSaving').addEventListener('click', () => {
   formChanged = false;
-  const modal = bootstrap.Modal.getInstance(document.getElementById('unsavedChangesModal'));
-  modal.hide();
-  
+  window.closeModal('unsavedChangesModal');
+
   if (pendingNavigation) {
     window.location.href = pendingNavigation;
   }
 });
 
 document.getElementById('saveAndLeave').addEventListener('click', () => {
-  console.log('💾 User confirmed: Save & Leave');
-  
-  const modal = bootstrap.Modal.getInstance(document.getElementById('unsavedChangesModal'));
-  modal.hide();
-  
-  // ✅ ALWAYS serialize all fields when saving via modal
+  console.log('User confirmed: Save & Leave');
+
+  window.closeModal('unsavedChangesModal');
+
+  // ALWAYS serialize all fields when saving via modal
   const allDynamicData = serializeAllDynamicFields();
   
   // Populate hidden fields with serialized data
@@ -54,7 +51,8 @@ document.getElementById('saveAndLeave').addEventListener('click', () => {
   addHiddenInput('accessories_required', allDynamicData.accessoriesFields);
   addHiddenInput('startup_consumables', allDynamicData.startupFields);
   addHiddenInput('comparison_table_data', allDynamicData.comparisonData);
-  
+  addHiddenInput('medical_gases', allDynamicData.medicalGasesFields);
+
   // Mark as draft
   addHiddenInput('is_draft', 'true');
   
@@ -115,31 +113,27 @@ function createCustomField(data = null) {
   const fieldId = `custom_field_${customFieldCounter}`;
   
   const fieldHtml = `
-    <div class="custom-field-item mb-3 p-3 border rounded" id="${fieldId}">
-      <div class="row align-items-start">
-        <div class="col-md-5 mb-2">
-          <label class="form-label">Field Name</label>
-          <input type="text" class="form-control custom-field-name" value="${data?.name || ''}">
+    <div class="custom-field-item" id="${fieldId}">
+      <div class="field-row">
+        <div>
+          <label class="f-label">Field Name</label>
+          <input type="text" class="f-input custom-field-name" value="${data?.name || ''}">
         </div>
-        <div class="col-md-5 mb-2">
-          <label class="form-label">Requirement</label>
-          <input type="text" class="form-control custom-field-value" value="${data?.value || ''}">
+        <div>
+          <label class="f-label">Requirement</label>
+          <input type="text" class="f-input custom-field-value" value="${data?.value || ''}">
         </div>
-        <div class="col-md-2 mb-2">
-          <label class="form-label">Priority</label>
-          <select class="form-select priority-selector custom-field-priority">
-            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+        <div>
+          <label class="f-label">Priority</label>
+          <select class="f-select priority-selector custom-field-priority">
+            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
             <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
             <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
           </select>
         </div>
       </div>
-      <div class="row">
-        <div class="col-12">
-          <button type="button" class="btn btn-sm btn-danger" onclick="removeCustomField('${fieldId}')">
-            🗑️ Remove
-          </button>
-        </div>
+      <div class="field-row__actions">
+        <button type="button" class="btn btn--sm btn--danger" onclick="removeCustomField('${fieldId}')">Remove</button>
       </div>
     </div>
   `;
@@ -204,33 +198,29 @@ function createClinicalField(data = null) {
   const fieldId = `clinicalField_${clinicalFieldCounter}`;
   
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
+  fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Application/Procedure Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control clinical-field-name" value="${data?.name || ''}" required>
+    <div class="field-row">
+      <div>
+        <label class="f-label">Application/Procedure Name <span class="f-req">*</span></label>
+        <input type="text" class="f-input clinical-field-name" value="${data?.name || ''}" required>
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirement</label>
-        <textarea class="form-control clinical-field-value" rows="2">${data?.value || ''}</textarea>
+      <div>
+        <label class="f-label">Requirement</label>
+        <textarea class="f-textarea clinical-field-value" rows="2">${data?.value || ''}</textarea>
       </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector clinical-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector clinical-field-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
           <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
           <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeClinicalField('${fieldId}')">
-          🗑️ Remove
-        </button>
-      </div>
+    <div class="field-row__actions">
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeClinicalField('${fieldId}')">Remove</button>
     </div>
   `;
   
@@ -281,33 +271,29 @@ function createAccessoriesField(data = null) {
   const fieldId = `accessoriesField_${accessoriesFieldCounter}`;
   
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
+  fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Clinical Application <span class="text-danger">*</span></label>
-        <input type="text" class="form-control accessories-field-name" value="${data?.name || ''}" required>
+    <div class="field-row">
+      <div>
+        <label class="f-label">Clinical Application <span class="f-req">*</span></label>
+        <input type="text" class="f-input accessories-field-name" value="${data?.name || ''}" required>
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirements</label>
-        <textarea class="form-control accessories-field-value" rows="2">${data?.value || ''}</textarea>
+      <div>
+        <label class="f-label">Requirements</label>
+        <textarea class="f-textarea accessories-field-value" rows="2">${data?.value || ''}</textarea>
       </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector accessories-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector accessories-field-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
           <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
           <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeAccessoriesField('${fieldId}')">
-          🗑️ Remove
-        </button>
-      </div>
+    <div class="field-row__actions">
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeAccessoriesField('${fieldId}')">Remove</button>
     </div>
   `;
   
@@ -356,33 +342,29 @@ function createStartupField(data = null) {
   const fieldId = `startupField_${startupFieldCounter}`;
   
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
+  fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Consumable Name <span class="text-danger">*</span></label>
-        <input type="text" class="form-control startup-field-name" value="${data?.name || ''}" required>
+    <div class="field-row">
+      <div>
+        <label class="f-label">Consumable Name <span class="f-req">*</span></label>
+        <input type="text" class="f-input startup-field-name" value="${data?.name || ''}" required>
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirements/label>
-        <textarea class="form-control startup-field-value" rows="2">${data?.value || ''}</textarea>
+      <div>
+        <label class="f-label">Requirements</label>
+        <textarea class="f-textarea startup-field-value" rows="2">${data?.value || ''}</textarea>
       </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector startup-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector startup-field-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
           <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
           <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeStartupField('${fieldId}')">
-          🗑️ Remove
-        </button>
-      </div>
+    <div class="field-row__actions">
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeStartupField('${fieldId}')">Remove</button>
     </div>
   `;
   
@@ -438,45 +420,45 @@ function addMainComponent() {
   componentDiv.innerHTML = `
     <div class="component-header">
       <span class="component-title">Main Component ${componentIdCounter}</span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removeComponent('${compId}')">
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeComponent('${compId}')">
         Remove Component
       </button>
     </div>
-    
-    <div class="row mb-3">
-      <div class="col-md-10">
-        <label class="form-label">Component Name</label>
-        <input type="text" class="form-control component-name priority-field" data-field-name="comp_name_${compId}" required>
+
+    <div class="field-row field-row--split mb-4">
+      <div>
+        <label class="f-label">Component Name</label>
+        <input type="text" class="f-input component-name priority-field" data-field-name="comp_name_${compId}" required>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector component-priority">
-          <option value="not_specified" selected>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector component-priority">
+          <option value="not_specified" selected>Not specified</option>
           <option value="preferred">Preferred</option>
           <option value="required">Required</option>
         </select>
       </div>
     </div>
-    
-    <div class="row mb-3">
-      <div class="col-md-10">
-        <label class="form-label">Requirements</label>
-        <textarea class="form-control component-description priority-field" data-field-name="comp_desc_${compId}" rows="3"></textarea>
+
+    <div class="field-row field-row--split mb-4">
+      <div>
+        <label class="f-label">Requirements</label>
+        <textarea class="f-textarea component-description priority-field" data-field-name="comp_desc_${compId}" rows="3"></textarea>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector component-desc-priority">
-          <option value="not_specified" selected>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector component-desc-priority">
+          <option value="not_specified" selected>Not specified</option>
           <option value="preferred">Preferred</option>
           <option value="required">Required</option>
         </select>
       </div>
     </div>
-    
+
     <div class="subcomponents-container" id="subcomp_${compId}"></div>
-    
-    <button type="button" class="btn btn-sm btn-outline-primary add-subcomponent-btn" onclick="addSubcomponent('${compId}')">
-      + Add Subcomponent
+
+    <button type="button" class="btn btn--sm btn--quiet add-subcomponent-btn" onclick="addSubcomponent('${compId}')">
+      Add Subcomponent
     </button>
   `;
   
@@ -510,45 +492,45 @@ function addSubcomponent(parentId) {
   subcompDiv.innerHTML = `
     <div class="subcomponent-header">
       <span class="subcomponent-title">Subcomponent</span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="removeComponent('${subcompId}')">
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeComponent('${subcompId}')">
         Remove
       </button>
     </div>
-    
-    <div class="row mb-3">
-      <div class="col-md-10">
-        <label class="form-label">Subcomponent Name</label>
-        <input type="text" class="form-control subcomponent-name priority-field" data-field-name="subcomp_name_${subcompId}" required>
+
+    <div class="field-row field-row--split mb-4">
+      <div>
+        <label class="f-label">Subcomponent Name</label>
+        <input type="text" class="f-input subcomponent-name priority-field" data-field-name="subcomp_name_${subcompId}" required>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector subcomponent-priority">
-          <option value="not_specified" selected>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector subcomponent-priority">
+          <option value="not_specified" selected>Not specified</option>
           <option value="preferred">Preferred</option>
           <option value="required">Required</option>
         </select>
       </div>
     </div>
-    
-    <div class="row mb-3">
-      <div class="col-md-10">
-        <label class="form-label">Requirement</label>
-        <textarea class="form-control subcomponent-description priority-field" data-field-name="subcomp_desc_${subcompId}" rows="2" required></textarea>
+
+    <div class="field-row field-row--split mb-4">
+      <div>
+        <label class="f-label">Requirement</label>
+        <textarea class="f-textarea subcomponent-description priority-field" data-field-name="subcomp_desc_${subcompId}" rows="2" required></textarea>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector subcomponent-desc-priority">
-          <option value="not_specified" selected>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector subcomponent-desc-priority">
+          <option value="not_specified" selected>Not specified</option>
           <option value="preferred">Preferred</option>
           <option value="required">Required</option>
         </select>
       </div>
     </div>
-    
+
     <div class="sub-subcomponents-container" id="subsubcomp_${subcompId}"></div>
-    
-    <button type="button" class="btn btn-sm btn-outline-secondary add-sub-subcomponent-btn" onclick="addSubSubcomponent('${subcompId}')">
-      + Add Sub-subcomponent
+
+    <button type="button" class="btn btn--sm btn--quiet add-sub-subcomponent-btn" onclick="addSubSubcomponent('${subcompId}')">
+      Add Sub-subcomponent
     </button>
   `;
   
@@ -582,35 +564,35 @@ function addSubSubcomponent(parentId) {
   subsubcompDiv.innerHTML = `
     <div class="sub-subcomponent-header">
       <span class="sub-subcomponent-title">Sub-subcomponent</span>
-      <button type="button" class="btn btn-danger btn-sm btn-sm" onclick="removeComponent('${subsubcompId}')">
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeComponent('${subsubcompId}')">
         Remove
       </button>
     </div>
-    
-    <div class="row mb-2">
-      <div class="col-md-10">
-        <label class="form-label">Sub-subcomponent Name</label>
-        <input type="text" class="form-control sub-subcomponent-name priority-field" data-field-name="subsubcomp_name_${subsubcompId}" required>
+
+    <div class="field-row field-row--split mb-3">
+      <div>
+        <label class="f-label">Sub-subcomponent Name</label>
+        <input type="text" class="f-input sub-subcomponent-name priority-field" data-field-name="subsubcomp_name_${subsubcompId}" required>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector sub-subcomponent-priority">
-          <option value="not_specified" selected>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector sub-subcomponent-priority">
+          <option value="not_specified" selected>Not specified</option>
           <option value="preferred">Preferred</option>
           <option value="required">Required</option>
         </select>
       </div>
     </div>
-    
-    <div class="row mb-2">
-      <div class="col-md-10">
-        <label class="form-label">Requirements</label>
-        <textarea class="form-control sub-subcomponent-description priority-field" data-field-name="subsubcomp_desc_${subsubcompId}" rows="2" required></textarea>
+
+    <div class="field-row field-row--split mb-3">
+      <div>
+        <label class="f-label">Requirements</label>
+        <textarea class="f-textarea sub-subcomponent-description priority-field" data-field-name="subsubcomp_desc_${subsubcompId}" rows="2" required></textarea>
       </div>
-      <div class="col-md-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector sub-subcomponent-desc-priority">
-          <option value="not_specified" selected>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector sub-subcomponent-desc-priority">
+          <option value="not_specified" selected>Not specified</option>
           <option value="preferred">Preferred</option>
           <option value="required">Required</option>
         </select>
@@ -757,7 +739,7 @@ window.loadExistingComponents = loadExistingComponents;
 
 // Auto-load existing components when editing
 if (window.existingComponents && window.existingComponents.length > 0) {
-  console.log('📥 Loading existing components:', window.existingComponents);
+  console.log('Loading existing components:', window.existingComponents);
   loadExistingComponents(window.existingComponents);
 }
 
@@ -785,54 +767,54 @@ function addHiddenInput(name, value) {
   input.value = typeof value === 'string' ? value : JSON.stringify(value || []);
   form.appendChild(input);
   
-  console.log(`✅ Added hidden input: ${name} = ${input.value.substring(0, 100)}...`);
+  console.log(`Added hidden input: ${name} = ${input.value.substring(0, 100)}...`);
   return input;
 }
 
 // Function to serialize all dynamic fields
 function serializeAllDynamicFields() {
-  console.log('🔍 Starting field serialization...');
+  console.log('Starting field serialization...');
   
   const customFields = Array.from(document.querySelectorAll('#customFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.custom-field-name')?.value || '',
     value: item.querySelector('.custom-field-value')?.value || '',
     priority: item.querySelector('.custom-field-priority')?.value || 'not_specified'
   })).filter(field => field.name && field.name.trim() !== '');
-  console.log('📦 Custom fields:', customFields);
+  console.log('Custom fields:', customFields);
   
   const clinicalFields = Array.from(document.querySelectorAll('#clinicalFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.clinical-field-name')?.value || '',
     value: item.querySelector('.clinical-field-value')?.value || '',
     priority: item.querySelector('.clinical-field-priority')?.value || 'not_specified'
   }));
-  console.log('📦 Clinical fields:', clinicalFields);
+  console.log('Clinical fields:', clinicalFields);
   
   const accessoriesFields = Array.from(document.querySelectorAll('#accessoriesFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.accessories-field-name')?.value || '',
     value: item.querySelector('.accessories-field-value')?.value || '',
     priority: item.querySelector('.accessories-field-priority')?.value || 'not_specified'
   }));
-  console.log('📦 Accessories fields:', accessoriesFields);
+  console.log('Accessories fields:', accessoriesFields);
   
   const startupFields = Array.from(document.querySelectorAll('#startupFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.startup-field-name')?.value || '',
     value: item.querySelector('.startup-field-value')?.value || '',
     priority: item.querySelector('.startup-field-priority')?.value || 'not_specified'
   }));
-  console.log('📦 Startup fields:', startupFields);
+  console.log('Startup fields:', startupFields);
   
   const componentsData = serializeComponents();
-  console.log('📦 Components data:', componentsData);
+  console.log('Components data:', componentsData);
   
   const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : [];
-  console.log('📦 Comparison data:', comparisonData);
+  console.log('Comparison data:', comparisonData);
 
   const medicalGasesFields = Array.from(document.querySelectorAll('#medicalGasesFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.medical-gas-name')?.value || '',
     value: item.querySelector('.medical-gas-value')?.value || '',
     priority: item.querySelector('.medical-gas-priority')?.value || 'not_specified'
   }));
-  console.log('📦 Medical Gases fields:', medicalGasesFields);
+  console.log('Medical Gases fields:', medicalGasesFields);
   
   return {
     customFields,
@@ -847,15 +829,15 @@ function serializeAllDynamicFields() {
 
 // On form submit (regular submission)
 form.addEventListener('submit', function(e) {
-  console.log('📝 Form submit event triggered');
-  console.log('🎯 Submit button clicked:', e.submitter?.id);
+  console.log('Form submit event triggered');
+  console.log('Submit button clicked:', e.submitter?.id);
   
   // Don't prevent default - let form submit normally
   formChanged = false;
   
   const data = serializeAllDynamicFields();
   
-  console.log('📤 Adding hidden inputs to form...');
+  console.log('Adding hidden inputs to form...');
   
   addHiddenInput('custom_fields', data.customFields);
   addHiddenInput('clinical_applications', data.clinicalFields);
@@ -865,7 +847,7 @@ form.addEventListener('submit', function(e) {
   addHiddenInput('comparison_table_data', data.comparisonData);
   addHiddenInput('medical_gases', data.medicalGasesFields); 
   
-  console.log('✅ All hidden inputs added, form will submit now');
+  console.log('All hidden inputs added, form will submit now');
 });
 
 // Save as draft button
@@ -873,26 +855,26 @@ saveDraftBtn.addEventListener('click', function(e) {
   e.preventDefault();
   e.stopPropagation();
   
-  console.log('💾 ==========================================');
-  console.log('💾 SAVE AS DRAFT CLICKED');
-  console.log('💾 ==========================================');
+  console.log('==========================================');
+  console.log('SAVE AS DRAFT CLICKED');
+  console.log('==========================================');
   
   formChanged = false;
   
   // Log all form data BEFORE serialization
-  console.log('📊 Regular form fields:');
+  console.log('Regular form fields:');
   const formData = new FormData(form);
   for (let [key, value] of formData.entries()) {
-    console.log(`  ${key}: ${value}`);
+    console.log(`${key}: ${value}`);
   }
   
   // Serialize all dynamic fields
   const data = serializeAllDynamicFields();
   
-  console.log('🎯 Adding is_draft flag...');
+  console.log('Adding is_draft flag...');
   addHiddenInput('is_draft', 'true');
   
-  console.log('📦 Adding dynamic field data...');
+  console.log('Adding dynamic field data...');
   addHiddenInput('custom_fields', data.customFields);
   addHiddenInput('clinical_applications', data.clinicalFields);
   addHiddenInput('accessories_required', data.accessoriesFields);
@@ -901,21 +883,21 @@ saveDraftBtn.addEventListener('click', function(e) {
   addHiddenInput('comparison_table_data', data.comparisonData);
   addHiddenInput('medical_gases', data.medicalGasesFields); 
   
-  console.log('📋 Final FormData before submission:');
+  console.log('Final FormData before submission:');
   const finalFormData = new FormData(form);
   for (let [key, value] of finalFormData.entries()) {
     if (key.includes('field') || key === 'is_draft') {
-      console.log(`  ${key}: ${value.substring(0, 200)}...`);
+      console.log(`${key}: ${value.substring(0, 200)}...`);
     } else {
-      console.log(`  ${key}: ${value}`);
+      console.log(`${key}: ${value}`);
     }
   }
   
-  console.log('🚀 Submitting form in 100ms...');
+  console.log('Submitting form in 100ms...');
   
   // Submit the form
   setTimeout(() => {
-    console.log('📤 Form.submit() called now!');
+    console.log('Form.submit() called now!');
     form.submit();
   }, 100);
 });
@@ -949,14 +931,14 @@ window.addSubSubcomponent = addSubSubcomponent;
 // ========================================
 
 function initializePriorityColorCoding() {
-  console.log('🎨 Initializing priority color coding...');
+  console.log('Initializing priority color coding...');
   
   // Find all priority selectors
   document.querySelectorAll('.priority-selector').forEach(selector => {
     const fieldName = selector.name?.replace('priority_', '');
     const targetField = document.querySelector(`.priority-field[data-field-name="${fieldName}"]`);
     
-    console.log(`🔍 Found selector for: ${fieldName}`, targetField ? '✅' : '❌');
+    console.log(`Found selector for: ${fieldName}`, targetField ? '' : '');
     
     if (targetField) {
       // Apply initial color based on current selection
@@ -964,7 +946,7 @@ function initializePriorityColorCoding() {
       
       // Add change listener
       selector.addEventListener('change', function() {
-        console.log(`🎨 Priority changed for ${fieldName}: ${this.value}`);
+        console.log(`Priority changed for ${fieldName}: ${this.value}`);
         applyPriorityColor(this, targetField);
       });
     }
@@ -975,12 +957,12 @@ function applyPriorityColor(selector, field) {
   const priority = selector.value;
   field.classList.remove('priority-required', 'priority-preferred', 'priority-not_specified');
   field.classList.add(`priority-${priority}`);
-  console.log(`✅ Applied color: priority-${priority}`);
+  console.log(`Applied color: priority-${priority}`);
 }
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('📄 DOM loaded, initializing priority color coding...');
+  console.log('DOM loaded, initializing priority color coding...');
   initializePriorityColorCoding();
 });
 
@@ -995,12 +977,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     !window.existingComponents || 
                     window.existingComponents.length === 0;
 
-  console.log('🔍 Checking if new spec...');
-  console.log('   window.existingComponents:', window.existingComponents);
-  console.log('   isNewSpec:', isNewSpec);
+  console.log('Checking if new spec...');
+  console.log('window.existingComponents:', window.existingComponents);
+  console.log('isNewSpec:', isNewSpec);
 
   if (isNewSpec) {
-    console.log('🎨 Setting default priorities for new spec...');
+    console.log('Setting default priorities for new spec...');
     
     // Define which fields should have which default priority
     const defaultPriorities = {
@@ -1041,18 +1023,18 @@ document.addEventListener('DOMContentLoaded', function() {
           applyPriorityColor(selector, field);
           
           appliedCount++;
-          console.log(`✅ Set ${fieldName} priority to ${defaultPriorities[fieldName]}`);
+          console.log(`Set ${fieldName} priority to ${defaultPriorities[fieldName]}`);
         } else {
-          console.log(`⚠️ Could not find selector or field for ${fieldName}`);
-          if (!selector) console.log(`   Missing selector: select[name="priority_${fieldName}"]`);
-          if (!field) console.log(`   Missing field: .priority-field[data-field-name="${fieldName}"]`);
+          console.log(`Could not find selector or field for ${fieldName}`);
+          if (!selector) console.log(`Missing selector: select[name="priority_${fieldName}"]`);
+          if (!field) console.log(`Missing field: .priority-field[data-field-name="${fieldName}"]`);
         }
       });
       
-      console.log(`✅ Applied ${appliedCount} default priorities!`);
+      console.log(`Applied ${appliedCount} default priorities!`);
     }, 200); // Slightly longer delay
   } else {
-    console.log('📝 Editing existing spec - keeping saved priorities');
+    console.log('Editing existing spec - keeping saved priorities');
   }
 });
 
@@ -1161,7 +1143,7 @@ cyberToggles.forEach(({ toggle, block, input, defaultText }) => {
 
 // Move this AFTER the toggle listeners are set up
 setTimeout(function() {
-  console.log('🔍 Checking IT Requirements toggles...');
+  console.log('Checking IT Requirements toggles...');
   
   // Check if any IT requirement sub-toggles are checked
   const hasAnyITFields = 
@@ -1175,7 +1157,7 @@ setTimeout(function() {
     document.getElementById('remoteSupportToggle')?.checked ||
     document.getElementById('cybersecurityToggle')?.checked;
 
-  console.log('  hasAnyITFields:', hasAnyITFields);
+  console.log('hasAnyITFields:', hasAnyITFields);
 
   // If any IT fields are enabled, automatically expand the IT Requirements section
   if (hasAnyITFields) {
@@ -1183,7 +1165,7 @@ setTimeout(function() {
     const itBlock = document.getElementById('itRequirementsBlock');
     
     if (itToggle && itBlock) {
-      console.log('✅ Auto-expanding IT Requirements section (sub-fields detected)');
+      console.log('Auto-expanding IT Requirements section (sub-fields detected)');
       itToggle.checked = true;
       itBlock.style.display = 'block';
       
@@ -1223,7 +1205,7 @@ setTimeout(function() {
     document.getElementById('deactivationToggle')?.checked ||
     document.getElementById('securityMeasuresToggle')?.checked;
 
-  console.log('  hasAnyCyberFields:', hasAnyCyberFields);
+  console.log('hasAnyCyberFields:', hasAnyCyberFields);
 
   // If any Cybersecurity fields are enabled, automatically expand the Cybersecurity section
   if (hasAnyCyberFields) {
@@ -1231,7 +1213,7 @@ setTimeout(function() {
     const cyberBlock = document.getElementById('cybersecurityBlock');
     
     if (cyberToggle && cyberBlock) {
-      console.log('✅ Auto-expanding Cybersecurity section (sub-fields detected)');
+      console.log('Auto-expanding Cybersecurity section (sub-fields detected)');
       cyberToggle.checked = true;
       cyberBlock.style.display = 'block';
       
@@ -1317,7 +1299,7 @@ aiToggles.forEach(({ toggle, block, input, defaultText }) => {
 
 // Update the auto-expand setTimeout to include AI Capabilities
 setTimeout(function() {
-  console.log('🔍 Checking AI Capabilities toggles...');
+  console.log('Checking AI Capabilities toggles...');
   
   // ...existing IT Requirements checks...
   
@@ -1329,7 +1311,7 @@ setTimeout(function() {
     document.getElementById('aiRiskClassificationToggle')?.checked ||
     document.getElementById('aiEmbeddedToggle')?.checked;
 
-  console.log('  hasAnyAIFields:', hasAnyAIFields);
+  console.log('hasAnyAIFields:', hasAnyAIFields);
 
   // If any AI fields are enabled, automatically expand the AI Capabilities section
   if (hasAnyAIFields) {
@@ -1337,7 +1319,7 @@ setTimeout(function() {
     const aiBlock = document.getElementById('aiCapabilitiesBlock');
     
     if (aiToggle && aiBlock) {
-      console.log('✅ Auto-expanding AI Capabilities section (sub-fields detected)');
+      console.log('Auto-expanding AI Capabilities section (sub-fields detected)');
       aiToggle.checked = true;
       aiBlock.style.display = 'block';
       
@@ -1388,33 +1370,29 @@ function createMedicalGasField(data = null) {
   const fieldId = `medicalGasField_${medicalGasFieldCounter}`;
   
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = 'custom-field-item mb-3 p-3 border rounded';
+  fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
-    <div class="row align-items-start">
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Gas Type <span class="text-danger">*</span></label>
-        <input type="text" class="form-control medical-gas-name" value="${data?.name || ''}" placeholder="e.g., Oxygen, Medical Air, Vacuum" required>
+    <div class="field-row">
+      <div>
+        <label class="f-label">Gas Type <span class="f-req">*</span></label>
+        <input type="text" class="f-input medical-gas-name" value="${data?.name || ''}" placeholder="e.g. Oxygen, Medical Air, Vacuum" required>
       </div>
-      <div class="col-md-5 mb-2">
-        <label class="form-label">Requirements</label>
-        <textarea class="form-control medical-gas-value" rows="2" placeholder="e.g., Flow rate, pressure requirements, number of outlets">${data?.value || ''}</textarea>
+      <div>
+        <label class="f-label">Requirements</label>
+        <textarea class="f-textarea medical-gas-value" rows="2" placeholder="e.g. Flow rate, pressure requirements, number of outlets">${data?.value || ''}</textarea>
       </div>
-      <div class="col-md-2 mb-2">
-        <label class="form-label">Priority</label>
-        <select class="form-select priority-selector medical-gas-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not Specified</option>
+      <div>
+        <label class="f-label">Priority</label>
+        <select class="f-select priority-selector medical-gas-priority">
+          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
           <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
           <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
-    <div class="row">
-      <div class="col-12">
-        <button type="button" class="btn btn-sm btn-danger" onclick="removeMedicalGasField('${fieldId}')">
-          🗑️ Remove
-        </button>
-      </div>
+    <div class="field-row__actions">
+      <button type="button" class="btn btn--sm btn--danger" onclick="removeMedicalGasField('${fieldId}')">Remove</button>
     </div>
   `;
   
@@ -1464,14 +1442,14 @@ window.removeMedicalGasField = removeMedicalGasField;
 
 // Update the auto-expand setTimeout to include Medical Gases
 setTimeout(function() {
-  console.log('🔍 Checking Medical Gases section...');
+  console.log('Checking Medical Gases section...');
   
   // Check if any medical gas fields exist
   const hasMedicalGasFields = 
     window.existingMedicalGases && 
     window.existingMedicalGases.length > 0;
 
-  console.log('  hasMedicalGasFields:', hasMedicalGasFields);
+  console.log('hasMedicalGasFields:', hasMedicalGasFields);
 
   // If any medical gas fields exist, automatically expand the section
   if (hasMedicalGasFields) {
@@ -1479,7 +1457,7 @@ setTimeout(function() {
     const gasBlock = document.getElementById('medicalGasesBlock');
     
     if (gasToggle && gasBlock) {
-      console.log('✅ Auto-expanding Medical Gases section (fields detected)');
+      console.log('Auto-expanding Medical Gases section (fields detected)');
       gasToggle.checked = true;
       gasBlock.style.display = 'block';
     }

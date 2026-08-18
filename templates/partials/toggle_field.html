@@ -1,0 +1,19 @@
+{% comment %}
+Checkbox that reveals a single priority field.
+
+Params (in addition to those of priority_field.html):
+  toggle_id     id of the checkbox (spec_form.js binds to it)
+  toggle_name   POST name of the checkbox
+  block_id      id of the revealed block (spec_form.js shows/hides it)
+  title         checkbox label
+  checked       whether the section is on for this spec
+{% endcomment %}
+<div class="f-field">
+  <div class="toggle">
+    <input class="toggle__box" type="checkbox" id="{{ toggle_id }}" name="{{ toggle_name }}" {% if checked %}checked{% endif %}>
+    <label class="toggle__label" for="{{ toggle_id }}">{{ title }}</label>
+  </div>
+  <div id="{{ block_id }}" class="optional-field" {% if checked %}style="display: block;"{% endif %}>
+    {% include 'partials/priority_field.html' with wrapper_class='' required=False %}
+  </div>
+</div>

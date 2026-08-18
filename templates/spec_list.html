@@ -1,121 +1,112 @@
-{% load static %}
-<!doctype html>
-<html>
-<head>
-  <title>Specifications List</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/spec_list.css' %}">
-</head>
+{% extends 'base.html' %}
 
-<body>
-  <div class="container my-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1>Technical Specifications</h1>
-      <a href="{% url 'spec_form_page1' %}" class="btn btn-primary">+ Create New Specification</a>
+{% block title %}Register · Technical Specifications{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="kicker">Register</p>
+    <h1 class="page-title">Technical Specifications</h1>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'spec_form_page1' %}" class="btn btn--primary">New Specification</a>
+  </div>
+</div>
+
+{% include 'partials/messages.html' %}
+
+<section class="panel">
+  <form method="get" class="flex flex-wrap items-end gap-3">
+    <div class="min-w-60 grow">
+      <label class="f-label" for="searchQuery">Search</label>
+      <input
+        type="text"
+        id="searchQuery"
+        name="q"
+        class="f-input"
+        placeholder="UMDNS number, term, manufacturer, brand or model"
+        value="{{ query }}"
+      >
     </div>
-
-    <!-- Django Messages -->
-    {% if messages %}
-      {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-          {{ message }}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-      {% endfor %}
-    {% endif %}
-
-    <!-- Search Section -->
-    <div class="search-section">
-      <form method="get" class="row g-3">
-        <div class="col-md-8">
-          <input 
-            type="text" 
-            name="q" 
-            class="form-control" 
-            placeholder="Search by UMDNS Number or Term..." 
-            value="{{ query }}"
-          >
-        </div>
-        <div class="col-md-2">
-          <button type="submit" class="btn btn-primary w-100">Search</button>
-        </div>
-        <div class="col-md-2">
-          <a href="{% url 'spec_list' %}" class="btn btn-secondary w-100">Clear</a>
-        </div>
-      </form>
-      
-      <!-- Draft Filter Toggle -->
-      <div class="form-check form-switch mt-3">
-        <input 
-          class="form-check-input" 
-          type="checkbox" 
-          id="showDrafts" 
-          {% if show_drafts %}checked{% endif %}
-          onchange="window.location.href='?drafts=' + this.checked"
-        >
-        <label class="form-check-label" for="showDrafts">
-          Show Drafts Only
-        </label>
-      </div>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn--primary">Search</button>
+      <a href="{% url 'spec_list' %}" class="btn btn--quiet">Clear</a>
     </div>
+  </form>
 
-    <!-- Table Section -->
-    <div class="table-container">
-      {% if specs %}
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <thead>
-            <tr>
-              <th>UMDNS Number</th>
-              <th>UMDNS Term</th>
-              <th>Created At</th>
-              <th style="width: 280px;">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for spec in specs %}
-            <tr>
-              <td>
-                {{ spec.umdns_number }}
-                {% if spec.is_draft %}
-                <span class="badge bg-warning text-dark ms-2">Draft</span>
-                {% endif %}
-              </td>
-              <td>{{ spec.umdns_term }}</td>
-              <td class="date-cell">{{ spec.created_at|date:"d M Y, H:i" }}</td>
-              <td>
-                <div class="action-buttons">
-                  <a href="{% url 'view_spec' pk=spec.pk %}" class="btn btn-sm btn-info">View</a>
-                  <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn-sm btn-warning">
-                    {% if spec.is_draft %}Continue Draft{% else %}Edit{% endif %}
-                  </a>
-                  <a href="{% url 'export_spec_to_excel' pk=spec.pk %}" class="btn btn-sm btn-success">Export</a>
-                  <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn-sm btn-danger">Delete</a>
-                </div>
-              </td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      {% else %}
-      <div class="alert alert-info text-center" role="alert">
-        <h5>No specifications found</h5>
-        <p class="mb-0">
-          {% if query %}
-            No results match your search "{{ query }}". Try a different search term.
-          {% elif show_drafts %}
-            No drafts found. <a href="{% url 'spec_list' %}">View all specifications</a>
-          {% else %}
-            Get started by creating your first specification!
-          {% endif %}
-        </p>
-      </div>
-      {% endif %}
-    </div>
+  <div class="toggle toggle--inline mt-4">
+    <input
+      class="toggle__box"
+      type="checkbox"
+      id="showDrafts"
+      {% if show_drafts %}checked{% endif %}
+      onchange="window.location.href='?drafts=' + this.checked"
+    >
+    <label class="toggle__label" for="showDrafts">Show drafts only</label>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="mb-4 flex items-baseline justify-between gap-4">
+    <p class="kicker">
+      {% if show_drafts %}Drafts{% else %}All records{% endif %}
+    </p>
+    <p class="kicker">{{ specs|length }} record{{ specs|length|pluralize }}</p>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{% static 'js/spec_list.js' %}"></script>
-</body>
-</html>
+  {% if specs %}
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">UMDNS No.</th>
+          <th scope="col">UMDNS Term</th>
+          <th scope="col">Status</th>
+          <th scope="col">Created</th>
+          <th scope="col" class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for spec in specs %}
+        <tr>
+          <td class="cell-id">{{ spec.umdns_number }}</td>
+          <td>{{ spec.umdns_term }}</td>
+          <td>
+            {% if spec.is_draft %}
+            <span class="badge badge--draft">Draft</span>
+            {% else %}
+            <span class="badge badge--live">Complete</span>
+            {% endif %}
+          </td>
+          <td class="cell-meta">{{ spec.created_at|date:"d M Y, H:i" }}</td>
+          <td>
+            <div class="flex flex-wrap justify-end gap-1.5">
+              <a href="{% url 'view_spec' pk=spec.pk %}" class="btn btn--sm btn--quiet">View</a>
+              <a href="{% url 'spec_form_page1_edit' spec_id=spec.pk %}" class="btn btn--sm btn--quiet">
+                {% if spec.is_draft %}Continue{% else %}Edit{% endif %}
+              </a>
+              <a href="{% url 'export_spec_to_excel' pk=spec.pk %}" class="btn btn--sm btn--quiet">Export</a>
+              <a href="{% url 'delete_spec' pk=spec.pk %}" class="btn btn--sm btn--danger">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-note">
+    <p class="kicker mb-2">No results</p>
+    <p>
+      {% if query %}
+        Nothing matches "{{ query }}". Try a different search term.
+      {% elif show_drafts %}
+        No drafts saved. <a href="{% url 'spec_list' %}">View all specifications</a>
+      {% else %}
+        The register is empty. Create the first specification to get started.
+      {% endif %}
+    </p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

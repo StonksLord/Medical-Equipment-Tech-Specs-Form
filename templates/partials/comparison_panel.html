@@ -1,49 +1,39 @@
 <!-- Comparison Panel Toggle Button -->
-<button id="comparisonToggle" type="button">
-  📊 COMPARISON TABLE
-</button>
+<button id="comparisonToggle" type="button">Comparison Table</button>
 
 <!-- Comparison Panel -->
 <div id="comparisonPanel" data-mode="{{ panel_mode|default:'edit' }}">
   <div id="resizeHandle"></div>
-  
+
   <div class="comparison-header">
-    <div class="d-flex justify-content-between align-items-center mb-2">
-      <h5 class="mb-0">Comparison Table</h5>
-      <button type="button" class="btn btn-sm btn-outline-secondary" id="closeComparison">
-        ✕
-      </button>
+    <div class="mb-1 flex items-center justify-between gap-3">
+      <h2 class="kicker">Comparison Table</h2>
+      <button type="button" class="btn btn--sm btn--quiet" id="closeComparison">Close</button>
     </div>
-    <small class="text-muted" id="panelSubtitle">
+    <p class="text-muted text-xs" id="panelSubtitle">
       {% if panel_mode == 'view' %}
-        📖 View-only mode - Comparing specifications
+        Read-only view of the saved comparison
       {% else %}
         Add rows and columns to compare models
       {% endif %}
-    </small>
+    </p>
   </div>
-  
+
   <div class="comparison-content">
     {% if panel_mode == 'view' %}
     <!-- Read-only mode info -->
-    <div class="alert alert-info" role="alert">
-      <small>🔒 This is a read-only view. To edit, click the Edit button.</small>
+    <div class="notice notice--info" role="note">
+      <span>Read-only. Use Edit on the specification to change this table.</span>
     </div>
     {% else %}
     <!-- Edit mode buttons -->
-    <div class="mb-3">
-      <div class="d-flex gap-2 mb-3">
-        <button type="button" class="btn btn-sm btn-primary" id="addCompRow">
-          + Add Row
-        </button>
-        <button type="button" class="btn btn-sm btn-primary" id="addCompColumn">
-          + Add Column
-        </button>
-      </div>
+    <div class="mb-4 flex gap-2">
+      <button type="button" class="btn btn--sm btn--quiet" id="addCompRow">Add Row</button>
+      <button type="button" class="btn btn--sm btn--quiet" id="addCompColumn">Add Column</button>
     </div>
     {% endif %}
-    
-    <div class="table-responsive">
+
+    <div class="table-scroll">
       <table class="comparison-table" id="comparisonTable">
         <thead>
           <tr id="compTableHeader">
@@ -60,7 +50,7 @@
               {% else %}
               <input type="text" placeholder="Value 1" value="Value 1">
               <div class="cell-actions">
-                <button type="button" class="btn btn-danger btn-sm" onclick="window.removeCompColumn(1)">Remove</button>
+                <button type="button" class="btn btn--sm btn--danger" onclick="window.removeCompColumn(1)">Remove</button>
               </div>
               {% endif %}
             </th>
@@ -86,28 +76,22 @@
         </tbody>
       </table>
     </div>
-    
+
     {% if panel_mode == 'view' %}
-    <div class="text-center text-muted" id="emptyState" style="display: none;">
-      <small>No comparison data available</small>
+    <div class="empty-note" id="emptyState" style="display: none;">
+      <p class="kicker">No comparison data saved</p>
     </div>
     {% endif %}
   </div>
-  
+
   <div class="comparison-footer">
     {% if panel_mode == 'view' %}
-    <small class="text-muted">
-      💡 Comparison data is saved in the database
-    </small>
+    <p class="text-muted text-xs">Comparison data is stored with the specification.</p>
     {% else %}
-    <div class="d-flex gap-2">
-      <button type="button" class="btn btn-sm btn-outline-danger" id="clearComparison">
-        Clear All
-      </button>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn--sm btn--danger" id="clearComparison">Clear All</button>
     </div>
-    <small class="text-muted d-block mt-2">
-      Data will be saved to database when you submit the form
-    </small>
+    <p class="text-muted mt-2 text-xs">Saved to the database when you submit the form.</p>
     {% endif %}
   </div>
 </div>

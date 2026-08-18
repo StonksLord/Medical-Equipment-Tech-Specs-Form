@@ -1,0 +1,16 @@
+{% load spec_filters %}{% comment %}
+One read-only field row.
+
+Params:
+  label     row label
+  value     value to print
+  priority  optional priority key (required / preferred / not_specified)
+  row_class optional extra classes on the row
+{% endcomment %}
+<div class="detail-row {{ row_class }}">
+  <div class="detail-label">
+    {{ label }}
+    {% if priority %}<span class="priority-badge {{ priority }}">{{ priority|priority_display }}</span>{% endif %}
+  </div>
+  <div class="detail-value {% if priority %}priority-{{ priority }}{% endif %}">{{ value }}</div>
+</div>

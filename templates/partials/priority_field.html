@@ -1,0 +1,42 @@
+{% comment %}
+Labelled field paired with its priority selector.
+
+Params:
+  label         visible label text
+  name          form field name (the priority select posts as priority_<name>)
+  input_id      optional id for the control (JS toggles rely on these)
+  value         current value from the spec instance
+  default       value used when creating a new spec
+  priority      spec.field_priorities.<name>
+  spec          the spec instance (None when creating)
+  required      True to mark and enforce the field
+  widget        "textarea" for multi-line, anything else for a single line
+  rows          textarea rows (default 3)
+  input_type    input type attribute (default "text")
+  placeholder   optional placeholder
+  wrapper_class outer class, pass "" to sit flush inside another block
+{% endcomment %}
+<div class="{{ wrapper_class }}">
+  <div class="priority-label-container">
+    <label class="f-label" for="{{ input_id|default:name }}">
+      {{ label }}{% if required %} <span class="f-req">*</span>{% endif %}
+    </label>
+    <select name="priority_{{ name }}" class="f-select f-select--mini priority-selector" aria-label="Priority for {{ label }}">
+      <option value="not_specified" {% if not spec or not spec.field_priorities or priority == 'not_specified' %}selected{% endif %}>Not specified</option>
+      <option value="preferred" {% if priority == 'preferred' %}selected{% endif %}>Preferred</option>
+      <option value="required" {% if priority == 'required' %}selected{% endif %}>Required</option>
+    </select>
+  </div>
+  {% if widget == 'textarea' %}
+  <textarea name="{{ name }}" id="{{ input_id|default:name }}" class="f-textarea priority-field"
+            data-field-name="{{ name }}" rows="{{ rows|default:3 }}"
+            {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+            {% if required %}required{% endif %}>{% if spec %}{{ value }}{% else %}{{ default }}{% endif %}</textarea>
+  {% else %}
+  <input type="{{ input_type|default:'text' }}" name="{{ name }}" id="{{ input_id|default:name }}"
+         class="f-input priority-field" data-field-name="{{ name }}"
+         value="{% if spec %}{{ value }}{% else %}{{ default }}{% endif %}"
+         {% if placeholder %}placeholder="{{ placeholder }}"{% endif %}
+         {% if required %}required{% endif %}>
+  {% endif %}
+</div>

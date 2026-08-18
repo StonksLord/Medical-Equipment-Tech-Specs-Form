@@ -6,8 +6,10 @@ A Django-based web application for managing medical device technical specificati
 ## Tech Stack
 - **Backend**: Django 6.0
 - **Database**: PostgreSQL 17
-- **Frontend**: Bootstrap, Vanilla JavaScript, HTML, CSS
+- **Frontend**: Tailwind CSS v4 (compiled to a static file), Vanilla JavaScript, HTML
 - **Python**: 3.14.2
+
+UI conventions and design guardrails are documented in [CLAUDE.md](CLAUDE.md).
 
 ## Installation
 
@@ -15,6 +17,7 @@ A Django-based web application for managing medical device technical specificati
 - Python 3.14.2
 - PostgreSQL 17
 - pip
+- Node.js 20+ (only needed to rebuild the stylesheet)
 
 ### Setup Instructions
 
@@ -62,15 +65,42 @@ python manage.py runserver
 
 Visit: `http://127.0.0.1:8000/`
 
+### Stylesheet
+
+`static/css/app.css` is generated from `static/css/src/app.css` and is committed,
+so the app runs without Node. Rebuild it after changing any template or JS class
+name:
+
+```bash
+npm install        # first time only
+npm run build:css  # one-off build
+npm run watch:css  # rebuild on change
+```
+
+### Tests
+
+```bash
+python manage.py test specs
+```
+
+The suite checks that the rendered form still exposes every field, priority
+selector and element id the views and JavaScript depend on, and round-trips a
+create / edit / draft / export / history / delete cycle.
+
 ## API Endpoints (URL Routing)
 
 | URL Pattern | View Function | Description | Methods |
 |------------|---------------|-------------|---------|
-| `/` | `spec_form_page1` | Create new specification | GET, POST |
-| `/edit/<int:pk>/` | `spec_form_page1_edit` | Edit existing specification | GET, POST |
+| `/` | redirect | Redirects to `/list/` | GET |
+| `/create/` | `spec_form_page1` | Create new specification | GET, POST |
+| `/edit/<int:spec_id>/` | `spec_form_page1_edit` | Edit existing specification | GET, POST |
 | `/list/` | `spec_list` | List all specifications with search | GET |
 | `/view/<int:pk>/` | `view_spec` | View single specification details | GET |
 | `/delete/<int:pk>/` | `delete_spec` | Delete confirmation & execution | GET, POST |
+| `/export/<int:pk>/` | `export_spec_to_excel` | Download the specification as .xlsx | GET |
+| `/spec/<int:pk>/history/` | `spec_history` | Version history | GET |
+| `/spec/<int:pk>/history/<int:history_id>/` | `view_version` | View a historical version | GET |
+| `/spec/<int:pk>/restore/<int:history_id>/` | `restore_version` | Restore a historical version | POST |
 | `/admin/` | Django Admin | Admin panel for data management | GET, POST |
 
 ## Contributing

@@ -4,6 +4,8 @@ env/
 ENV/
 .venv/
 
+settings.py/
+
 # Python
 *.pyc
 __pycache__/
@@ -51,3 +53,5 @@ Thumbs.db
 # Environment variables
 .env
 .env.local
+# Node / Tailwind build
+node_modules/

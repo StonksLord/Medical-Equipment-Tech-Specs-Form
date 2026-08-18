@@ -1,943 +1,350 @@
+{% extends 'base.html' %}
 {% load static %}
-<!doctype html>
-<html>
-<head>
-  <title>webapp – Technical Spec</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/spec_form.css' %}">
-  <link rel="stylesheet" href="{% static 'css/comparison_panel.css' %}">
-</head>
 
-<body>
-  <div class="container my-5">
-    <!-- Header with Back Button -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1>Technical Specification Form</h1>
+{% block title %}{% if spec %}Edit{% else %}New{% endif %} Specification · Technical Specifications{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="kicker">{% if spec %}Editing record #{{ spec.pk }}{% else %}New record{% endif %}</p>
+    <h1 class="page-title">Technical Specification Form</h1>
+  </div>
+  <div class="page-actions">
+    {% if spec %}
+    <a href="{% url 'export_spec_to_excel' spec.pk %}" class="btn btn--quiet">Export to Excel</a>
+    {% endif %}
+    <button type="button" class="btn btn--quiet" id="backToListBtn">Back to List</button>
+  </div>
+</div>
+
+{% include 'partials/messages.html' %}
+
+<p class="lede mb-8">
+  Bidder shall complete this form to provide responses about their proposed medical equipment.
+  Each response by Bidder shall be supported with reference document, e.g: Catalogue, Equipment
+  Technical Data Sheet, etc., and each reference shall be highlighted and/or labelled.
+</p>
+
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <!-- General Information Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">01</span> General Information</h2>
+
+    <div class="f-grid mb-4">
       <div>
-        {% if spec %}
-        <a href="{% url 'export_spec_to_excel' spec.pk %}" class="btn btn-success me-2">
-          📊 Export to Excel
-        </a>
-        {% endif %}
-        <button type="button" class="btn btn-outline-secondary" id="backToListBtn">
-        ← Back to List
-        </button>
+        <label class="f-label" for="umdns_number">UMDNS Number <span class="f-req">*</span></label>
+        <input type="number" name="umdns_number" id="umdns_number" class="f-input"
+               value="{% if spec %}{{ spec.umdns_number }}{% endif %}" required>
+      </div>
+      <div>
+        <label class="f-label" for="umdns_term">UMDNS Term <span class="f-req">*</span></label>
+        <input type="text" name="umdns_term" id="umdns_term" class="f-input"
+               value="{% if spec %}{{ spec.umdns_term }}{% endif %}" required>
       </div>
     </div>
 
-    <div>
-      <label class="mb-4">Bidder shall complete this form to provide responses about their proposed medical equipment. Each response by Bidder shall be supported with reference document, e.g: Catalogue, Equipment Technical Data Sheet, etc., and each reference shall be highlighted and/or labelled. </label>
+    <div class="f-grid mb-4">
+      <div>
+        <label class="f-label" for="total_quantity">Total Quantity <span class="f-req">*</span></label>
+        <input type="number" name="total_quantity" id="total_quantity" class="f-input"
+               value="{% if spec %}{{ spec.total_quantity }}{% endif %}" required>
+      </div>
+      <div>
+        <label class="f-label" for="location_quantity">Location Quantity <span class="f-req">*</span></label>
+        <input type="text" name="location_quantity" id="location_quantity" class="f-input"
+               value="{% if spec %}{{ spec.location_quantity }}{% endif %}" required>
+      </div>
     </div>
 
-    <form method="post" enctype="multipart/form-data">
-      {% csrf_token %}
+    <div class="f-field">
+      <label class="f-label" for="description">Description <span class="f-req">*</span></label>
+      <textarea name="description" id="description" class="f-textarea" rows="4" required>{% if spec %}{{ spec.description }}{% endif %}</textarea>
+    </div>
 
-      <!-- General Information Section -->
-      <div class="form-section">
-        <h3 class="section-title">General Information</h3>
-        
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label class="form-label">UMDNS Number <span class="text-danger">*</span></label>
-            <input type="number" name="umdns_number" class="form-control" value="{% if spec %}{{ spec.umdns_number }}{% endif %}" required>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label">UMDNS Term <span class="text-danger">*</span></label>
-            <input type="text" name="umdns_term" class="form-control" value="{% if spec %}{{ spec.umdns_term }}{% endif %}" required>
-          </div>
-        </div>
+    <div class="f-field">
+      <label class="f-label" for="general_remarks">Remarks</label>
+      <textarea name="general_remarks" id="general_remarks" class="f-textarea" rows="3"
+                placeholder="Optional remarks">{% if spec %}{{ spec.general_remarks }}{% endif %}</textarea>
+    </div>
+  </section>
 
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <label class="form-label">Total Quantity <span class="text-danger">*</span></label>
-            <input type="number" name="total_quantity" class="form-control" value="{% if spec %}{{ spec.total_quantity }}{% endif %}" required>
-          </div>
-          <div class="col-md-6 mb-3">
-            <label class="form-label">Location Quantity <span class="text-danger">*</span></label>
-            <input type="text" name="location_quantity" class="form-control" value="{% if spec %}{{ spec.location_quantity }}{% endif %}" required>
-          </div>
-        </div>
+  <!-- Device Information Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">02</span> Device Information</h2>
 
-        <div class="mb-3">
-          <label class="form-label">Description <span class="text-danger">*</span></label>
-          <textarea name="description" class="form-control" rows="4" required>{% if spec %}{{ spec.description }}{% endif %}</textarea>
-        </div>
+    <div class="f-grid">
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Manufacturer Name' name='manufacturer_name' value=spec.manufacturer_name default='Bidder to specify' priority=spec.field_priorities.manufacturer_name required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Brand' name='brand' value=spec.brand default='Bidder to specify' priority=spec.field_priorities.brand required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Model Name' name='model_name' value=spec.model_name default='Bidder to specify' priority=spec.field_priorities.model_name required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Country of Manufacture' name='country_of_manufacture' value=spec.country_of_manufacture default='Bidder to specify' priority=spec.field_priorities.country_of_manufacture required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Year of First Production' name='year_first_production' value=spec.year_first_production default='Bidder to specify' priority=spec.field_priorities.year_first_production required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Expected End-of-Life (EOL)' name='expected_eol' value=spec.expected_eol default='Bidder to provide expected date of discontinuation of the model proposed' priority=spec.field_priorities.expected_eol required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Brochure' name='brochure' value=spec.brochure default='Bidder shall provide product brochure in English' priority=spec.field_priorities.brochure required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Instruction for Use' name='instruction_for_use' value=spec.instruction_for_use default='Bidder shall provide product IFU in English' priority=spec.field_priorities.instruction_for_use required=True widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Model Picture' name='model_picture' value=spec.model_picture default='Bidder to attach a picture of model proposed' priority=spec.field_priorities.model_picture required=False widget='input' %}
+    </div>
 
-        <div class="mb-3">
-          <label class="form-label">Remarks</label>
-          <textarea name="general_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.general_remarks }}{% endif %}</textarea>
-        </div>
+    <h3 class="subsection-title">Regulatory Compliance</h3>
+
+    {% include 'partials/toggle_field.html' with toggle_id='mdaToggle' toggle_name='has_mda' block_id='mdaBlock' title='Include Medical Device Authority - Product License' checked=spec.has_mda label='Medical Device Authority - Product License' name='mda_license' input_id='mdaInput' value=spec.mda_license default='Required; Bidder shall provide a copy of certification' priority=spec.field_priorities.mda_license widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='fdaToggle' toggle_name='has_fda' block_id='fdaBlock' title='Include U.S. FDA Clearance' checked=spec.has_fda label='U.S. FDA Clearance' name='fda_clearance' input_id='fdaInput' value=spec.fda_clearance default='Required; Bidder to provide a copy of certification' priority=spec.field_priorities.fda_clearance widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='neaToggle' toggle_name='has_nea' block_id='neaBlock' title='Include NEA Licensing Standards' checked=spec.has_nea label='NEA Licensing Standards' name='nea_standards' input_id='neaInput' value=spec.nea_standards default='Shall comply to required standards' priority=spec.field_priorities.nea_standards widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='mohToggle' toggle_name='has_moh' block_id='mohBlock' title='Include MOH Radiation Guidelines and Standards' checked=spec.has_moh label='MOH Radiation Guidelines and Standards' name='moh_guidelines' input_id='mohInput' value=spec.moh_guidelines default='Shall comply to required standards' priority=spec.field_priorities.moh_guidelines widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='authToggle' toggle_name='has_auth_letter' block_id='authBlock' title='Include Letter of Authorised Distribution by Manufacturer' checked=spec.has_auth_letter label='Letter of Authorised Distribution by Manufacturer' name='auth_letter' input_id='authInput' value=spec.auth_letter default='Authorization (LOA) from the manufacturer. Bidder shall specify the number of years that they have been appointed and the expiry' priority=spec.field_priorities.auth_letter widget='input' %}
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Remarks' name='device_remarks' value=spec.device_remarks default='' priority=spec.field_priorities.device_remarks required=False widget='textarea' rows=3 placeholder='Optional remarks' %}
+
+    <h3 class="subsection-title">Additional Custom Fields</h3>
+    <div id="customFieldsContainer"></div>
+    <button type="button" class="btn btn--quiet" id="addCustomField">Add Custom Field</button>
+  </section>
+
+  <!-- Clinical Applications/Procedures Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">03</span> Clinical Applications / Procedures</h2>
+
+    <div id="clinicalFieldsContainer"></div>
+    <button type="button" class="btn btn--quiet" id="addClinicalField">Add Application / Procedure</button>
+
+    <div class="f-field mt-5">
+      <label class="f-label" for="clinical_remarks">Remarks</label>
+      <textarea name="clinical_remarks" id="clinical_remarks" class="f-textarea" rows="3"
+                placeholder="Optional remarks">{% if spec %}{{ spec.clinical_remarks }}{% endif %}</textarea>
+    </div>
+  </section>
+
+  <!-- Components & Specifications Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">04</span> Components &amp; Specifications</h2>
+
+    <div id="componentsContainer"></div>
+    <button type="button" class="btn btn--primary" id="addComponent">Add Main Component</button>
+
+    <div class="mt-6">
+      {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Cleaning Instruction' name='cleaning_instruction' value=spec.cleaning_instruction default=' Bidder to provide' priority=spec.field_priorities.cleaning_instruction required=False widget='input' %}
+      {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Product Demo Available' name='product_demo_available' value=spec.product_demo_available default='Required. Bidder to specify notice period (days)' priority=spec.field_priorities.product_demo_available required=False widget='input' %}
+    </div>
+  </section>
+
+  <!-- Accessories Required Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">05</span> Accessories Required</h2>
+
+    <div id="accessoriesFieldsContainer"></div>
+    <button type="button" class="btn btn--quiet" id="addAccessoriesField">Add Accessory</button>
+
+    <div class="f-field mt-5">
+      <label class="f-label" for="accessories_remarks">Remarks</label>
+      <textarea name="accessories_remarks" id="accessories_remarks" class="f-textarea" rows="3"
+                placeholder="Optional remarks">{% if spec %}{{ spec.accessories_remarks }}{% endif %}</textarea>
+    </div>
+  </section>
+
+  <!-- Start-Up Consumables Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">06</span> Start-Up Consumables</h2>
+
+    <div id="startupFieldsContainer"></div>
+    <button type="button" class="btn btn--quiet" id="addStartupField">Add Consumable</button>
+
+    <div class="f-field mt-5">
+      <label class="f-label" for="startup_consumables_remarks">Remarks</label>
+      <textarea name="startup_consumables_remarks" id="startup_consumables_remarks" class="f-textarea" rows="3"
+                placeholder="Optional remarks">{% if spec %}{{ spec.startup_consumables_remarks }}{% endif %}</textarea>
+    </div>
+  </section>
+
+  <!-- Device Physical Attributes Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">07</span> Device Physical Attributes</h2>
+
+    <div class="f-grid">
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Device Dimension (W×D×H)' name='device_dimension' value=spec.device_dimension default='Bidder to specify' priority=spec.field_priorities.device_dimension required=False widget='input' placeholder='e.g. 100×50×150 cm' %}
+      {% include 'partials/priority_field.html' with wrapper_class='' label='Device Weight' name='device_weight' value=spec.device_weight default='Bidder to specify' priority=spec.field_priorities.device_weight required=False widget='input' placeholder='e.g. 50 kg' %}
+    </div>
+  </section>
+
+  <!-- IT Requirements Section (Optional) -->
+  <section class="form-section">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">08</span> IT Requirements</h2>
+      <div class="toggle toggle--inline">
+        <input class="toggle__box" type="checkbox" id="itRequirementsToggle" name="has_it_requirements"
+               {% if spec and spec.has_it_requirements %}checked{% endif %}>
+        <label class="toggle__label" for="itRequirementsToggle">Include this section</label>
       </div>
+    </div>
 
-      <!-- Device Information Section -->
-      <div class="form-section">
-        <h3 class="section-title">Device Information</h3>
-        
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Manufacturer Name <span class="text-danger">*</span></label>
-              <select name="priority_manufacturer_name" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.manufacturer_name == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.manufacturer_name == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.manufacturer_name == 'required' %}selected{% endif %}>Required</option>
-              </select>
+    <div id="itRequirementsBlock" class="optional-section" {% if not spec or not spec.has_it_requirements %}style="display: none;"{% endif %}>
+
+      {% include 'partials/toggle_field.html' with toggle_id='interfaceSystemToggle' toggle_name='has_interface_system' block_id='interfaceSystemBlock' title='Interface with Information System' checked=spec.has_interface_system label='Interface with Information System' name='interface_system' input_id='interfaceSystemInput' value=spec.interface_system default='Required/ Preferred; e.g: HIS, RIS, EMR, etc' priority=spec.field_priorities.interface_system widget='input' %}
+      {% include 'partials/toggle_field.html' with toggle_id='dicomToggle' toggle_name='has_dicom' block_id='dicomBlock' title='Compatibility with DICOM (Digital Imaging and Communications in Medicine)' checked=spec.has_dicom label='DICOM Compatibility' name='dicom' input_id='dicomInput' value=spec.dicom default='Bidder to specify compatibility e.g DICOM 3.0, PACS Connectivity, DICOM encryption support' priority=spec.field_priorities.dicom widget='input' %}
+      {% include 'partials/toggle_field.html' with toggle_id='networkingToggle' toggle_name='has_networking' block_id='networkingBlock' title='Type of Networking/Connectivity Interface' checked=spec.has_networking label='Networking / Connectivity Interface' name='networking' input_id='networkingInput' value=spec.networking default='Wireless or LAN-Port, or both. Bidder to specify' priority=spec.field_priorities.networking widget='input' %}
+
+      <!-- Middleware, with Communication Protocol nested beneath it -->
+      <div class="f-field">
+        <div class="toggle">
+          <input class="toggle__box" type="checkbox" id="middlewareToggle" name="has_middleware"
+                 {% if spec and spec.has_middleware %}checked{% endif %}>
+          <label class="toggle__label" for="middlewareToggle">Compatible Data Management System (Middleware)</label>
+        </div>
+        <div id="middlewareBlock" class="optional-field" {% if spec and spec.has_middleware %}style="display: block;"{% endif %}>
+          {% include 'partials/priority_field.html' with wrapper_class='' label='Data Management System (Middleware)' name='middleware' input_id='middlewareInput' value=spec.middleware default='Bidder to specify' priority=spec.field_priorities.middleware required=False widget='input' %}
+
+          <div class="nested-block">
+            <p class="kicker mb-2">Sub-item of Middleware</p>
+            <div class="toggle">
+              <input class="toggle__box" type="checkbox" id="commProtocolToggle" name="has_comm_protocol"
+                     {% if spec and spec.has_comm_protocol %}checked{% endif %}>
+              <label class="toggle__label" for="commProtocolToggle">Communication Protocol</label>
             </div>
-            <input type="text" name="manufacturer_name" class="form-control priority-field" data-field-name="manufacturer_name" value="{% if spec %}{{ spec.manufacturer_name }}{% else %}Bidder to specify{% endif %}" required>
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Brand <span class="text-danger">*</span></label>
-              <select name="priority_brand" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.brand == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.brand == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.brand == 'required' %}selected{% endif %}>Required</option>
-              </select>
+            <div id="commProtocolBlock" class="optional-field" {% if spec and spec.has_comm_protocol %}style="display: block;"{% endif %}>
+              {% include 'partials/priority_field.html' with wrapper_class='' label='Communication Protocol' name='comm_protocol' input_id='commProtocolInput' value=spec.comm_protocol default='Bidder to specify' priority=spec.field_priorities.comm_protocol required=False widget='input' %}
             </div>
-            <input type="text" name="brand" class="form-control priority-field" data-field-name="brand" value="{% if spec %}{{ spec.brand }}{% else %}Bidder to specify{% endif %}" required>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Model Name <span class="text-danger">*</span></label>
-              <select name="priority_model_name" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.model_name == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.model_name == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.model_name == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="model_name" class="form-control priority-field" data-field-name="model_name" value="{% if spec %}{{ spec.model_name }}{% else %}Bidder to specify{% endif %}" required>
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Country of Manufacture <span class="text-danger">*</span></label>
-              <select name="priority_country_of_manufacture" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.country_of_manufacture == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.country_of_manufacture == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.country_of_manufacture == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="country_of_manufacture" class="form-control priority-field" data-field-name="country_of_manufacture" value="{% if spec %}{{ spec.country_of_manufacture }}{% else %}Bidder to specify{% endif %}" required>
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Year of First Production <span class="text-danger">*</span></label>
-              <select name="priority_year_first_production" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.year_first_production == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.year_first_production == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.year_first_production == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="year_first_production" class="form-control priority-field" data-field-name="year_first_production" value="{% if spec %}{{ spec.year_first_production }}{% else %}Bidder to specify{% endif %}" required>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Expected End-of-Life (EOL) <span class="text-danger">*</span></label>
-              <select name="priority_expected_eol" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.expected_eol == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.expected_eol == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.expected_eol == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="expected_eol" class="form-control priority-field" data-field-name="expected_eol" value="{% if spec %}{{ spec.expected_eol }}{% else %}Bidder to provide expected date of discontinuation of the model proposed{% endif %}" required>
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Brochure <span class="text-danger">*</span></label>
-              <select name="priority_brochure" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.brochure == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.brochure == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.brochure == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="brochure" class="form-control priority-field" data-field-name="brochure" value="{% if spec %}{{ spec.brochure }}{% else %}Bidder shall provide product brochure in English{% endif %}" required>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Instruction for Use <span class="text-danger">*</span></label>
-              <select name="priority_instruction_for_use" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.instruction_for_use == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.instruction_for_use == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.instruction_for_use == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="instruction_for_use" class="form-control priority-field" data-field-name="instruction_for_use" value="{% if spec %}{{ spec.instruction_for_use }}{% else %}Bidder shall provide product IFU in English{% endif %}" required>
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Model Picture</label>
-              <select name="priority_model_picture" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.model_picture == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.model_picture == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.model_picture == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="model_picture" class="form-control priority-field" data-field-name="model_picture" value="{% if spec %}{{ spec.model_picture }}{% else %}Bidder to attach a picture of model proposed{% endif %}">
-          </div>
-        </div>
-
-        <!-- Optional Fields with Toggles -->
-        <div class="mb-3">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="mdaToggle" name="has_mda" {% if spec and spec.has_mda %}checked{% endif %}>
-            <label class="form-check-label" for="mdaToggle">
-              <strong>Include Medical Device Authority - Product License</strong>
-            </label>
-          </div>
-          <div id="mdaBlock" class="optional-field" {% if spec and spec.has_mda %}style="display: block;"{% endif %}>
-            <div class="priority-label-container">
-              <label class="form-label">Medical Device Authority - Product License <span class="text-danger">*</span></label>
-              <select name="priority_mda_license" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.mda_license == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.mda_license == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.mda_license == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="mda_license" id="mdaInput" class="form-control priority-field" data-field-name="mda_license" value="{% if spec %}{{ spec.mda_license }}{% else %}Required; Bidder shall provide a copy of certification{% endif %}">
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="fdaToggle" name="has_fda" {% if spec and spec.has_fda %}checked{% endif %}>
-            <label class="form-check-label" for="fdaToggle">
-              <strong>Include U.S. FDA Clearance</strong>
-            </label>
-          </div>
-          <div id="fdaBlock" class="optional-field" {% if spec and spec.has_fda %}style="display: block;"{% endif %}>
-            <div class="priority-label-container">
-              <label class="form-label">U.S. FDA Clearance <span class="text-danger">*</span></label>
-              <select name="priority_fda_clearance" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.fda_clearance == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.fda_clearance == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.fda_clearance == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="fda_clearance" id="fdaInput" class="form-control priority-field" data-field-name="fda_clearance" value="{% if spec %}{{ spec.fda_clearance }}{% else %}Required; Bidder to provide a copy of certification{% endif %}">
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="neaToggle" name="has_nea" {% if spec and spec.has_nea %}checked{% endif %}>
-            <label class="form-check-label" for="neaToggle">
-              <strong>Include NEA Licensing Standards</strong>
-            </label>
-          </div>
-          <div id="neaBlock" class="optional-field" {% if spec and spec.has_nea %}style="display: block;"{% endif %}>
-            <div class="priority-label-container">
-              <label class="form-label">NEA Licensing Standards <span class="text-danger">*</span></label>
-              <select name="priority_nea_standards" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.nea_standards == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.nea_standards == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.nea_standards == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="nea_standards" id="neaInput" class="form-control priority-field" data-field-name="nea_standards" value="{% if spec %}{{ spec.nea_standards }}{% else %}Shall comply to required standards{% endif %}">
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="mohToggle" name="has_moh" {% if spec and spec.has_moh %}checked{% endif %}>
-            <label class="form-check-label" for="mohToggle">
-              <strong>Include MOH Radiation Guidelines and Standards</strong>
-            </label>
-          </div>
-          <div id="mohBlock" class="optional-field" {% if spec and spec.has_moh %}style="display: block;"{% endif %}>
-            <div class="priority-label-container">
-              <label class="form-label">MOH Radiation Guidelines and Standards <span class="text-danger">*</span></label>
-              <select name="priority_moh_guidelines" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.moh_guidelines == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.moh_guidelines == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.moh_guidelines == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="moh_guidelines" id="mohInput" class="form-control priority-field" data-field-name="moh_guidelines" value="{% if spec %}{{ spec.moh_guidelines }}{% else %}Shall comply to required standards{% endif %}">
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="authToggle" name="has_auth_letter" {% if spec and spec.has_auth_letter %}checked{% endif %}>
-            <label class="form-check-label" for="authToggle">
-              <strong>Include Letter of Authorised Distribution by Manufacturer</strong>
-            </label>
-          </div>
-          <div id="authBlock" class="optional-field" {% if spec and spec.has_auth_letter %}style="display: block;"{% endif %}>
-            <div class="priority-label-container">
-              <label class="form-label">Letter of Authorised Distribution by Manufacturer <span class="text-danger">*</span></label>
-              <select name="priority_auth_letter" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.auth_letter == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.auth_letter == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.auth_letter == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="auth_letter" id="authInput" class="form-control priority-field" data-field-name="auth_letter" value="{% if spec %}{{ spec.auth_letter }}{% else %}Authorization (LOA) from the manufacturer. Bidder shall specify the number of years that they have been appointed and the expiry{% endif %}">
-          </div>
-        </div>
-
-        <div class="mb-3">
-          <div class="priority-label-container">
-            <label class="form-label">Remarks</label>
-            <select name="priority_device_remarks" class="form-select form-select-sm priority-selector" style="width: 150px;">
-              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.device_remarks == 'not_specified' %}selected{% endif %}>Not Specified</option>
-              <option value="preferred" {% if spec.field_priorities.device_remarks == 'preferred' %}selected{% endif %}>Preferred</option>
-              <option value="required" {% if spec.field_priorities.device_remarks == 'required' %}selected{% endif %}>Required</option>
-            </select>
-          </div>
-          <textarea name="device_remarks" class="form-control priority-field" data-field-name="device_remarks" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.device_remarks }}{% endif %}</textarea>
-        </div>
-        <!-- Custom Fields Container -->
-        <div class="mt-4">
-          <h5>Additional Custom Fields</h5>
-          <div id="customFieldsContainer"></div>
-          <button type="button" class="btn btn-secondary" id="addCustomField">+ Add Custom Field</button>
-        </div>
-      </div>
-
-      <!-- Clinical Applications/Procedures Section -->
-      <div class="form-section">
-        <h3 class="section-title">Clinical Applications/Procedures</h3>
-        <div id="clinicalFieldsContainer"></div>
-        <button type="button" class="btn btn-secondary" id="addClinicalField">+ Add Application/Procedure</button>
-        
-        <div class="mt-3">
-          <label class="form-label">Remarks</label>
-          <textarea name="clinical_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.clinical_remarks }}{% endif %}</textarea>
-        </div>
-      </div>
-
-      <!-- Components & Specifications Section -->
-      <div class="form-section">
-        <h3 class="section-title">Components & Specifications</h3>
-        <div id="componentsContainer"></div>
-        <button type="button" class="btn btn-primary" id="addComponent">+ Add Main Component</button>
-
-        <div class="row">
-          <div class="mb-3">
-          <div class="priority-label-container">
-            <label class="form-label">Cleaning Instruction</label>
-            <select name="priority_cleaning_instruction" class="form-select form-select-sm priority-selector" style="width: 150px;">
-              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.cleaning_instruction == 'not_specified' %}selected{% endif %}>Not Specified</option>
-              <option value="preferred" {% if spec.field_priorities.cleaning_instruction == 'preferred' %}selected{% endif %}>Preferred</option>
-              <option value="required" {% if spec.field_priorities.cleaning_instruction == 'required' %}selected{% endif %}>Required</option>
-            </select>
-          </div>
-          <input name="cleaning_instruction" class="form-control priority-field" data-field-name="cleaning_instruction" rows="3" value="{% if spec %}{{ spec.cleaning_instruction }}{% else %} Bidder to provide{% endif %}">
-        </div>
-
-        <div class="mb-3">
-          <div class="priority-label-container">
-            <label class="form-label">Product Demo Available</label>
-            <select name="priority_product_demo_available" class="form-select form-select-sm priority-selector" style="width: 150px;">
-              <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.product_demo_available == 'not_specified' %}selected{% endif %}>Not Specified</option>
-              <option value="preferred" {% if spec.field_priorities.product_demo_available == 'preferred' %}selected{% endif %}>Preferred</option>
-              <option value="required" {% if spec.field_priorities.product_demo_available == 'required' %}selected{% endif %}>Required</option>
-            </select>
-          </div>
-          <input type="text" name="product_demo_available" class="form-control priority-field" data-field-name="product_demo_available" value="{% if spec %}{{ spec.product_demo_available }}{% else %}Required. Bidder to specify notice period (days){% endif %}">
-        </div>
-        </div>
-      </div>
-
-      <!-- Accessories Required Section -->
-      <div class="form-section">
-        <h3 class="section-title">Accessories Required</h3>
-        <div id="accessoriesFieldsContainer"></div>
-        <button type="button" class="btn btn-secondary" id="addAccessoriesField">+ Add Accessories</button>
-        
-        <div class="mt-3">
-          <label class="form-label">Remarks</label>
-          <textarea name="accessories_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.accessories_remarks }}{% endif %}</textarea>
-        </div>
-      </div>
-
-      <!-- Start-Up Consumables Section -->
-      <div class="form-section">
-        <h3 class="section-title">Start-Up Consumables</h3>
-        <div id="startupFieldsContainer"></div>
-        <button type="button" class="btn btn-secondary" id="addStartupField">+ Add Consumable</button>
-        
-        <div class="mt-3">
-          <label class="form-label">Remarks</label>
-          <textarea name="startup_consumables_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.startup_consumables_remarks }}{% endif %}</textarea>
-        </div>
-      </div>
-
-      <!-- Device Physical Attributes Section -->
-      <div class="form-section">
-        <h3 class="section-title">Device Physical Attributes</h3>
-
-        <div class="row">
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Device Dimension (W×D×H)</label>
-              <select name="priority_device_dimension" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.device_dimension == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.device_dimension == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.device_dimension == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="device_dimension" class="form-control priority-field" data-field-name="device_dimension" placeholder="e.g., 100×50×150 cm" value="{% if spec %}{{ spec.device_dimension }}{% else %}Bidder to specify{% endif %}">
-          </div>
-          <div class="col-md-6 mb-3">
-            <div class="priority-label-container">
-              <label class="form-label">Device Weight</label>
-              <select name="priority_device_weight" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.device_weight == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                <option value="preferred" {% if spec.field_priorities.device_weight == 'preferred' %}selected{% endif %}>Preferred</option>
-                <option value="required" {% if spec.field_priorities.device_weight == 'required' %}selected{% endif %}>Required</option>
-              </select>
-            </div>
-            <input type="text" name="device_weight" class="form-control priority-field" data-field-name="device_weight" placeholder="e.g., 50 kg" value="{% if spec %}{{ spec.device_weight }}{% else %}Bidder to specify{% endif %}">
           </div>
         </div>
       </div>
 
-      <!-- IT Requirements Section (Optional) -->
-      <div class="form-section">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3 class="section-title mb-0">IT Requirements</h3>
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="itRequirementsToggle" name="has_it_requirements" {% if spec and spec.has_it_requirements %}checked{% endif %}>
-            <label class="form-check-label" for="itRequirementsToggle">
-              <strong>Include IT Requirements Section</strong>
-            </label>
-          </div>
-        </div>
+      {% include 'partials/toggle_field.html' with toggle_id='dataPortToggle' toggle_name='has_data_port' block_id='dataPortBlock' title='Data Port' checked=spec.has_data_port label='Data Port' name='data_port' input_id='dataPortInput' value=spec.data_port default='Bidder to specify' priority=spec.field_priorities.data_port widget='input' %}
+      {% include 'partials/toggle_field.html' with toggle_id='upgradeableToggle' toggle_name='has_upgradeable' block_id='upgradeableBlock' title='System Upgradeable in Future' checked=spec.has_upgradeable label='System Upgradeable' name='upgradeable' input_id='upgradeableInput' value=spec.upgradeable default='Software and hardware upgradeable at no cost' priority=spec.field_priorities.upgradeable widget='input' %}
+      {% include 'partials/toggle_field.html' with toggle_id='remoteSupportToggle' toggle_name='has_remote_support' block_id='remoteSupportBlock' title='Remote Support Capability' checked=spec.has_remote_support label='Remote Support' name='remote_support' input_id='remoteSupportInput' value=spec.remote_support default='Preferred; Off site diagnosis of technical issues and remote fixes' priority=spec.field_priorities.remote_support widget='input' %}
 
-        <div id="itRequirementsBlock" class="optional-section" {% if not spec or not spec.has_it_requirements %}style="display: none;"{% endif %}>
-          
-          <!-- Interface with Information System -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="interfaceSystemToggle" name="has_interface_system" {% if spec and spec.has_interface_system %}checked{% endif %}>
-              <label class="form-check-label" for="interfaceSystemToggle">
-                <strong>Interface with Information System</strong>
-              </label>
-            </div>
-            <div id="interfaceSystemBlock" class="optional-field" {% if spec and spec.has_interface_system %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">Interface with Information System</label>
-                <select name="priority_interface_system" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.interface_system == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.interface_system == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.interface_system == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="interface_system" id="interfaceSystemInput" class="form-control priority-field" data-field-name="interface_system" value="{% if spec %}{{ spec.interface_system }}{% else %}Required/ Preferred; e.g: HIS, RIS, EMR, etc{% endif %}">
-            </div>
-          </div>
-
-          <!-- Compatibility with DICOM -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="dicomToggle" name="has_dicom" {% if spec and spec.has_dicom %}checked{% endif %}>
-              <label class="form-check-label" for="dicomToggle">
-                <strong>Compatibility with DICOM (Digital Imaging and Communications in Medicine)</strong>
-              </label>
-            </div>
-            <div id="dicomBlock" class="optional-field" {% if spec and spec.has_dicom %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">DICOM Compatibility</label>
-                <select name="priority_dicom" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.dicom == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.dicom == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.dicom == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="dicom" id="dicomInput" class="form-control priority-field" data-field-name="dicom" value="{% if spec %}{{ spec.dicom }}{% else %}Bidder to specify compatibility e.g DICOM 3.0, PACS Connectivity, DICOM encryption support{% endif %}">
-            </div>
-          </div>
-
-          <!-- Type of Networking/Connectivity Interface -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="networkingToggle" name="has_networking" {% if spec and spec.has_networking %}checked{% endif %}>
-              <label class="form-check-label" for="networkingToggle">
-                <strong>Type of Networking/Connectivity Interface</strong>
-              </label>
-            </div>
-            <div id="networkingBlock" class="optional-field" {% if spec and spec.has_networking %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">Networking/Connectivity Interface</label>
-                <select name="priority_networking" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.networking == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.networking == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.networking == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="networking" id="networkingInput" class="form-control priority-field" data-field-name="networking" value="{% if spec %}{{ spec.networking }}{% else %}Wireless or LAN-Port, or both. Bidder to specify{% endif %}">
-            </div>
-          </div>
-
-          <!-- Compatible Data Management System (Middleware) -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="middlewareToggle" name="has_middleware" {% if spec and spec.has_middleware %}checked{% endif %}>
-              <label class="form-check-label" for="middlewareToggle">
-                <strong>Compatible Data Management System (Middleware)</strong>
-              </label>
-            </div>
-            <div id="middlewareBlock" class="optional-field" {% if spec and spec.has_middleware %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">Data Management System (Middleware)</label>
-                <select name="priority_middleware" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.middleware == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.middleware == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.middleware == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="middleware" id="middlewareInput" class="form-control priority-field" data-field-name="middleware" value="{% if spec %}{{ spec.middleware }}{% else %}Bidder to specify{% endif %}">
-
-              <!-- Communication Protocol (Subcomponent) -->
-              <div class="mt-3 ms-4">
-                <div class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="commProtocolToggle" name="has_comm_protocol" {% if spec and spec.has_comm_protocol %}checked{% endif %}>
-                  <label class="form-check-label" for="commProtocolToggle">
-                    <strong>Communication Protocol</strong>
-                  </label>
-                </div>
-                <div id="commProtocolBlock" class="optional-field" {% if spec and spec.has_comm_protocol %}style="display: block;"{% endif %}>
-                  <div class="priority-label-container">
-                    <label class="form-label">Communication Protocol</label>
-                    <select name="priority_comm_protocol" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.comm_protocol == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                      <option value="preferred" {% if spec and spec.field_priorities.comm_protocol == 'preferred' %}selected{% endif %}>Preferred</option>
-                      <option value="required" {% if spec and spec.field_priorities.comm_protocol == 'required' %}selected{% endif %}>Required</option>
-                    </select>
-                  </div>
-                  <input type="text" name="comm_protocol" id="commProtocolInput" class="form-control priority-field" data-field-name="comm_protocol" value="{% if spec %}{{ spec.comm_protocol }}{% else %}Bidder to specify{% endif %}">
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Data Port -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="dataPortToggle" name="has_data_port" {% if spec and spec.has_data_port %}checked{% endif %}>
-              <label class="form-check-label" for="dataPortToggle">
-                <strong>Data Port</strong>
-              </label>
-            </div>
-            <div id="dataPortBlock" class="optional-field" {% if spec and spec.has_data_port %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">Data Port</label>
-                <select name="priority_data_port" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.data_port == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.data_port == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.data_port == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="data_port" id="dataPortInput" class="form-control priority-field" data-field-name="data_port" value="{% if spec %}{{ spec.data_port }}{% else %}Bidder to specify{% endif %}">
-            </div>
-          </div>
-
-          <!-- System Upgradeable in Future -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="upgradeableToggle" name="has_upgradeable" {% if spec and spec.has_upgradeable %}checked{% endif %}>
-              <label class="form-check-label" for="upgradeableToggle">
-                <strong>System Upgradeable in Future</strong>
-              </label>
-            </div>
-            <div id="upgradeableBlock" class="optional-field" {% if spec and spec.has_upgradeable %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">System Upgradeable</label>
-                <select name="priority_upgradeable" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.upgradeable == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.upgradeable == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.upgradeable == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="upgradeable" id="upgradeableInput" class="form-control priority-field" data-field-name="upgradeable" value="{% if spec %}{{ spec.upgradeable }}{% else %}Software and hardware upgradeable at no cost{% endif %}">
-            </div>
-          </div>
-
-          <!-- Remote Support Capability -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="remoteSupportToggle" name="has_remote_support" {% if spec and spec.has_remote_support %}checked{% endif %}>
-              <label class="form-check-label" for="remoteSupportToggle">
-                <strong>Remote Support Capability</strong>
-              </label>
-            </div>
-            <div id="remoteSupportBlock" class="optional-field" {% if spec and spec.has_remote_support %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">Remote Support</label>
-                <select name="priority_remote_support" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.remote_support == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.remote_support == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.remote_support == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="remote_support" id="remoteSupportInput" class="form-control priority-field" data-field-name="remote_support" value="{% if spec %}{{ spec.remote_support }}{% else %}Preferred; Off site diagnosis of technical issues and remote fixes{% endif %}">
-            </div>
-          </div>
-
-          <!-- Cybersecurity Considerations Subsection -->
-          <div class="mt-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <h4 class="mb-0">Cybersecurity Considerations</h4>
-            </div>
-
-            <div id="cybersecurityBlock">
-              
-              <!-- Installation of Current Release Software Version -->
-              <div class="mb-3">
-                <div class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="softwareVersionToggle" name="has_software_version" {% if spec and spec.has_software_version %}checked{% endif %}>
-                  <label class="form-check-label" for="softwareVersionToggle">
-                    <strong>Installation of Current Release Software Version</strong>
-                  </label>
-                </div>
-                <div id="softwareVersionBlock" class="optional-field" {% if spec and spec.has_software_version %}style="display: block;"{% endif %}>
-                  <div class="priority-label-container">
-                    <label class="form-label">Current Software Version</label>
-                    <select name="priority_software_version" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.software_version == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                      <option value="preferred" {% if spec and spec.field_priorities.software_version == 'preferred' %}selected{% endif %}>Preferred</option>
-                      <option value="required" {% if spec and spec.field_priorities.software_version == 'required' %}selected{% endif %}>Required</option>
-                    </select>
-                  </div>
-                  <input type="text" name="software_version" id="softwareVersionInput" class="form-control priority-field" data-field-name="software_version" value="{% if spec %}{{ spec.software_version }}{% else %}Bidder to provide{% endif %}">
-                </div>
-              </div>
-
-              <!-- Anti-malware or Anti-virus -->
-              <div class="mb-3">
-                <div class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="antivirusToggle" name="has_antivirus" {% if spec and spec.has_antivirus %}checked{% endif %}>
-                  <label class="form-check-label" for="antivirusToggle">
-                    <strong>Anti-malware or Anti-virus, included or compatible</strong>
-                  </label>
-                </div>
-                <div id="antivirusBlock" class="optional-field" {% if spec and spec.has_antivirus %}style="display: block;"{% endif %}>
-                  <div class="priority-label-container">
-                    <label class="form-label">Anti-malware/Anti-virus</label>
-                    <select name="priority_antivirus" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.antivirus == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                      <option value="preferred" {% if spec and spec.field_priorities.antivirus == 'preferred' %}selected{% endif %}>Preferred</option>
-                      <option value="required" {% if spec and spec.field_priorities.antivirus == 'required' %}selected{% endif %}>Required</option>
-                    </select>
-                  </div>
-                  <input type="text" name="antivirus" id="antivirusInput" class="form-control priority-field" data-field-name="antivirus" value="{% if spec %}{{ spec.antivirus }}{% else %}Bidder to specify{% endif %}">
-                </div>
-              </div>
-
-              <!-- MDS2 -->
-              <div class="mb-3">
-                <div class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="mds2Toggle" name="has_mds2" {% if spec and spec.has_mds2 %}checked{% endif %}>
-                  <label class="form-check-label" for="mds2Toggle">
-                    <strong>MDS2</strong>
-                  </label>
-                </div>
-                <div id="mds2Block" class="optional-field" {% if spec and spec.has_mds2 %}style="display: block;"{% endif %}>
-                  <div class="priority-label-container">
-                    <label class="form-label">MDS2 Form</label>
-                    <select name="priority_mds2" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.mds2 == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                      <option value="preferred" {% if spec and spec.field_priorities.mds2 == 'preferred' %}selected{% endif %}>Preferred</option>
-                      <option value="required" {% if spec and spec.field_priorities.mds2 == 'required' %}selected{% endif %}>Required</option>
-                    </select>
-                  </div>
-                  <input type="text" name="mds2" id="mds2Input" class="form-control priority-field" data-field-name="mds2" value="{% if spec %}{{ spec.mds2 }}{% else %}Preferred; Bidder to provide Manufacturer Disclosure Statement for Medical Device Security (MDS2) Form{% endif %}">
-                </div>
-              </div>
-
-              <!-- Deactivation of unnecessary open communication channels -->
-              <div class="mb-3">
-                <div class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="deactivationToggle" name="has_deactivation" {% if spec and spec.has_deactivation %}checked{% endif %}>
-                  <label class="form-check-label" for="deactivationToggle">
-                    <strong>Deactivation of unnecessary open communication channels (e.g.: USB ports)</strong>
-                  </label>
-                </div>
-                <div id="deactivationBlock" class="optional-field" {% if spec and spec.has_deactivation %}style="display: block;"{% endif %}>
-                  <div class="priority-label-container">
-                    <label class="form-label">Channel Deactivation</label>
-                    <select name="priority_deactivation" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.deactivation == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                      <option value="preferred" {% if spec and spec.field_priorities.deactivation == 'preferred' %}selected{% endif %}>Preferred</option>
-                      <option value="required" {% if spec and spec.field_priorities.deactivation == 'required' %}selected{% endif %}>Required</option>
-                    </select>
-                  </div>
-                  <input type="text" name="deactivation" id="deactivationInput" class="form-control priority-field" data-field-name="deactivation" value="{% if spec %}{{ spec.deactivation }}{% else %}Preferred; Ability to disable (software and hardware){% endif %}">
-                </div>
-              </div>
-
-              <!-- Confidentiality and Security Measures -->
-              <div class="mb-3">
-                <div class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="securityMeasuresToggle" name="has_security_measures" {% if spec and spec.has_security_measures %}checked{% endif %}>
-                  <label class="form-check-label" for="securityMeasuresToggle">
-                    <strong>Confidentiality and Security Measures</strong>
-                  </label>
-                </div>
-                <div id="securityMeasuresBlock" class="optional-field" {% if spec and spec.has_security_measures %}style="display: block;"{% endif %}>
-                  <div class="priority-label-container">
-                    <label class="form-label">Security Measures</label>
-                    <select name="priority_security_measures" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                      <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.security_measures == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                      <option value="preferred" {% if spec and spec.field_priorities.security_measures == 'preferred' %}selected{% endif %}>Preferred</option>
-                      <option value="required" {% if spec and spec.field_priorities.security_measures == 'required' %}selected{% endif %}>Required</option>
-                    </select>
-                  </div>
-                  <textarea name="security_measures" id="securityMeasuresInput" class="form-control priority-field" data-field-name="security_measures" rows="3">{% if spec %}{{ spec.security_measures }}{% else %}Bidder to specify if applicable{% endif %}</textarea>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <!-- IT Requirements Remarks -->
-          <div class="mt-3">
-            <label class="form-label">IT Requirements Remarks</label>
-            <textarea name="it_requirements_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.it_requirements_remarks }}{% endif %}</textarea>
-          </div>
-
-        </div>
+      <h3 class="subsection-title">Cybersecurity Considerations</h3>
+      <div id="cybersecurityBlock">
+        {% include 'partials/toggle_field.html' with toggle_id='softwareVersionToggle' toggle_name='has_software_version' block_id='softwareVersionBlock' title='Installation of Current Release Software Version' checked=spec.has_software_version label='Current Software Version' name='software_version' input_id='softwareVersionInput' value=spec.software_version default='Bidder to provide' priority=spec.field_priorities.software_version widget='input' %}
+        {% include 'partials/toggle_field.html' with toggle_id='antivirusToggle' toggle_name='has_antivirus' block_id='antivirusBlock' title='Anti-malware or Anti-virus, included or compatible' checked=spec.has_antivirus label='Anti-malware / Anti-virus' name='antivirus' input_id='antivirusInput' value=spec.antivirus default='Bidder to specify' priority=spec.field_priorities.antivirus widget='input' %}
+        {% include 'partials/toggle_field.html' with toggle_id='mds2Toggle' toggle_name='has_mds2' block_id='mds2Block' title='MDS2' checked=spec.has_mds2 label='MDS2 Form' name='mds2' input_id='mds2Input' value=spec.mds2 default='Preferred; Bidder to provide Manufacturer Disclosure Statement for Medical Device Security (MDS2) Form' priority=spec.field_priorities.mds2 widget='input' %}
+        {% include 'partials/toggle_field.html' with toggle_id='deactivationToggle' toggle_name='has_deactivation' block_id='deactivationBlock' title='Deactivation of unnecessary open communication channels (e.g. USB ports)' checked=spec.has_deactivation label='Channel Deactivation' name='deactivation' input_id='deactivationInput' value=spec.deactivation default='Preferred; Ability to disable (software and hardware)' priority=spec.field_priorities.deactivation widget='input' %}
+        {% include 'partials/toggle_field.html' with toggle_id='securityMeasuresToggle' toggle_name='has_security_measures' block_id='securityMeasuresBlock' title='Confidentiality and Security Measures' checked=spec.has_security_measures label='Security Measures' name='security_measures' input_id='securityMeasuresInput' value=spec.security_measures default='Bidder to specify if applicable' priority=spec.field_priorities.security_measures widget='textarea' rows=3 %}
       </div>
 
-      <!-- AI Capabilities Section (Optional) -->
-      <div class="form-section">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3 class="section-title mb-0">Artificial Intelligence (AI) Capabilities</h3>
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="aiCapabilitiesToggle" name="has_ai_capabilities" {% if spec and spec.has_ai_capabilities %}checked{% endif %}>
-            <label class="form-check-label" for="aiCapabilitiesToggle">
-              <strong>Include AI Capabilities Section</strong>
-            </label>
-          </div>
-        </div>
-
-        <div id="aiCapabilitiesBlock" class="optional-section" {% if not spec or not spec.has_ai_capabilities %}style="display: none;"{% endif %}>
-          
-          <!-- Does the equipment include any AI Capability? -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="aiCapabilityFieldToggle" name="has_ai_capability_field" {% if spec and spec.has_ai_capability_field %}checked{% endif %}>
-              <label class="form-check-label" for="aiCapabilityFieldToggle">
-                <strong>Does the equipment include any AI Capability?</strong>
-              </label>
-            </div>
-            <div id="aiCapabilityFieldBlock" class="optional-field" {% if spec and spec.has_ai_capability_field %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">AI Capability</label>
-                <select name="priority_ai_capability_field" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ai_capability_field == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.ai_capability_field == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.ai_capability_field == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <textarea name="ai_capability_field" id="aiCapabilityFieldInput" class="form-control priority-field" data-field-name="ai_capability_field" rows="3">{% if spec %}{{ spec.ai_capability_field }}{% else %}Bidder to specify AI Capabilities{% endif %}</textarea>
-            </div>
-          </div>
-
-          <!-- What is the AI capability intended to assist with? -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="aiIntendedUseToggle" name="has_ai_intended_use" {% if spec and spec.has_ai_intended_use %}checked{% endif %}>
-              <label class="form-check-label" for="aiIntendedUseToggle">
-                <strong>What is the AI capability intended to assist with?</strong>
-              </label>
-            </div>
-            <div id="aiIntendedUseBlock" class="optional-field" {% if spec and spec.has_ai_intended_use %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">AI Intended Use (e.g., workflow automation, diagnosis assistance, patient scheduling, other)</label>
-                <select name="priority_ai_intended_use" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ai_intended_use == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.ai_intended_use == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.ai_intended_use == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <textarea name="ai_intended_use" id="aiIntendedUseInput" class="form-control priority-field" data-field-name="ai_intended_use" rows="3">{% if spec %}{{ spec.ai_intended_use }}{% else %}Bidder to specify{% endif %}</textarea>
-            </div>
-          </div>
-
-          <!-- Does the AI Capability have High or Low impact on Patient Care? -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="aiPatientImpactToggle" name="has_ai_patient_impact" {% if spec and spec.has_ai_patient_impact %}checked{% endif %}>
-              <label class="form-check-label" for="aiPatientImpactToggle">
-                <strong>Does the AI Capability have High or Low impact on Patient Care?</strong>
-              </label>
-            </div>
-            <div id="aiPatientImpactBlock" class="optional-field" {% if spec and spec.has_ai_patient_impact %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">AI Impact on Patient Care</label>
-                <select name="priority_ai_patient_impact" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ai_patient_impact == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.ai_patient_impact == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.ai_patient_impact == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="ai_patient_impact" id="aiPatientImpactInput" class="form-control priority-field" data-field-name="ai_patient_impact" value="{% if spec %}{{ spec.ai_patient_impact }}{% else %}Bidder to specify{% endif %}">
-            </div>
-          </div>
-
-          <!-- Is this equipment that incorporates AI capabilities generally classified as high-risk or low-risk? -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="aiRiskClassificationToggle" name="has_ai_risk_classification" {% if spec and spec.has_ai_risk_classification %}checked{% endif %}>
-              <label class="form-check-label" for="aiRiskClassificationToggle">
-                <strong>Is this equipment that incorporates AI capabilities generally classified as high-risk or low-risk?</strong>
-              </label>
-            </div>
-            <div id="aiRiskClassificationBlock" class="optional-field" {% if spec and spec.has_ai_risk_classification %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">AI Risk Classification</label>
-                <select name="priority_ai_risk_classification" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ai_risk_classification == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.ai_risk_classification == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.ai_risk_classification == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="ai_risk_classification" id="aiRiskClassificationInput" class="form-control priority-field" data-field-name="ai_risk_classification" value="{% if spec %}{{ spec.ai_risk_classification }}{% else %}Bidder to specify{% endif %}">
-            </div>
-          </div>
-
-          <!-- Are the AI capabilities embedded in the device or require third party applications? -->
-          <div class="mb-3">
-            <div class="form-check form-switch">
-              <input class="form-check-input" type="checkbox" id="aiEmbeddedToggle" name="has_ai_embedded" {% if spec and spec.has_ai_embedded %}checked{% endif %}>
-              <label class="form-check-label" for="aiEmbeddedToggle">
-                <strong>Are the AI capabilities embedded in the device or require third party applications?</strong>
-              </label>
-            </div>
-            <div id="aiEmbeddedBlock" class="optional-field" {% if spec and spec.has_ai_embedded %}style="display: block;"{% endif %}>
-              <div class="priority-label-container">
-                <label class="form-label">AI Embedded or Third Party</label>
-                <select name="priority_ai_embedded" class="form-select form-select-sm priority-selector" style="width: 150px;">
-                  <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.ai_embedded == 'not_specified' %}selected{% endif %}>Not Specified</option>
-                  <option value="preferred" {% if spec and spec.field_priorities.ai_embedded == 'preferred' %}selected{% endif %}>Preferred</option>
-                  <option value="required" {% if spec and spec.field_priorities.ai_embedded == 'required' %}selected{% endif %}>Required</option>
-                </select>
-              </div>
-              <input type="text" name="ai_embedded" id="aiEmbeddedInput" class="form-control priority-field" data-field-name="ai_embedded" value="{% if spec %}{{ spec.ai_embedded }}{% else %}Bidder to specify{% endif %}">
-            </div>
-          </div>
-
-          <!-- AI Capabilities Remarks -->
-          <div class="mt-3">
-            <label class="form-label">AI Capabilities Remarks</label>
-            <textarea name="ai_capabilities_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.ai_capabilities_remarks }}{% endif %}</textarea>
-          </div>
-
-        </div>
+      <div class="f-field mt-5">
+        <label class="f-label" for="it_requirements_remarks">IT Requirements Remarks</label>
+        <textarea name="it_requirements_remarks" id="it_requirements_remarks" class="f-textarea" rows="3"
+                  placeholder="Optional remarks">{% if spec %}{{ spec.it_requirements_remarks }}{% endif %}</textarea>
       </div>
+    </div>
+  </section>
 
-      <!-- Medical Gases Outlet Section (Optional) -->
-      <div class="form-section">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3 class="section-title mb-0">Medical Gases Outlet</h3>
-          <div class="form-check form-switch">
-            <input class="form-check-input" type="checkbox" id="medicalGasesToggle" name="has_medical_gases" {% if spec and spec.has_medical_gases %}checked{% endif %}>
-            <label class="form-check-label" for="medicalGasesToggle">
-              <strong>Include Medical Gases Outlet Section</strong>
-            </label>
-          </div>
-        </div>
-
-        <div id="medicalGasesBlock" class="optional-section" {% if not spec or not spec.has_medical_gases %}style="display: none;"{% endif %}>
-          <div id="medicalGasesFieldsContainer"></div>
-          <button type="button" class="btn btn-secondary" id="addMedicalGasField">+ Add Gas Field</button>
-          
-          <div class="mt-3">
-            <label class="form-label">Medical Gases Remarks</label>
-            <textarea name="medical_gases_remarks" class="form-control" rows="3" placeholder="Optional remarks...">{% if spec %}{{ spec.medical_gases_remarks }}{% endif %}</textarea>
-          </div>
-        </div>
+  <!-- AI Capabilities Section (Optional) -->
+  <section class="form-section">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">09</span> Artificial Intelligence (AI) Capabilities</h2>
+      <div class="toggle toggle--inline">
+        <input class="toggle__box" type="checkbox" id="aiCapabilitiesToggle" name="has_ai_capabilities"
+               {% if spec and spec.has_ai_capabilities %}checked{% endif %}>
+        <label class="toggle__label" for="aiCapabilitiesToggle">Include this section</label>
       </div>
+    </div>
 
-      <!-- Submit Buttons Section -->
-      <div class="text-center">
-        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">Submit Specification</button>
-        <button type="button" class="btn btn-outline-secondary btn-lg" id="saveDraftBtn">Save as Draft</button>
+    <div id="aiCapabilitiesBlock" class="optional-section" {% if not spec or not spec.has_ai_capabilities %}style="display: none;"{% endif %}>
+      {% include 'partials/toggle_field.html' with toggle_id='aiCapabilityFieldToggle' toggle_name='has_ai_capability_field' block_id='aiCapabilityFieldBlock' title='Does the equipment include any AI Capability?' checked=spec.has_ai_capability_field label='AI Capability' name='ai_capability_field' input_id='aiCapabilityFieldInput' value=spec.ai_capability_field default='Bidder to specify AI Capabilities' priority=spec.field_priorities.ai_capability_field widget='textarea' rows=3 %}
+      {% include 'partials/toggle_field.html' with toggle_id='aiIntendedUseToggle' toggle_name='has_ai_intended_use' block_id='aiIntendedUseBlock' title='What is the AI capability intended to assist with?' checked=spec.has_ai_intended_use label='AI Intended Use (e.g. workflow automation, diagnosis assistance, patient scheduling, other)' name='ai_intended_use' input_id='aiIntendedUseInput' value=spec.ai_intended_use default='Bidder to specify' priority=spec.field_priorities.ai_intended_use widget='textarea' rows=3 %}
+      {% include 'partials/toggle_field.html' with toggle_id='aiPatientImpactToggle' toggle_name='has_ai_patient_impact' block_id='aiPatientImpactBlock' title='Does the AI Capability have High or Low impact on Patient Care?' checked=spec.has_ai_patient_impact label='AI Impact on Patient Care' name='ai_patient_impact' input_id='aiPatientImpactInput' value=spec.ai_patient_impact default='Bidder to specify' priority=spec.field_priorities.ai_patient_impact widget='input' %}
+      {% include 'partials/toggle_field.html' with toggle_id='aiRiskClassificationToggle' toggle_name='has_ai_risk_classification' block_id='aiRiskClassificationBlock' title='Is this equipment that incorporates AI capabilities generally classified as high-risk or low-risk?' checked=spec.has_ai_risk_classification label='AI Risk Classification' name='ai_risk_classification' input_id='aiRiskClassificationInput' value=spec.ai_risk_classification default='Bidder to specify' priority=spec.field_priorities.ai_risk_classification widget='input' %}
+      {% include 'partials/toggle_field.html' with toggle_id='aiEmbeddedToggle' toggle_name='has_ai_embedded' block_id='aiEmbeddedBlock' title='Are the AI capabilities embedded in the device or require third party applications?' checked=spec.has_ai_embedded label='AI Embedded or Third Party' name='ai_embedded' input_id='aiEmbeddedInput' value=spec.ai_embedded default='Bidder to specify' priority=spec.field_priorities.ai_embedded widget='input' %}
+
+      <div class="f-field mt-5">
+        <label class="f-label" for="ai_capabilities_remarks">AI Capabilities Remarks</label>
+        <textarea name="ai_capabilities_remarks" id="ai_capabilities_remarks" class="f-textarea" rows="3"
+                  placeholder="Optional remarks">{% if spec %}{{ spec.ai_capabilities_remarks }}{% endif %}</textarea>
       </div>
-    </form>
+    </div>
+  </section>
+
+  <!-- Medical Gases Outlet Section (Optional) -->
+  <section class="form-section">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">10</span> Medical Gases Outlet</h2>
+      <div class="toggle toggle--inline">
+        <input class="toggle__box" type="checkbox" id="medicalGasesToggle" name="has_medical_gases"
+               {% if spec and spec.has_medical_gases %}checked{% endif %}>
+        <label class="toggle__label" for="medicalGasesToggle">Include this section</label>
+      </div>
+    </div>
+
+    <div id="medicalGasesBlock" class="optional-section" {% if not spec or not spec.has_medical_gases %}style="display: none;"{% endif %}>
+      <div id="medicalGasesFieldsContainer"></div>
+      <button type="button" class="btn btn--quiet" id="addMedicalGasField">Add Gas Field</button>
+
+      <div class="f-field mt-5">
+        <label class="f-label" for="medical_gases_remarks">Medical Gases Remarks</label>
+        <textarea name="medical_gases_remarks" id="medical_gases_remarks" class="f-textarea" rows="3"
+                  placeholder="Optional remarks">{% if spec %}{{ spec.medical_gases_remarks }}{% endif %}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Submit Buttons Section -->
+  <div class="flex flex-wrap items-center gap-2 border-t border-line-strong pt-6 pb-2">
+    <button type="submit" class="btn btn--primary btn--lg" id="submitBtn">Submit Specification</button>
+    <button type="button" class="btn btn--quiet btn--lg" id="saveDraftBtn">Save as Draft</button>
+    <p class="text-muted ml-auto text-xs">
+      Drafts keep every field, including partially filled sections.
+    </p>
   </div>
+</form>
+{% endblock %}
 
-  <!-- Unsaved Changes Modal -->
-  <div class="modal fade" id="unsavedChangesModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Unsaved Changes</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          You have unsaved changes. What would you like to do?
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" id="leaveWithoutSaving">Leave Without Saving</button>
-          <button type="button" class="btn btn-primary" id="saveAndLeave">Save as Draft & Leave</button>
-        </div>
-      </div>
+{% block body_end %}
+<!-- Unsaved Changes Modal -->
+<div class="modal" id="unsavedChangesModal" role="dialog" aria-modal="true" aria-labelledby="unsavedChangesTitle" hidden>
+  <div class="modal__card">
+    <div class="modal__head">
+      <h2 class="modal__title" id="unsavedChangesTitle">Unsaved Changes</h2>
+      <button type="button" class="notice__close" data-close-modal aria-label="Close dialog">Close</button>
+    </div>
+    <div class="modal__body">
+      <p>You have unsaved changes. What would you like to do?</p>
+    </div>
+    <div class="modal__foot">
+      <button type="button" class="btn btn--quiet" id="leaveWithoutSaving">Leave Without Saving</button>
+      <button type="button" class="btn btn--primary" id="saveAndLeave" data-modal-autofocus>Save as Draft &amp; Leave</button>
     </div>
   </div>
+</div>
 
-  <!-- Draft Saved Toast Notification -->
-  <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
-    <div id="draftSavedToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="d-flex">
-        <div class="toast-body">
-          ✓ Draft saved successfully!
-        </div>
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-      </div>
-    </div>
-  </div>
+<!-- Draft Saved Toast Notification -->
+<div class="toast" id="draftSavedToast" role="status" aria-live="polite" hidden>
+  <span>Draft saved</span>
+</div>
 
-  <!-- Include Comparison Panel (Edit Mode) -->
-  {% include 'partials/comparison_panel.html' with panel_mode='edit' %}
+<!-- Include Comparison Panel (Edit Mode) -->
+{% include 'partials/comparison_panel.html' with panel_mode='edit' %}
 
-  <!-- Bootstrap JS Bundle (includes Popper) -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Pass existing comparison data to JavaScript -->
+<script>
+  {% if spec.comparison_table_data %}
+    window.existingComparisonData = {{ spec.comparison_table_data|safe }};
+  {% endif %}
 
-  <!-- Pass existing comparison data to JavaScript -->
-  <script>
-    {% if spec.comparison_table_data %}
-      window.existingComparisonData = {{ spec.comparison_table_data|safe }};
-    {% endif %}
-    
-    {% if spec.components %}
-      window.existingComponents = {{ spec.components|safe }};
-    {% endif %}
-    
-    {% if spec.custom_fields %}
-      window.existingCustomFields = {{ spec.custom_fields|safe }};
-    {% endif %}
-    
-    {% if spec.clinical_applications %}
-      window.existingClinicalFields = {{ spec.clinical_applications|safe }};
-    {% endif %}
-    
-    {% if spec.accessories_required %}
-      window.existingAccessoriesFields = {{ spec.accessories_required|safe }};
-    {% endif %}
-    
-    {% if spec.startup_consumables %}
-      window.existingStartupFields = {{ spec.startup_consumables|safe }};
-    {% endif %}
+  {% if spec.components %}
+    window.existingComponents = {{ spec.components|safe }};
+  {% endif %}
 
-    {% if spec.medical_gases %}
-      window.existingMedicalGases = {{ spec.medical_gases|safe }};
-    {% endif %}
-  </script>
+  {% if spec.custom_fields %}
+    window.existingCustomFields = {{ spec.custom_fields|safe }};
+  {% endif %}
 
-  <script src="{% static 'js/spec_form.js' %}"></script>
-  <script src="{% static 'js/comparison_panel.js' %}"></script>
-</body>
-</html>
+  {% if spec.clinical_applications %}
+    window.existingClinicalFields = {{ spec.clinical_applications|safe }};
+  {% endif %}
+
+  {% if spec.accessories_required %}
+    window.existingAccessoriesFields = {{ spec.accessories_required|safe }};
+  {% endif %}
+
+  {% if spec.startup_consumables %}
+    window.existingStartupFields = {{ spec.startup_consumables|safe }};
+  {% endif %}
+
+  {% if spec.medical_gases %}
+    window.existingMedicalGases = {{ spec.medical_gases|safe }};
+  {% endif %}
+</script>
+
+<script src="{% static 'js/spec_form.js' %}"></script>
+<script src="{% static 'js/comparison_panel.js' %}"></script>
+{% endblock %}

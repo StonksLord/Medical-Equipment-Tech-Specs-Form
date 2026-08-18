@@ -49,7 +49,7 @@ def spec_form_page1(request, spec_id=None):
                 
         except json.JSONDecodeError as e:
             messages.error(request, f'Error parsing field data: {str(e)}')
-            print(f"❌ JSON Parse Error: {str(e)}")
+            print(f"JSON Parse Error: {str(e)}")
             return redirect('spec_form_page1')
         
         # Create or update specification
@@ -350,7 +350,7 @@ def spec_form_page1(request, spec_id=None):
                 field_priorities[field_name] = request.POST[key]
 
         # Log what was extracted
-        print(f"✅ Field priorities extracted: {field_priorities}")
+        print(f"Field priorities extracted: {field_priorities}")
 
         # Check if IT priorities were captured
         it_priorities = {k: v for k, v in field_priorities.items() if k in [
@@ -358,7 +358,7 @@ def spec_form_page1(request, spec_id=None):
             'data_port', 'upgradeable', 'remote_support', 'software_version',
             'antivirus', 'mds2', 'deactivation', 'security_measures'
         ]}
-        print(f"🔍 IT Requirements priorities: {it_priorities}")
+        print(f"IT Requirements priorities: {it_priorities}")
 
         spec.field_priorities = field_priorities
         
@@ -379,10 +379,10 @@ def spec_form_page1(request, spec_id=None):
         
         # Success message and redirect
         if is_draft:
-            messages.success(request, '✓ Draft saved successfully!')
+            messages.success(request, 'Draft saved successfully!')
             return redirect('view_spec', pk=spec.pk)
         else:
-            messages.success(request, '✓ Specification completed successfully!')
+            messages.success(request, 'Specification completed successfully!')
             return redirect('view_spec', pk=spec.pk)
     
     # GET request - show form
@@ -427,7 +427,7 @@ def spec_form_page1_edit(request, spec_id):
             
         except json.JSONDecodeError as e:
             messages.error(request, f'Error parsing field data: {str(e)}')
-            print(f"❌ JSON Parse Error: {str(e)}")
+            print(f"JSON Parse Error: {str(e)}")
             return redirect('spec_form_page1_edit', spec_id=spec.pk)
         
         # Update all fields
@@ -580,7 +580,7 @@ def spec_form_page1_edit(request, spec_id):
                 field_priorities[field_name] = request.POST[key]
 
         # Log what was extracted
-        print(f"✅ Field priorities extracted: {field_priorities}")
+        print(f"Field priorities extracted: {field_priorities}")
 
         # Check if IT priorities were captured
         it_priorities = {k: v for k, v in field_priorities.items() if k in [
@@ -588,7 +588,7 @@ def spec_form_page1_edit(request, spec_id):
             'data_port', 'upgradeable', 'remote_support', 'software_version',
             'antivirus', 'mds2', 'deactivation', 'security_measures'
         ]}
-        print(f"🔍 IT Requirements priorities: {it_priorities}")
+        print(f"IT Requirements priorities: {it_priorities}")
 
         spec.field_priorities = field_priorities
         spec.is_draft = is_draft
@@ -600,10 +600,10 @@ def spec_form_page1_edit(request, spec_id):
         
         # Check if it's a draft or final submission
         if is_draft:
-            messages.success(request, '✓ Draft saved successfully!')
+            messages.success(request, 'Draft saved successfully!')
             return redirect('view_spec', pk=spec.pk)
         else:
-            messages.success(request, '✓ Specification updated successfully!')
+            messages.success(request, 'Specification updated successfully!')
             return redirect("view_spec", pk=spec.pk)
 
     return render(request, "spec_form_page1.html", {"spec": spec})
@@ -661,7 +661,7 @@ def delete_spec(request, pk):
     
     if request.method == "POST":
         spec.delete()
-        messages.success(request, '✓ Specification deleted successfully!')
+        messages.success(request, 'Specification deleted successfully!')
         return redirect("spec_list")
     
     return render(request, "delete_spec.html", {"spec": spec})
@@ -767,40 +767,40 @@ def export_spec_to_excel(request, pk):
         for component in spec.components:
             # Main Component
             component_name = component.get('name', 'Unnamed Component')
-            row = add_field(f"📦 {component_name}", "", row)
+            row = add_field(component_name, "", row)
             
             # Component's own specifications
             if component.get('specifications'):
                 for spec_item in component['specifications']:
                     spec_name = spec_item.get('name', '')
                     spec_value = spec_item.get('value', '')
-                    row = add_field(f"  • {spec_name}", spec_value, row)
+                    row = add_field(f"  {spec_name}", spec_value, row)
             
             # Sub-components
             if component.get('subcomponents'):
                 for subcomp in component['subcomponents']:
                     subcomp_name = subcomp.get('name', 'Unnamed Sub-component')
-                    row = add_field(f"    ➤ {subcomp_name}", "", row)
+                    row = add_field(f"  {subcomp_name}", "", row)
                     
                     # Sub-component's specifications
                     if subcomp.get('specifications'):
                         for sub_spec in subcomp['specifications']:
                             sub_spec_name = sub_spec.get('name', '')
                             sub_spec_value = sub_spec.get('value', '')
-                            row = add_field(f"      • {sub_spec_name}", sub_spec_value, row)
+                            row = add_field(f"    {sub_spec_name}", sub_spec_value, row)
                     
                     # Sub-sub-components
                     if subcomp.get('subsubcomponents'):
                         for subsubcomp in subcomp['subsubcomponents']:
                             subsubcomp_name = subsubcomp.get('name', 'Unnamed Sub-sub-component')
-                            row = add_field(f"        ➤ {subsubcomp_name}", "", row)
+                            row = add_field(f"    {subsubcomp_name}", "", row)
                             
                             # Sub-sub-component's specifications
                             if subsubcomp.get('specifications'):
                                 for subsub_spec in subsubcomp['specifications']:
                                     subsub_spec_name = subsub_spec.get('name', '')
                                     subsub_spec_value = subsub_spec.get('value', '')
-                                    row = add_field(f"          • {subsub_spec_name}", subsub_spec_value, row)
+                                    row = add_field(f"      {subsub_spec_name}", subsub_spec_value, row)
             
             # Add spacing between main components
             row += 1
@@ -844,7 +844,7 @@ def export_spec_to_excel(request, pk):
         if spec.has_middleware:
             row = add_field("Compatible Data Management System (Middleware)", spec.middleware, row)
             if spec.has_comm_protocol:
-                row = add_field("  → Communication Protocol", spec.comm_protocol, row)
+                row = add_field("  Communication Protocol", spec.comm_protocol, row)
         if spec.has_data_port:
             row = add_field("Data Port", spec.data_port, row)
         if spec.has_upgradeable:
@@ -957,7 +957,7 @@ def restore_version(request, pk, history_id):
         # Restore all fields from old version
         old_version.instance.save()
         
-        messages.success(request, f'✓ Restored version from {old_version.history_date.strftime("%B %d, %Y at %H:%M")}')
+        messages.success(request, f'Restored version from {old_version.history_date.strftime("%B %d, %Y at %H:%M")}')
         return redirect('view_spec', pk=spec.pk)
     
     return redirect('spec_history', pk=pk)

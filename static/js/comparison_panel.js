@@ -131,7 +131,7 @@ if (panelMode === 'edit') {
     newHeader.innerHTML = `
       <input type="text" placeholder="Value ${columnCount}" value="Value ${columnCount}">
       <div class="cell-actions">
-        <button type="button" class="btn btn-danger btn-sm" onclick="removeCompColumn(${columnCount})">Remove</button>
+        <button type="button" class="btn btn--sm btn--danger" onclick="removeCompColumn(${columnCount})">Remove</button>
       </div>
     `;
     headerRow.appendChild(newHeader);
@@ -166,7 +166,7 @@ if (panelMode === 'edit') {
     
     // Add remove button as last cell
     const removeCell = document.createElement('td');
-    removeCell.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="removeCompRow(this)">Remove</button>';
+    removeCell.innerHTML = '<button type="button" class="btn btn--sm btn--danger" onclick="removeCompRow(this)">Remove</button>';
     newRow.appendChild(removeCell);
     
     tbody.appendChild(newRow);
@@ -193,7 +193,7 @@ if (panelMode === 'edit') {
         <th>
           <input type="text" placeholder="Value 1" value="Value 1">
           <div class="cell-actions">
-            <button type="button" class="btn btn-danger btn-sm" onclick="removeCompColumn(1)">Remove</button>
+            <button type="button" class="btn btn--sm btn--danger" onclick="removeCompColumn(1)">Remove</button>
           </div>
         </th>
       `;
@@ -284,7 +284,7 @@ function loadComparisonData(data) {
         th.innerHTML = `
           <input type="text" placeholder="Value ${index}" value="${header}">
           <div class="cell-actions">
-            <button type="button" class="btn btn-danger btn-sm" onclick="removeCompColumn(${index})">Remove</button>
+            <button type="button" class="btn btn--sm btn--danger" onclick="removeCompColumn(${index})">Remove</button>
           </div>
         `;
       }
@@ -306,7 +306,7 @@ function loadComparisonData(data) {
       
       // Add remove button
       const removeCell = document.createElement('td');
-      removeCell.innerHTML = '<button type="button" class="btn btn-danger btn-sm" onclick="removeCompRow(this)">Remove</button>';
+      removeCell.innerHTML = '<button type="button" class="btn btn--sm btn--danger" onclick="removeCompRow(this)">Remove</button>';
       tr.appendChild(removeCell);
       
       tbody.appendChild(tr);

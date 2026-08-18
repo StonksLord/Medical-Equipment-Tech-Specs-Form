@@ -1,0 +1,10 @@
+{% if messages %}
+<div class="mt-4">
+  {% for message in messages %}
+  <div class="notice notice--{{ message.tags|default:'info' }}" role="alert">
+    <span>{{ message }}</span>
+    <button type="button" class="notice__close" data-dismiss="notice" aria-label="Dismiss message">Close</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
