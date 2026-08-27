@@ -166,10 +166,136 @@
     </div>
   </section>
 
+  <!-- Medical Equipment Electrical Requirements Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">08</span> Medical Equipment Electrical Requirements</h2>
+
+    <div class="f-field">
+      <div class="toggle">
+        <input class="toggle__box" type="checkbox" id="electricalRequirementToggle" name="has_electrical_requirement"
+               {% if spec and spec.has_electrical_requirement %}checked{% endif %}>
+        <label class="toggle__label" for="electricalRequirementToggle">Electrical Requirement</label>
+      </div>
+      <div id="electricalRequirementBlock" class="optional-field" {% if spec and spec.has_electrical_requirement %}style="display: block;"{% endif %}>
+        <p class="kicker mb-2">Select either one option</p>
+
+        <label class="choice" for="electrical230V">
+          <input class="choice__box" type="radio" name="electrical_requirement_type" id="electrical230V" value="230V"
+                 {% if not spec or spec.electrical_requirement_type == '230V' %}checked{% endif %}>
+          <span>
+            <span class="choice__title">Option 1: 230V &plusmn;10%, 50 &plusmn; 2Hz Single-phase</span>
+            <span class="choice__note">Single-phase mains electrical supply, in compliance with local electricity standard.</span>
+          </span>
+        </label>
+
+        <label class="choice" for="electrical400V">
+          <input class="choice__box" type="radio" name="electrical_requirement_type" id="electrical400V" value="400V"
+                 {% if spec and spec.electrical_requirement_type == '400V' %}checked{% endif %}>
+          <span>
+            <span class="choice__title">Option 2: 400V &plusmn;10%, 50 &plusmn; 2Hz Three-phase</span>
+            <span class="choice__note">Three-phase mains electrical supply, in compliance with Singapore electricity standard.</span>
+          </span>
+        </label>
+
+        {% include 'partials/priority_field.html' with wrapper_class='mt-4' label='Required Amperage (Amp)' name='electrical_requirement_amp' value=spec.electrical_requirement_amp default='Bidder to specify' priority=spec.field_priorities.electrical_requirement_amp required=False widget='input' placeholder='Bidder to specify required Amp' %}
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Electrical Requirement Specifications</h3>
+
+    {% include 'partials/toggle_field.html' with toggle_id='powerPlugToggle' toggle_name='has_power_plug' block_id='powerPlugBlock' title='Power Plug' checked=spec.has_power_plug label='Power Plug Specifications' name='power_plug' input_id='powerPlugInput' value=spec.power_plug default='Compliant with BS 1363-1. 3-pins/prongs power plug with strain relief. The unit shall be fully integrated, with single moulded power plug. Connection shall be secured enough to resist accidental disconnection' priority=spec.field_priorities.power_plug widget='textarea' rows=3 %}
+    {% include 'partials/toggle_field.html' with toggle_id='powerCordToggle' toggle_name='has_power_cord' block_id='powerCordBlock' title='Power Cord' checked=spec.has_power_cord label='Power Cord Specifications' name='power_cord' input_id='powerCordInput' value=spec.power_cord default='Insulated and sheathed three-core hospital grade, flexible (for equipment in Operating Theater requires minimum 5m length)' priority=spec.field_priorities.power_cord widget='textarea' rows=2 %}
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Power Consumption (kW)' name='power_consumption' value=spec.power_consumption default='Bidder to specify highest power consumption' priority=spec.field_priorities.power_consumption required=True widget='input' placeholder='Bidder to specify highest power consumption' %}
+
+    {% include 'partials/toggle_field.html' with toggle_id='fuseHolderToggle' toggle_name='has_fuse_holder' block_id='fuseHolderBlock' title='Fuse Holder' checked=spec.has_fuse_holder label='Fuse Holder' name='fuse_holder' input_id='fuseHolderInput' value=spec.fuse_holder default='Preferably accessible from outer chassis' priority=spec.field_priorities.fuse_holder widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='transientProtectionToggle' toggle_name='has_transient_protection' block_id='transientProtectionBlock' title='Protection from Transient Power Disruptions' checked=spec.has_transient_protection label='Transient Power Disruption Protection' name='transient_protection' input_id='transientProtectionInput' value=spec.transient_protection default='The performance of the unit shall not be affected from Transient Power Disruptions during use' priority=spec.field_priorities.transient_protection widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='circuitBreakerToggle' toggle_name='has_circuit_breaker' block_id='circuitBreakerBlock' title='Circuit Breaker' checked=spec.has_circuit_breaker label='Circuit Breaker' name='circuit_breaker' input_id='circuitBreakerInput' value=spec.circuit_breaker default='The unit shall be equipped with self-tripping circuit breaker for protection against current overload' priority=spec.field_priorities.circuit_breaker widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='distributionBoxToggle' toggle_name='has_distribution_box' block_id='distributionBoxBlock' title='Distribution Box' checked=spec.has_distribution_box label='Distribution Box' name='distribution_box' input_id='distributionBoxInput' value=spec.distribution_box default='Bidder is required to supply and install distribution box to support electrical works within exam room, technical room and air-conditioning systems' priority=spec.field_priorities.distribution_box widget='textarea' rows=2 %}
+
+    <!-- Internal Battery, with its four sub-items nested beneath it -->
+    <div class="f-field">
+      <div class="toggle">
+        <input class="toggle__box" type="checkbox" id="internalBatteryToggle" name="has_internal_battery"
+               {% if spec and spec.has_internal_battery %}checked{% endif %}>
+        <label class="toggle__label" for="internalBatteryToggle">Internal Battery</label>
+      </div>
+      <div id="internalBatteryBlock" class="optional-field" {% if spec and spec.has_internal_battery %}style="display: block;"{% endif %}>
+        {% include 'partials/priority_field.html' with wrapper_class='' label='Internal Battery' name='internal_battery' input_id='internalBatteryInput' value=spec.internal_battery default='Required' priority=spec.field_priorities.internal_battery required=False widget='input' %}
+
+        <div class="nested-block">
+          <p class="kicker mb-2">Sub-items of Internal Battery</p>
+          {% include 'partials/toggle_field.html' with toggle_id='internalBatteryTypeToggle' toggle_name='has_internal_battery_type' block_id='internalBatteryTypeBlock' title='Battery Type' checked=spec.has_internal_battery_type label='Internal Battery Type' name='internal_battery_type' input_id='internalBatteryTypeInput' value=spec.internal_battery_type default='Bidder to specify (e.g. lithium-ion)' priority=spec.field_priorities.internal_battery_type widget='input' placeholder='e.g. Lithium-ion, Rechargeable' %}
+          {% include 'partials/toggle_field.html' with toggle_id='internalBatteryOperatingTimeToggle' toggle_name='has_internal_battery_operating_time' block_id='internalBatteryOperatingTimeBlock' title='Battery Operating Time (hr)' checked=spec.has_internal_battery_operating_time label='Operating Time' name='internal_battery_operating_time' input_id='internalBatteryOperatingTimeInput' value=spec.internal_battery_operating_time default='Bidder to specify' priority=spec.field_priorities.internal_battery_operating_time widget='input' %}
+          {% include 'partials/toggle_field.html' with toggle_id='internalBatteryRechargingTimeToggle' toggle_name='has_internal_battery_recharging_time' block_id='internalBatteryRechargingTimeBlock' title='Battery Recharging Time' checked=spec.has_internal_battery_recharging_time label='Recharging Time' name='internal_battery_recharging_time' input_id='internalBatteryRechargingTimeInput' value=spec.internal_battery_recharging_time default='Bidder to specify' priority=spec.field_priorities.internal_battery_recharging_time widget='input' %}
+          {% include 'partials/toggle_field.html' with toggle_id='internalBatteryIndicatorToggle' toggle_name='has_internal_battery_indicator' block_id='internalBatteryIndicatorBlock' title='Battery Indicator' checked=spec.has_internal_battery_indicator label='Battery Indicator' name='internal_battery_indicator' input_id='internalBatteryIndicatorInput' value=spec.internal_battery_indicator default='Bidder to specify' priority=spec.field_priorities.internal_battery_indicator widget='input' %}
+        </div>
+      </div>
+    </div>
+
+    <!-- External Battery, same shape as Internal Battery -->
+    <div class="f-field">
+      <div class="toggle">
+        <input class="toggle__box" type="checkbox" id="externalBatteryToggle" name="has_external_battery"
+               {% if spec and spec.has_external_battery %}checked{% endif %}>
+        <label class="toggle__label" for="externalBatteryToggle">External Battery</label>
+      </div>
+      <div id="externalBatteryBlock" class="optional-field" {% if spec and spec.has_external_battery %}style="display: block;"{% endif %}>
+        {% include 'partials/priority_field.html' with wrapper_class='' label='External Battery' name='external_battery' input_id='externalBatteryInput' value=spec.external_battery default='Required' priority=spec.field_priorities.external_battery required=False widget='input' %}
+
+        <div class="nested-block">
+          <p class="kicker mb-2">Sub-items of External Battery</p>
+          {% include 'partials/toggle_field.html' with toggle_id='externalBatteryTypeToggle' toggle_name='has_external_battery_type' block_id='externalBatteryTypeBlock' title='Battery Type' checked=spec.has_external_battery_type label='External Battery Type' name='external_battery_type' input_id='externalBatteryTypeInput' value=spec.external_battery_type default='Bidder to specify (AA, AAA)' priority=spec.field_priorities.external_battery_type widget='input' placeholder='e.g. AA, AAA, Rechargeable' %}
+          {% include 'partials/toggle_field.html' with toggle_id='externalBatteryOperatingTimeToggle' toggle_name='has_external_battery_operating_time' block_id='externalBatteryOperatingTimeBlock' title='Battery Operating Time (hr)' checked=spec.has_external_battery_operating_time label='Operating Time' name='external_battery_operating_time' input_id='externalBatteryOperatingTimeInput' value=spec.external_battery_operating_time default='Bidder to specify' priority=spec.field_priorities.external_battery_operating_time widget='input' %}
+          {% include 'partials/toggle_field.html' with toggle_id='externalBatteryRechargingTimeToggle' toggle_name='has_external_battery_recharging_time' block_id='externalBatteryRechargingTimeBlock' title='Battery Recharging Time' checked=spec.has_external_battery_recharging_time label='Recharging Time' name='external_battery_recharging_time' input_id='externalBatteryRechargingTimeInput' value=spec.external_battery_recharging_time default='Bidder to specify' priority=spec.field_priorities.external_battery_recharging_time widget='input' %}
+          {% include 'partials/toggle_field.html' with toggle_id='externalBatteryIndicatorToggle' toggle_name='has_external_battery_indicator' block_id='externalBatteryIndicatorBlock' title='Battery Indicator' checked=spec.has_external_battery_indicator label='Battery Indicator' name='external_battery_indicator' input_id='externalBatteryIndicatorInput' value=spec.external_battery_indicator default='Bidder to specify' priority=spec.field_priorities.external_battery_indicator widget='input' %}
+        </div>
+      </div>
+    </div>
+
+    <!-- UPS System, with its three sub-items nested beneath it -->
+    <div class="f-field">
+      <div class="toggle">
+        <input class="toggle__box" type="checkbox" id="upsSystemToggle" name="has_ups_system"
+               {% if spec and spec.has_ups_system %}checked{% endif %}>
+        <label class="toggle__label" for="upsSystemToggle">Uninterruptible Power Supply (UPS) System</label>
+      </div>
+      <div id="upsSystemBlock" class="optional-field" {% if spec and spec.has_ups_system %}style="display: block;"{% endif %}>
+        {% include 'partials/priority_field.html' with wrapper_class='' label='UPS System' name='ups_system' input_id='upsSystemInput' value=spec.ups_system default='Required. Bidder must provide sufficient UPS supply for the proposed system.' priority=spec.field_priorities.ups_system required=False widget='input' %}
+
+        <div class="nested-block">
+          <p class="kicker mb-2">Sub-items of UPS System</p>
+          {% include 'partials/toggle_field.html' with toggle_id='upsCoverageToggle' toggle_name='has_ups_coverage' block_id='upsCoverageBlock' title='Coverage' checked=spec.has_ups_coverage label='UPS Coverage' name='ups_coverage' input_id='upsCoverageInput' value=spec.ups_coverage default='Angiography system function and control console' priority=spec.field_priorities.ups_coverage widget='input' %}
+          {% include 'partials/toggle_field.html' with toggle_id='upsPowerRatingToggle' toggle_name='has_ups_power_rating' block_id='upsPowerRatingBlock' title='UPS System Power Rating' checked=spec.has_ups_power_rating label='Power Rating' name='ups_power_rating' input_id='upsPowerRatingInput' value=spec.ups_power_rating default='Bidder to provide power rating sufficient for at least 10 minutes' priority=spec.field_priorities.ups_power_rating widget='input' %}
+          {% include 'partials/toggle_field.html' with toggle_id='upsIec62040Toggle' toggle_name='has_ups_iec_62040' block_id='upsIec62040Block' title='Compliant with IEC 62040 Uninterruptible Power Systems (UPS)' checked=spec.has_ups_iec_62040 label='IEC 62040 Compliance' name='ups_iec_62040' input_id='upsIec62040Input' value=spec.ups_iec_62040 default='Required. Bidder to provide certificate.' priority=spec.field_priorities.ups_iec_62040 widget='input' %}
+        </div>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">Compliance Certifications</h3>
+
+    {% include 'partials/toggle_field.html' with toggle_id='iec61010Toggle' toggle_name='has_iec_61010' block_id='iec61010Block' title='Compliant with IEC 61010-1 Standard (Safety Requirements for Electrical Equipment for Measurement, Control, and Laboratory Use)' checked=spec.has_iec_61010 label='IEC 61010-1 Compliance' name='iec_61010' input_id='iec61010Input' value=spec.iec_61010 default='Required. Bidder to provide certificate.' priority=spec.field_priorities.iec_61010 widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='isoNsfToggle' toggle_name='has_iso_nsf' block_id='isoNsfBlock' title='Compliant with ISO or NSF/ANSI Standards (Clean Room Safety and Biosafety Cabinet Design and Performance)' checked=spec.has_iso_nsf label='ISO or NSF/ANSI Compliance' name='iso_nsf' input_id='isoNsfInput' value=spec.iso_nsf default='Required. Bidder to provide certificate.' priority=spec.field_priorities.iso_nsf widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='iec61326Toggle' toggle_name='has_iec_61326' block_id='iec61326Block' title='Compliant with IEC 61326-1 Standard (Electrical equipment for measurement, control and laboratory use, Electromagnetic Compatibility)' checked=spec.has_iec_61326 label='IEC 61326-1 Compliance' name='iec_61326' input_id='iec61326Input' value=spec.iec_61326 default='Required. Bidder to provide certificate.' priority=spec.field_priorities.iec_61326 widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='iec60601Toggle' toggle_name='has_iec_60601' block_id='iec60601Block' title='Compliant with IEC 60601-1 Standard (Medical electrical equipment, Part 1: General requirements for basic safety and essential performance)' checked=spec.has_iec_60601 label='IEC 60601-1 Compliance' name='iec_60601' input_id='iec60601Input' value=spec.iec_60601 default='Required. Bidder to provide certificate.' priority=spec.field_priorities.iec_60601 widget='input' %}
+    {% include 'partials/toggle_field.html' with toggle_id='iec60529Toggle' toggle_name='has_iec_60529' block_id='iec60529Block' title='Compliant with IEC 60529 Standard (Degree of enclosure protection from liquid or dust)' checked=spec.has_iec_60529 label='IEC 60529 Compliance (IP Code)' name='iec_60529' input_id='iec60529Input' value=spec.iec_60529 default='Required. Bidder to provide IP Code.' priority=spec.field_priorities.iec_60529 widget='input' placeholder='e.g. IP54, IP65' %}
+
+    <h3 class="subsection-title">Additional Requirements</h3>
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Certifications related to Energy Efficiency' name='energy_efficiency_cert' value=spec.energy_efficiency_cert default='Bidder to provide relevant certification/documentation' priority=spec.field_priorities.energy_efficiency_cert required=True widget='textarea' rows=2 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Medical Equipment Safety Alerts' name='safety_alerts' value=spec.safety_alerts default='Bidder to specify if there are any reported Safety Alerts or Safety Notice for the proposed model. Bidder to provide alerts/recall letter and corrective action document.' priority=spec.field_priorities.safety_alerts required=True widget='textarea' rows=3 %}
+
+    <div class="f-field mt-5">
+      <label class="f-label" for="electrical_requirements_remarks">Electrical Requirements Remarks</label>
+      <textarea name="electrical_requirements_remarks" id="electrical_requirements_remarks" class="f-textarea" rows="3"
+                placeholder="Optional remarks">{% if spec %}{{ spec.electrical_requirements_remarks }}{% endif %}</textarea>
+    </div>
+  </section>
+
   <!-- IT Requirements Section (Optional) -->
   <section class="form-section">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
-      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">08</span> IT Requirements</h2>
+      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">09</span> IT Requirements</h2>
       <div class="toggle toggle--inline">
         <input class="toggle__box" type="checkbox" id="itRequirementsToggle" name="has_it_requirements"
                {% if spec and spec.has_it_requirements %}checked{% endif %}>
@@ -231,7 +357,7 @@
   <!-- AI Capabilities Section (Optional) -->
   <section class="form-section">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
-      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">09</span> Artificial Intelligence (AI) Capabilities</h2>
+      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">10</span> Artificial Intelligence (AI) Capabilities</h2>
       <div class="toggle toggle--inline">
         <input class="toggle__box" type="checkbox" id="aiCapabilitiesToggle" name="has_ai_capabilities"
                {% if spec and spec.has_ai_capabilities %}checked{% endif %}>
@@ -257,7 +383,7 @@
   <!-- Medical Gases Outlet Section (Optional) -->
   <section class="form-section">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
-      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">10</span> Medical Gases Outlet</h2>
+      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">11</span> Medical Gases Outlet</h2>
       <div class="toggle toggle--inline">
         <input class="toggle__box" type="checkbox" id="medicalGasesToggle" name="has_medical_gases"
                {% if spec and spec.has_medical_gases %}checked{% endif %}>
@@ -274,6 +400,170 @@
         <textarea name="medical_gases_remarks" id="medical_gases_remarks" class="f-textarea" rows="3"
                   placeholder="Optional remarks">{% if spec %}{{ spec.medical_gases_remarks }}{% endif %}</textarea>
       </div>
+    </div>
+  </section>
+
+  <!-- Room Requirements Section (Optional) -->
+  <section class="form-section">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+      <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">12</span> Room Requirements</h2>
+      <div class="toggle toggle--inline">
+        <input class="toggle__box" type="checkbox" id="roomRequirementsToggle" name="has_room_requirements"
+               {% if spec and spec.has_room_requirements %}checked{% endif %}>
+        <label class="toggle__label" for="roomRequirementsToggle">Include this section</label>
+      </div>
+    </div>
+
+    <div id="roomRequirementsBlock" class="optional-section" {% if not spec or not spec.has_room_requirements %}style="display: none;"{% endif %}>
+      {% include 'partials/toggle_field.html' with toggle_id='shopDrawingToggle' toggle_name='has_shop_drawing' block_id='shopDrawingBlock' title='Shop Drawing' checked=spec.has_shop_drawing label='Shop Drawing' name='shop_drawing' input_id='shopDrawingInput' value=spec.shop_drawing default='Bidder to provide Shop Drawing in AutoCAD and PDF format for the proposed model. Shop Drawing must be in accordance with finalised room drawing attached to the Tender Document. Shop Drawing must clearly indicate installation and room requirement to support successful installation of the equipment in its final location.' priority=spec.field_priorities.shop_drawing widget='textarea' rows=3 %}
+      {% include 'partials/toggle_field.html' with toggle_id='peCertificationToggle' toggle_name='has_pe_certification' block_id='peCertificationBlock' title='PE Certification for floor/ceiling loading (if applicable)' checked=spec.has_pe_certification label='PE Certification' name='pe_certification' input_id='peCertificationInput' value=spec.pe_certification default='To ensure PE Certification is obtained for floor/ceiling loading. Structural drawing for existing beam layout is attached for information' priority=spec.field_priorities.pe_certification widget='textarea' rows=2 %}
+      {% include 'partials/toggle_field.html' with toggle_id='unistructToggle' toggle_name='has_unistruct' block_id='unistructBlock' title='Unistruct (ceiling-beam support) and Pendant Bracket' checked=spec.has_unistruct label='Unistruct and Pendant Bracket' name='unistruct' input_id='unistructInput' value=spec.unistruct default='In the event the distance/height from the false ceiling to the concrete beam is more than 1.5m, the Bidder is required to provide additional bracket or unistruct installation at no extra costs to EGH.' priority=spec.field_priorities.unistruct widget='textarea' rows=2 %}
+      {% include 'partials/toggle_field.html' with toggle_id='builderWorkToggle' toggle_name='has_builder_work_assessment' block_id='builderWorkBlock' title='Assessment of builder work requirement' checked=spec.has_builder_work_assessment label='Builder Work Assessment' name='builder_work_assessment' input_id='builderWorkInput' value=spec.builder_work_assessment default='To confirm compliance with radiation protection standards' priority=spec.field_priorities.builder_work_assessment widget='input' %}
+      {% include 'partials/toggle_field.html' with toggle_id='ceilingHeightToggle' toggle_name='has_ceiling_height' block_id='ceilingHeightBlock' title='Minimum Ceiling Height, m' checked=spec.has_ceiling_height label='Minimum Ceiling Height (m)' name='ceiling_height' input_id='ceilingHeightInput' value=spec.ceiling_height default='Bidder to specify' priority=spec.field_priorities.ceiling_height widget='input' placeholder='Minimum floor to false ceiling height required' %}
+
+      <!-- Wall-Mounted Warning Light, with its sub-items nested beneath it -->
+      <div class="f-field">
+        <div class="toggle">
+          <input class="toggle__box" type="checkbox" id="warningLightToggle" name="has_warning_light"
+                 {% if spec and spec.has_warning_light %}checked{% endif %}>
+          <label class="toggle__label" for="warningLightToggle">Wall-Mounted Warning Light</label>
+        </div>
+        <div id="warningLightBlock" class="optional-field" {% if spec and spec.has_warning_light %}style="display: block;"{% endif %}>
+          {% include 'partials/priority_field.html' with wrapper_class='' label='Wall-Mounted Warning Light' name='warning_light' input_id='warningLightInput' value=spec.warning_light default='White warning light with red diffuser' priority=spec.field_priorities.warning_light required=False widget='input' %}
+
+          <div class="nested-block">
+            <p class="kicker mb-2">Sub-items of Warning Light</p>
+
+            {% include 'partials/toggle_field.html' with toggle_id='warningLightDimensionsToggle' toggle_name='has_warning_light_dimensions' block_id='warningLightDimensionsBlock' title='Dimensions (H × W × D, mm)' checked=spec.has_warning_light_dimensions label='Dimensions (H × W × D, mm)' name='warning_light_dimensions' input_id='warningLightDimensionsInput' value=spec.warning_light_dimensions default='45 × 45 × 76.4 mm' priority=spec.field_priorities.warning_light_dimensions widget='input' %}
+
+            <div class="f-field">
+              <div class="toggle">
+                <input class="toggle__box" type="checkbox" id="lightingLevelToggle" name="has_lighting_level"
+                       {% if spec and spec.has_lighting_level %}checked{% endif %}>
+                <label class="toggle__label" for="lightingLevelToggle">Lighting Level</label>
+              </div>
+              <div id="lightingLevelBlock" class="optional-field" {% if spec and spec.has_lighting_level %}style="display: block;"{% endif %}>
+                {% include 'partials/priority_field.html' with wrapper_class='mb-4' label='White Light Level' name='lighting_level_white' value=spec.lighting_level_white default='White Light: 100 - 450 candela per m²' priority=spec.field_priorities.lighting_level_white required=False widget='input' %}
+                {% include 'partials/priority_field.html' with wrapper_class='' label='Red Light Level' name='lighting_level_red' value=spec.lighting_level_red default='Red Light: 10 - 45 candela per m²' priority=spec.field_priorities.lighting_level_red required=False widget='input' %}
+              </div>
+            </div>
+
+            <div class="f-field">
+              <div class="toggle">
+                <input class="toggle__box" type="checkbox" id="lightInstallationToggle" name="has_light_installation"
+                       {% if spec and spec.has_light_installation %}checked{% endif %}>
+                <label class="toggle__label" for="lightInstallationToggle">Light Installation</label>
+              </div>
+              <div id="lightInstallationBlock" class="optional-field" {% if spec and spec.has_light_installation %}style="display: block;"{% endif %}>
+                {% include 'partials/priority_field.html' with wrapper_class='mb-4' label='Support Frames and Plates' name='light_installation_frames' value=spec.light_installation_frames default='Bidder to provide support frames and plates for installation of warning light' priority=spec.field_priorities.light_installation_frames required=False widget='input' %}
+                {% include 'partials/priority_field.html' with wrapper_class='' label='Access for Replacement' name='light_installation_access' value=spec.light_installation_access default='Ensure warning light can be opened/accessed for replacement of parts' priority=spec.field_priorities.light_installation_access required=False widget='input' %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% include 'partials/toggle_field.html' with toggle_id='avSystemToggle' toggle_name='has_av_system' block_id='avSystemBlock' title='Audio/Video Communication System' checked=spec.has_av_system label='Audio/Video Communication System' name='av_system' input_id='avSystemInput' value=spec.av_system default='Bidder to provide 2-ways system. To be integrated with Control Console. Bidder to indicate unit price and include the accessory in the proposed base price.' priority=spec.field_priorities.av_system widget='textarea' rows=2 %}
+
+      <div class="f-grid mt-5">
+        {% include 'partials/priority_field.html' with wrapper_class='' label='Room Temperature' name='room_temperature' value=spec.room_temperature default='Bidder to specify' priority=spec.field_priorities.room_temperature required=True widget='input' %}
+        {% include 'partials/priority_field.html' with wrapper_class='' label='Room Humidity' name='room_humidity' value=spec.room_humidity default='Bidder to specify' priority=spec.field_priorities.room_humidity required=True widget='input' %}
+      </div>
+
+      {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Other Requirements' name='room_other_requirements' value=spec.room_other_requirements default='Bidder to specify' priority=spec.field_priorities.room_other_requirements required=True widget='textarea' rows=3 %}
+
+      <div class="f-field mt-5">
+        <label class="f-label" for="room_requirements_remarks">Room Requirements Remarks</label>
+        <textarea name="room_requirements_remarks" id="room_requirements_remarks" class="f-textarea" rows="3"
+                  placeholder="Optional remarks">{% if spec %}{{ spec.room_requirements_remarks }}{% endif %}</textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Delivery, Installation and Acceptance Section -->
+  <section class="form-section">
+    <h2 class="section-title"><span class="section-title__index">13</span> Delivery, Installation &amp; Acceptance</h2>
+
+    <!-- Installation/Site Requirements: the default runs to several lines, so it is written out here -->
+    <div class="f-field">
+      <div class="toggle">
+        <input class="toggle__box" type="checkbox" id="installationSiteRequirementsToggle" name="has_installation_site_requirements"
+               {% if spec and spec.has_installation_site_requirements %}checked{% endif %}>
+        <label class="toggle__label" for="installationSiteRequirementsToggle">Installation/Site Requirements (if applicable)</label>
+      </div>
+      <div id="installationSiteRequirementsBlock" class="optional-field" {% if spec and spec.has_installation_site_requirements %}style="display: block;"{% endif %}>
+        <div class="priority-label-container">
+          <label class="f-label" for="installationSiteRequirementsInput">Installation/Site Requirements</label>
+          <select name="priority_installation_site_requirements" class="f-select f-select--mini priority-selector"
+                  aria-label="Priority for Installation/Site Requirements">
+            <option value="not_specified" {% if not spec or not spec.field_priorities or spec.field_priorities.installation_site_requirements == 'not_specified' %}selected{% endif %}>Not specified</option>
+            <option value="preferred" {% if spec and spec.field_priorities.installation_site_requirements == 'preferred' %}selected{% endif %}>Preferred</option>
+            <option value="required" {% if spec and spec.field_priorities.installation_site_requirements == 'required' %}selected{% endif %}>Required</option>
+          </select>
+        </div>
+        <textarea name="installation_site_requirements" id="installationSiteRequirementsInput" class="f-textarea priority-field"
+                  data-field-name="installation_site_requirements" rows="8">{% if spec %}{{ spec.installation_site_requirements }}{% else %}Bidder to provide documentation clearly describing all services/requirements (e.g. water, drain, power, floor drop, ducting, etc.) necessary to complete the installation of the equipment. This includes Shop Drawing, Method Statement and other documents deemed necessary. The Method Statement shall include the following details at minimum;
+a. Timeline for equipment delivery, installation, testing &amp; commissioning and hand-over methodology
+b. Equipment setting out/layout
+c. Delivery and installation approach (including delivery route)
+d. Testing &amp; Commissioning approach and checklist
+e. Risk Assessment for installation, operating and servicing of equipment (This includes identifying, assessing risks and prioritising measures to control identified risks){% endif %}</textarea>
+      </div>
+    </div>
+
+    {% include 'partials/toggle_field.html' with toggle_id='siteReadinessInspectionToggle' toggle_name='has_site_readiness_inspection' block_id='siteReadinessInspectionBlock' title='Site Readiness Inspection' checked=spec.has_site_readiness_inspection label='Site Readiness Inspection' name='site_readiness_inspection' input_id='siteReadinessInspectionInput' value=spec.site_readiness_inspection default='Bidder to conduct site inspection and provide site inspection report prior to commencement of pre-installation works.' priority=spec.field_priorities.site_readiness_inspection widget='textarea' rows=2 %}
+
+    <!-- Pre-Installation Commencement, with its two sub-items nested beneath it -->
+    <div class="f-field">
+      <div class="toggle">
+        <input class="toggle__box" type="checkbox" id="preInstallationCommencementToggle" name="has_pre_installation_commencement"
+               {% if spec and spec.has_pre_installation_commencement %}checked{% endif %}>
+        <label class="toggle__label" for="preInstallationCommencementToggle">Pre-Installation Commencement</label>
+      </div>
+      <div id="preInstallationCommencementBlock" class="optional-field" {% if spec and spec.has_pre_installation_commencement %}style="display: block;"{% endif %}>
+        {% include 'partials/priority_field.html' with wrapper_class='' label='Pre-Installation Commencement' name='pre_installation_commencement' input_id='preInstallationCommencementInput' value=spec.pre_installation_commencement default='Bidder to plan and carry out all required pre-installation works as stipulated in the approved Method Statement.' priority=spec.field_priorities.pre_installation_commencement required=False widget='textarea' rows=2 %}
+
+        <div class="nested-block">
+          <p class="kicker mb-2">Sub-items of Pre-Installation Commencement</p>
+          {% include 'partials/toggle_field.html' with toggle_id='floorTrunkingCablingToggle' toggle_name='has_floor_trunking_cabling' block_id='floorTrunkingCablingBlock' title='Floor Trunking and Cabling Works' checked=spec.has_floor_trunking_cabling label='Floor Trunking and Cabling Works' name='floor_trunking_cabling' input_id='floorTrunkingCablingInput' value=spec.floor_trunking_cabling default='Bidder to plan and install all necessary floor and wall trunking, conduits, and cabling. This is to ensure efficient, safe and seamless connectivity between the imaging modality in the exam room to the monitors, AV equipment, dedicated control room and technical room.' priority=spec.field_priorities.floor_trunking_cabling widget='textarea' rows=2 %}
+          {% include 'partials/toggle_field.html' with toggle_id='backfillingScreedinToggle' toggle_name='has_backfilling_screeding' block_id='backfillingScreedinBlock' title='Backfilling and Floor Screeding' checked=spec.has_backfilling_screeding label='Backfilling and Floor Screeding' name='backfilling_screeding' input_id='backfillingScreedinInput' value=spec.backfilling_screeding default='Upon completion of floor trunking and cabling works, bidder to complete necessary backfilling and floor screeding works in compliance with the architectural standard sets by the client.' priority=spec.field_priorities.backfilling_screeding widget='textarea' rows=2 %}
+        </div>
+      </div>
+    </div>
+
+    {% include 'partials/toggle_field.html' with toggle_id='preInstallationInspectionToggle' toggle_name='has_pre_installation_inspection' block_id='preInstallationInspectionBlock' title='Pre-Installation Completion Inspection' checked=spec.has_pre_installation_inspection label='Pre-Installation Completion Inspection' name='pre_installation_inspection' input_id='preInstallationInspectionInput' value=spec.pre_installation_inspection default='Bidder to conduct inspection of pre-installation works completed with the Hospital and relevant consultants. A pre-installation works completion report shall be provided, indicating the final location is ready for equipment delivery and installation.' priority=spec.field_priorities.pre_installation_inspection widget='textarea' rows=2 %}
+
+    <h3 class="subsection-title">Delivery Commencement</h3>
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Delivery Arrangement' name='delivery_commencement_arrangement' value=spec.delivery_commencement_arrangement default='Arrangement for equipment delivery shall only commenced upon site readiness confirmation by Bidder and the Hospital.' priority=spec.field_priorities.delivery_commencement_arrangement required=True widget='textarea' rows=2 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Delivery Confirmation' name='delivery_commencement_confirmation' value=spec.delivery_commencement_confirmation default='Delivery of equipment to the hospital shall be commenced upon confirmation from the Hospital.' priority=spec.field_priorities.delivery_commencement_confirmation required=True widget='textarea' rows=2 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Delivery Lead Time' name='delivery_lead_time' value=spec.delivery_lead_time default='Bidder to indicate number of days required to deliver equipment to site from the date of Tender Award' priority=spec.field_priorities.delivery_lead_time required=True widget='input' %}
+
+    <h3 class="subsection-title">Installation Costs</h3>
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Bidder Responsibility' name='installation_costs_bidder_responsibility' value=spec.installation_costs_bidder_responsibility default='All costs involved for pre-installation, delivery and installation of equipment at the final locations must be borne by the bidder. The Bidder shall inspect the site and fully acquaint with the nature of the work, local conditions and facilities available including water, drainage, ventilation and air conditioning, where the equipment is to be installed before tender submission.' priority=spec.field_priorities.installation_costs_bidder_responsibility required=True widget='textarea' rows=3 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Site Inspection Requirements' name='installation_costs_site_inspection' value=spec.installation_costs_site_inspection default='Bidder shall also utilise other methods necessary to fully ascertain other matters, site accessibility to equipment, condition or constructions that may affect the preparation of the tender (e.g. installation completion, works subject to inspection by Infection Control Unit, AHU Engineers and Fire Safety Officer etc.).' priority=spec.field_priorities.installation_costs_site_inspection required=True widget='textarea' rows=3 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='No Extra Claims' name='installation_costs_no_extra_claims' value=spec.installation_costs_no_extra_claims default='No claim for extra payment will be entertained by the hospital. The Bidder shall be liable for the full execution of all works necessary to complete the installation.' priority=spec.field_priorities.installation_costs_no_extra_claims required=True widget='textarea' rows=2 %}
+
+    <h3 class="subsection-title">Acceptance, Testing &amp; Commissioning (T&amp;C)</h3>
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Performance Testing' name='acceptance_testing_performance' value=spec.acceptance_testing_performance default='After equipment delivery, Bidder must perform comprehensive acceptance, testing & commissioning (e.g: performance test, electrical safety test, pressure test, etc). During testing, the Bidder shall be represented by a competent staff suitably equipped with all necessary (calibrated) test equipment and tools, and procedural checklist.' priority=spec.field_priorities.acceptance_testing_performance required=True widget='textarea' rows=3 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Test Procedures and Reports' name='acceptance_testing_procedures' value=spec.acceptance_testing_procedures default="Bidder shall inspect and test all medical equipment supplied to hospital in accordance to the manufacturer's recommended procedures. Verified printed test reports shall be submitted for each unit of equipment by serial number." priority=spec.field_priorities.acceptance_testing_procedures required=True widget='textarea' rows=2 %}
+
+    <h3 class="subsection-title">Warranty Duration</h3>
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Warranty Coverage' name='warranty_duration_coverage' value=spec.warranty_duration_coverage default='24 months, commencing from the hospital operation date. Warranty shall cover preventative maintenance, unlimited breakdown service calls, calibration, spare parts, consumables, and software updates at no additional costs.' priority=spec.field_priorities.warranty_duration_coverage required=True widget='textarea' rows=2 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Preventive Maintenance' name='warranty_preventive_maintenance' value=spec.warranty_preventive_maintenance default="Preventive Maintenance of the unit shall be in accordance with the manufacturer's recommended procedures and intervals." priority=spec.field_priorities.warranty_preventive_maintenance required=True widget='textarea' rows=2 %}
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='Model Updates' name='warranty_model_updates' value=spec.warranty_model_updates default='Bidder to inform of newer improved model or software or database update which is introduced during the warranty & contract period.' priority=spec.field_priorities.warranty_model_updates required=True widget='textarea' rows=2 %}
+
+    <h3 class="subsection-title">After Sales Support</h3>
+
+    {% include 'partials/priority_field.html' with wrapper_class='f-field' label='After Sales Support' name='after_sales_support' value=spec.after_sales_support default='Locally based technical and applications support personnel shall be available' priority=spec.field_priorities.after_sales_support required=True widget='input' %}
+
+    <div class="f-field mt-5">
+      <label class="f-label" for="delivery_installation_remarks">Delivery &amp; Installation Remarks</label>
+      <textarea name="delivery_installation_remarks" id="delivery_installation_remarks" class="f-textarea" rows="3"
+                placeholder="Optional remarks">{% if spec %}{{ spec.delivery_installation_remarks }}{% endif %}</textarea>
     </div>
   </section>
 
@@ -345,6 +635,7 @@
   {% endif %}
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 <script src="{% static 'js/spec_form.js' %}"></script>
 <script src="{% static 'js/comparison_panel.js' %}"></script>
 {% endblock %}

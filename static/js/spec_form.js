@@ -30,7 +30,7 @@ document.getElementById('backToListBtn').addEventListener('click', (e) => {
 document.getElementById('leaveWithoutSaving').addEventListener('click', () => {
   formChanged = false;
   window.closeModal('unsavedChangesModal');
-
+  
   if (pendingNavigation) {
     window.location.href = pendingNavigation;
   }
@@ -38,10 +38,10 @@ document.getElementById('leaveWithoutSaving').addEventListener('click', () => {
 
 document.getElementById('saveAndLeave').addEventListener('click', () => {
   console.log('User confirmed: Save & Leave');
-
+  
   window.closeModal('unsavedChangesModal');
-
-  // ALWAYS serialize all fields when saving via modal
+  
+  //  ALWAYS serialize all fields when saving via modal
   const allDynamicData = serializeAllDynamicFields();
   
   // Populate hidden fields with serialized data
@@ -52,7 +52,7 @@ document.getElementById('saveAndLeave').addEventListener('click', () => {
   addHiddenInput('startup_consumables', allDynamicData.startupFields);
   addHiddenInput('comparison_table_data', allDynamicData.comparisonData);
   addHiddenInput('medical_gases', allDynamicData.medicalGasesFields);
-
+  
   // Mark as draft
   addHiddenInput('is_draft', 'true');
   
@@ -114,6 +114,7 @@ function createCustomField(data = null) {
   
   const fieldHtml = `
     <div class="custom-field-item" id="${fieldId}">
+      <span class="drag-handle" title="Drag to reorder"></span>
       <div class="field-row">
         <div>
           <label class="f-label">Field Name</label>
@@ -126,9 +127,9 @@ function createCustomField(data = null) {
         <div>
           <label class="f-label">Priority</label>
           <select class="f-select priority-selector custom-field-priority">
-            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
-            <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-            <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+              <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
+              <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+              <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
           </select>
         </div>
       </div>
@@ -140,26 +141,23 @@ function createCustomField(data = null) {
   
   customFieldsContainer.insertAdjacentHTML('beforeend', fieldHtml);
   
-  // Apply priority color coding to the newly added field
+  // Apply priority color coding
   const newField = document.getElementById(fieldId);
   const prioritySelect = newField.querySelector('.custom-field-priority');
   const valueInput = newField.querySelector('.custom-field-value');
   
-  // Add data-field-name for color coding
   valueInput.setAttribute('data-field-name', `custom_field_${customFieldCounter}`);
   valueInput.classList.add('priority-field');
   
-  // Apply initial color
   applyPriorityColor(prioritySelect, valueInput);
   
-  // Add change listener
   prioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, valueInput);
   });
   
   if (!isInitialLoad) {
-  formChanged = true;
-}
+    formChanged = true;
+  }
 }
 
 function removeCustomField(fieldId) {
@@ -201,6 +199,7 @@ function createClinicalField(data = null) {
   fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
+    <span class="drag-handle" title="Drag to reorder"></span>
     <div class="field-row">
       <div>
         <label class="f-label">Application/Procedure Name <span class="f-req">*</span></label>
@@ -213,9 +212,9 @@ function createClinicalField(data = null) {
       <div>
         <label class="f-label">Priority</label>
         <select class="f-select priority-selector clinical-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
+            <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+            <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
@@ -274,6 +273,7 @@ function createAccessoriesField(data = null) {
   fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
+    <span class="drag-handle" title="Drag to reorder"></span>
     <div class="field-row">
       <div>
         <label class="f-label">Clinical Application <span class="f-req">*</span></label>
@@ -286,9 +286,9 @@ function createAccessoriesField(data = null) {
       <div>
         <label class="f-label">Priority</label>
         <select class="f-select priority-selector accessories-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
+            <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+            <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
@@ -313,8 +313,8 @@ function createAccessoriesField(data = null) {
   });
   
   if (!isInitialLoad) {
-  formChanged = true;
-}
+    formChanged = true;
+  }
 }
 
 function removeAccessoriesField(fieldId) {
@@ -345,6 +345,7 @@ function createStartupField(data = null) {
   fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
+    <span class="drag-handle" title="Drag to reorder"></span>
     <div class="field-row">
       <div>
         <label class="f-label">Consumable Name <span class="f-req">*</span></label>
@@ -357,9 +358,9 @@ function createStartupField(data = null) {
       <div>
         <label class="f-label">Priority</label>
         <select class="f-select priority-selector startup-field-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
+            <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+            <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
@@ -384,8 +385,8 @@ function createStartupField(data = null) {
   });
   
   if (!isInitialLoad) {
-  formChanged = true;
-}
+    formChanged = true;
+  }
 }
 
 function removeStartupField(fieldId) {
@@ -419,25 +420,18 @@ function addMainComponent() {
   componentDiv.id = compId;
   componentDiv.innerHTML = `
     <div class="component-header">
-      <span class="component-title">Main Component ${componentIdCounter}</span>
+      <div class="component-header__title">
+        <span class="drag-handle" title="Drag to reorder"></span>
+        <span class="component-title">Main Component ${componentIdCounter}</span>
+      </div>
       <button type="button" class="btn btn--sm btn--danger" onclick="removeComponent('${compId}')">
         Remove Component
       </button>
     </div>
 
-    <div class="field-row field-row--split mb-4">
-      <div>
-        <label class="f-label">Component Name</label>
-        <input type="text" class="f-input component-name priority-field" data-field-name="comp_name_${compId}" required>
-      </div>
-      <div>
-        <label class="f-label">Priority</label>
-        <select class="f-select priority-selector component-priority">
-          <option value="not_specified" selected>Not specified</option>
-          <option value="preferred">Preferred</option>
-          <option value="required">Required</option>
-        </select>
-      </div>
+    <div class="f-field">
+      <label class="f-label">Component Name</label>
+      <input type="text" class="f-input component-name" data-field-name="comp_name_${compId}" required>
     </div>
 
     <div class="field-row field-row--split mb-4">
@@ -464,18 +458,24 @@ function addMainComponent() {
   
   container.appendChild(componentDiv);
   
-  // Apply priority color coding
-  const nameInput = componentDiv.querySelector('.component-name');
+  // Initialize Sortable for this component's subcomponents container
+  const subcompContainer = componentDiv.querySelector('.subcomponents-container');
+  new Sortable(subcompContainer, {
+    animation: 150,
+    handle: '.subcomponent-drag-handle',
+    ghostClass: 'sortable-ghost',
+    group: 'subcomponents',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Subcomponent moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+  
+  // Apply priority color coding ONLY to requirements field
   const descTextarea = componentDiv.querySelector('.component-description');
-  const namePrioritySelect = componentDiv.querySelector('.component-priority');
   const descPrioritySelect = componentDiv.querySelector('.component-desc-priority');
   
-  applyPriorityColor(namePrioritySelect, nameInput);
   applyPriorityColor(descPrioritySelect, descTextarea);
-  
-  namePrioritySelect.addEventListener('change', function() {
-    applyPriorityColor(this, nameInput);
-  });
   
   descPrioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, descTextarea);
@@ -491,25 +491,18 @@ function addSubcomponent(parentId) {
   subcompDiv.id = subcompId;
   subcompDiv.innerHTML = `
     <div class="subcomponent-header">
-      <span class="subcomponent-title">Subcomponent</span>
+      <div class="component-header__title">
+        <span class="drag-handle subcomponent-drag-handle" title="Drag to reorder"></span>
+        <span class="subcomponent-title">Subcomponent</span>
+      </div>
       <button type="button" class="btn btn--sm btn--danger" onclick="removeComponent('${subcompId}')">
         Remove
       </button>
     </div>
 
-    <div class="field-row field-row--split mb-4">
-      <div>
-        <label class="f-label">Subcomponent Name</label>
-        <input type="text" class="f-input subcomponent-name priority-field" data-field-name="subcomp_name_${subcompId}" required>
-      </div>
-      <div>
-        <label class="f-label">Priority</label>
-        <select class="f-select priority-selector subcomponent-priority">
-          <option value="not_specified" selected>Not specified</option>
-          <option value="preferred">Preferred</option>
-          <option value="required">Required</option>
-        </select>
-      </div>
+    <div class="f-field">
+      <label class="f-label">Subcomponent Name</label>
+      <input type="text" class="f-input subcomponent-name" data-field-name="subcomp_name_${subcompId}" required>
     </div>
 
     <div class="field-row field-row--split mb-4">
@@ -536,18 +529,24 @@ function addSubcomponent(parentId) {
   
   container.appendChild(subcompDiv);
   
-  // Apply priority color coding
-  const nameInput = subcompDiv.querySelector('.subcomponent-name');
+  // Initialize Sortable for this subcomponent's sub-subcomponents container
+  const subsubcompContainer = subcompDiv.querySelector('.sub-subcomponents-container');
+  new Sortable(subsubcompContainer, {
+    animation: 150,
+    handle: '.subsubcomponent-drag-handle',
+    ghostClass: 'sortable-ghost',
+    group: 'subsubcomponents',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Sub-subcomponent moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+  
+  // Apply priority color coding ONLY to requirements field
   const descTextarea = subcompDiv.querySelector('.subcomponent-description');
-  const namePrioritySelect = subcompDiv.querySelector('.subcomponent-priority');
   const descPrioritySelect = subcompDiv.querySelector('.subcomponent-desc-priority');
   
-  applyPriorityColor(namePrioritySelect, nameInput);
   applyPriorityColor(descPrioritySelect, descTextarea);
-  
-  namePrioritySelect.addEventListener('change', function() {
-    applyPriorityColor(this, nameInput);
-  });
   
   descPrioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, descTextarea);
@@ -563,25 +562,18 @@ function addSubSubcomponent(parentId) {
   subsubcompDiv.id = subsubcompId;
   subsubcompDiv.innerHTML = `
     <div class="sub-subcomponent-header">
-      <span class="sub-subcomponent-title">Sub-subcomponent</span>
+      <div class="component-header__title">
+        <span class="drag-handle subsubcomponent-drag-handle" title="Drag to reorder"></span>
+        <span class="sub-subcomponent-title">Sub-subcomponent</span>
+      </div>
       <button type="button" class="btn btn--sm btn--danger" onclick="removeComponent('${subsubcompId}')">
         Remove
       </button>
     </div>
 
-    <div class="field-row field-row--split mb-3">
-      <div>
-        <label class="f-label">Sub-subcomponent Name</label>
-        <input type="text" class="f-input sub-subcomponent-name priority-field" data-field-name="subsubcomp_name_${subsubcompId}" required>
-      </div>
-      <div>
-        <label class="f-label">Priority</label>
-        <select class="f-select priority-selector sub-subcomponent-priority">
-          <option value="not_specified" selected>Not specified</option>
-          <option value="preferred">Preferred</option>
-          <option value="required">Required</option>
-        </select>
-      </div>
+    <div class="f-field">
+      <label class="f-label">Sub-subcomponent Name</label>
+      <input type="text" class="f-input sub-subcomponent-name" data-field-name="subsubcomp_name_${subsubcompId}" required>
     </div>
 
     <div class="field-row field-row--split mb-3">
@@ -602,18 +594,11 @@ function addSubSubcomponent(parentId) {
   
   container.appendChild(subsubcompDiv);
   
-  // Apply priority color coding
-  const nameInput = subsubcompDiv.querySelector('.sub-subcomponent-name');
+  // Apply priority color coding ONLY to requirements field
   const descTextarea = subsubcompDiv.querySelector('.sub-subcomponent-description');
-  const namePrioritySelect = subsubcompDiv.querySelector('.sub-subcomponent-priority');
   const descPrioritySelect = subsubcompDiv.querySelector('.sub-subcomponent-desc-priority');
   
-  applyPriorityColor(namePrioritySelect, nameInput);
   applyPriorityColor(descPrioritySelect, descTextarea);
-  
-  namePrioritySelect.addEventListener('change', function() {
-    applyPriorityColor(this, nameInput);
-  });
   
   descPrioritySelect.addEventListener('change', function() {
     applyPriorityColor(this, descTextarea);
@@ -636,7 +621,6 @@ function serializeComponents() {
     const component = {
       name: compBlock.querySelector('.component-name').value,
       description: compBlock.querySelector('.component-description').value,
-      namePriority: compBlock.querySelector('.component-priority')?.value || 'not_specified',
       descriptionPriority: compBlock.querySelector('.component-desc-priority')?.value || 'not_specified',
       subcomponents: []
     };
@@ -645,7 +629,6 @@ function serializeComponents() {
       const subcomponent = {
         name: subcompBlock.querySelector('.subcomponent-name').value,
         description: subcompBlock.querySelector('.subcomponent-description').value,
-        namePriority: subcompBlock.querySelector('.subcomponent-priority')?.value || 'not_specified',
         descriptionPriority: subcompBlock.querySelector('.subcomponent-desc-priority')?.value || 'not_specified',
         subsubcomponents: []
       };
@@ -654,7 +637,6 @@ function serializeComponents() {
         const subsubcomponent = {
           name: subsubcompBlock.querySelector('.sub-subcomponent-name').value,
           description: subsubcompBlock.querySelector('.sub-subcomponent-description').value,
-          namePriority: subsubcompBlock.querySelector('.sub-subcomponent-priority')?.value || 'not_specified',
           descriptionPriority: subsubcompBlock.querySelector('.sub-subcomponent-desc-priority')?.value || 'not_specified'
         };
         subcomponent.subsubcomponents.push(subsubcomponent);
@@ -676,12 +658,7 @@ function loadExistingComponents(componentsData) {
     compBlock.querySelector('.component-name').value = comp.name;
     compBlock.querySelector('.component-description').value = comp.description;
     
-    // Restore main component priorities
-    if (comp.namePriority) {
-      const namePrioritySelect = compBlock.querySelector('.component-priority');
-      namePrioritySelect.value = comp.namePriority;
-      applyPriorityColor(namePrioritySelect, compBlock.querySelector('.component-name'));
-    }
+    // Restore ONLY description priority (no name priority)
     if (comp.descriptionPriority) {
       const descPrioritySelect = compBlock.querySelector('.component-desc-priority');
       descPrioritySelect.value = comp.descriptionPriority;
@@ -696,12 +673,7 @@ function loadExistingComponents(componentsData) {
         subcompBlock.querySelector('.subcomponent-name').value = subcomp.name;
         subcompBlock.querySelector('.subcomponent-description').value = subcomp.description;
         
-        // Restore subcomponent priorities
-        if (subcomp.namePriority) {
-          const namePrioritySelect = subcompBlock.querySelector('.subcomponent-priority');
-          namePrioritySelect.value = subcomp.namePriority;
-          applyPriorityColor(namePrioritySelect, subcompBlock.querySelector('.subcomponent-name'));
-        }
+        // Restore ONLY description priority
         if (subcomp.descriptionPriority) {
           const descPrioritySelect = subcompBlock.querySelector('.subcomponent-desc-priority');
           descPrioritySelect.value = subcomp.descriptionPriority;
@@ -716,12 +688,7 @@ function loadExistingComponents(componentsData) {
             subsubcompBlock.querySelector('.sub-subcomponent-name').value = subsubcomp.name;
             subsubcompBlock.querySelector('.sub-subcomponent-description').value = subsubcomp.description;
             
-            // Restore sub-subcomponent priorities
-            if (subsubcomp.namePriority) {
-              const namePrioritySelect = subsubcompBlock.querySelector('.sub-subcomponent-priority');
-              namePrioritySelect.value = subsubcomp.namePriority;
-              applyPriorityColor(namePrioritySelect, subsubcompBlock.querySelector('.sub-subcomponent-name'));
-            }
+            // Restore ONLY description priority
             if (subsubcomp.descriptionPriority) {
               const descPrioritySelect = subsubcompBlock.querySelector('.sub-subcomponent-desc-priority');
               descPrioritySelect.value = subsubcomp.descriptionPriority;
@@ -1373,6 +1340,7 @@ function createMedicalGasField(data = null) {
   fieldDiv.className = 'custom-field-item';
   fieldDiv.id = fieldId;
   fieldDiv.innerHTML = `
+    <span class="drag-handle" title="Drag to reorder"></span>
     <div class="field-row">
       <div>
         <label class="f-label">Gas Type <span class="f-req">*</span></label>
@@ -1385,9 +1353,9 @@ function createMedicalGasField(data = null) {
       <div>
         <label class="f-label">Priority</label>
         <select class="f-select priority-selector medical-gas-priority">
-          <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
-          <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
-          <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
+            <option value="not_specified" ${!data?.priority || data?.priority === 'not_specified' ? 'selected' : ''}>Not specified</option>
+            <option value="preferred" ${data?.priority === 'preferred' ? 'selected' : ''}>Preferred</option>
+            <option value="required" ${data?.priority === 'required' ? 'selected' : ''}>Required</option>
         </select>
       </div>
     </div>
@@ -1460,6 +1428,570 @@ setTimeout(function() {
       console.log('Auto-expanding Medical Gases section (fields detected)');
       gasToggle.checked = true;
       gasBlock.style.display = 'block';
+    }
+  }
+}, 300);
+
+// ========================================
+// DRAG AND DROP FUNCTIONALITY
+// ========================================
+
+// Initialize Sortable for Custom Fields
+if (customFieldsContainer) {
+  new Sortable(customFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    chosenClass: 'sortable-chosen',
+    dragClass: 'sortable-drag',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Custom field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Clinical Fields
+if (clinicalFieldsContainer) {
+  new Sortable(clinicalFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Clinical field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Accessories Fields
+if (accessoriesFieldsContainer) {
+  new Sortable(accessoriesFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Accessory field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Startup Consumables
+if (startupFieldsContainer) {
+  new Sortable(startupFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Startup consumable moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Medical Gases
+if (medicalGasesFieldsContainer) {
+  new Sortable(medicalGasesFieldsContainer, {
+    animation: 150,
+    handle: '.drag-handle',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Medical gas field moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// Initialize Sortable for Components (Main Components only)
+const componentsContainer = document.getElementById('componentsContainer');
+if (componentsContainer) {
+  new Sortable(componentsContainer, {
+    animation: 150,
+    handle: '.component-header',
+    ghostClass: 'sortable-ghost',
+    onEnd: function(evt) {
+      formChanged = true;
+      console.log(`Component moved from ${evt.oldIndex} to ${evt.newIndex}`);
+    }
+  });
+}
+
+// ========================================
+// ROOM REQUIREMENTS SECTION
+// ========================================
+
+const roomRequirementsToggle = document.getElementById('roomRequirementsToggle');
+const roomRequirementsBlock = document.getElementById('roomRequirementsBlock');
+
+if (roomRequirementsToggle && roomRequirementsBlock) {
+  roomRequirementsToggle.addEventListener('change', function() {
+    if (this.checked) {
+      roomRequirementsBlock.style.display = 'block';
+    } else {
+      roomRequirementsBlock.style.display = 'none';
+    }
+  });
+}
+
+// Room Requirements sub-toggles
+const roomToggles = [
+  { toggle: 'shopDrawingToggle', block: 'shopDrawingBlock', input: 'shopDrawingInput', defaultText: 'Bidder to provide Shop Drawing in AutoCAD and PDF format for the proposed model. Shop Drawing must be in accordance with finalised room drawing attached to the Tender Document. Shop Drawing must clearly indicate installation and room requirement to support successful installation of the equipment in its final location.' },
+  { toggle: 'peCertificationToggle', block: 'peCertificationBlock', input: 'peCertificationInput', defaultText: 'To ensure PE Certification is obtained for floor/ceiling loading. Structural drawing for existing beam layout is attached for information' },
+  { toggle: 'unistructToggle', block: 'unistructBlock', input: 'unistructInput', defaultText: 'In the event the distance/height from the false ceiling to the concrete beam is more than 1.5m, the Bidder is required to provide additional bracket or unistruct installation at no extra costs to EGH.' },
+  { toggle: 'builderWorkToggle', block: 'builderWorkBlock', input: 'builderWorkInput', defaultText: 'To confirm compliance with radiation protection standards' },
+  { toggle: 'ceilingHeightToggle', block: 'ceilingHeightBlock', input: 'ceilingHeightInput', defaultText: 'Bidder to specify' },
+  { toggle: 'warningLightToggle', block: 'warningLightBlock', input: 'warningLightInput', defaultText: 'White warning light with red diffuser' },
+  { toggle: 'avSystemToggle', block: 'avSystemBlock', input: 'avSystemInput', defaultText: 'Bidder to provide 2-ways system. To be integrated with Control Console. Bidder to indicate unit price and include the accessory in the proposed base price.' }
+];
+
+roomToggles.forEach(({ toggle, block, input, defaultText }) => {
+  const toggleEl = document.getElementById(toggle);
+  const blockEl = document.getElementById(block);
+  const inputEl = document.getElementById(input);
+
+  if (toggleEl && blockEl && inputEl) {
+    toggleEl.addEventListener('change', function() {
+      if (this.checked) {
+        blockEl.style.display = 'block';
+        inputEl.required = false;
+        
+        if (!inputEl.value || inputEl.value.trim() === '') {
+          inputEl.value = defaultText;
+        }
+      } else {
+        blockEl.style.display = 'none';
+        inputEl.required = false;
+      }
+    });
+  }
+});
+
+// Sub-component toggles for Warning Light
+const warningLightSubToggles = [
+  { toggle: 'warningLightDimensionsToggle', block: 'warningLightDimensionsBlock', input: 'warningLightDimensionsInput', defaultText: '45 × 45 × 76.4 mm' },
+  { toggle: 'lightingLevelToggle', block: 'lightingLevelBlock' },
+  { toggle: 'lightInstallationToggle', block: 'lightInstallationBlock' }
+];
+
+warningLightSubToggles.forEach(({ toggle, block, input, defaultText }) => {
+  const toggleEl = document.getElementById(toggle);
+  const blockEl = document.getElementById(block);
+
+  if (toggleEl && blockEl) {
+    toggleEl.addEventListener('change', function() {
+      if (this.checked) {
+        blockEl.style.display = 'block';
+        
+        if (input && defaultText) {
+          const inputEl = document.getElementById(input);
+          if (inputEl && (!inputEl.value || inputEl.value.trim() === '')) {
+            inputEl.value = defaultText;
+          }
+        }
+      } else {
+        blockEl.style.display = 'none';
+      }
+    });
+  }
+});
+
+// ========================================
+// AUTO-EXPAND ROOM REQUIREMENTS ON EDIT
+// ========================================
+
+setTimeout(function() {
+  console.log('Checking Room Requirements section...');
+  
+  // Check if any room requirement sub-toggles are checked
+  const hasAnyRoomFields = 
+    document.getElementById('shopDrawingToggle')?.checked ||
+    document.getElementById('peCertificationToggle')?.checked ||
+    document.getElementById('unistructToggle')?.checked ||
+    document.getElementById('builderWorkToggle')?.checked ||
+    document.getElementById('ceilingHeightToggle')?.checked ||
+    document.getElementById('warningLightToggle')?.checked ||
+    document.getElementById('avSystemToggle')?.checked;
+
+  console.log('hasAnyRoomFields:', hasAnyRoomFields);
+
+  // If any room fields are enabled, automatically expand the section
+  if (hasAnyRoomFields) {
+    const roomToggle = document.getElementById('roomRequirementsToggle');
+    const roomBlock = document.getElementById('roomRequirementsBlock');
+    
+    if (roomToggle && roomBlock) {
+      console.log('Auto-expanding Room Requirements section (sub-fields detected)');
+      roomToggle.checked = true;
+      roomBlock.style.display = 'block';
+      
+      // Show any checked sub-blocks
+      if (document.getElementById('shopDrawingToggle')?.checked) {
+        document.getElementById('shopDrawingBlock').style.display = 'block';
+      }
+      if (document.getElementById('peCertificationToggle')?.checked) {
+        document.getElementById('peCertificationBlock').style.display = 'block';
+      }
+      if (document.getElementById('unistructToggle')?.checked) {
+        document.getElementById('unistructBlock').style.display = 'block';
+      }
+      if (document.getElementById('builderWorkToggle')?.checked) {
+        document.getElementById('builderWorkBlock').style.display = 'block';
+      }
+      if (document.getElementById('ceilingHeightToggle')?.checked) {
+        document.getElementById('ceilingHeightBlock').style.display = 'block';
+      }
+      if (document.getElementById('warningLightToggle')?.checked) {
+        document.getElementById('warningLightBlock').style.display = 'block';
+        
+        // Also expand warning light sub-components if checked
+        if (document.getElementById('warningLightDimensionsToggle')?.checked) {
+          document.getElementById('warningLightDimensionsBlock').style.display = 'block';
+        }
+        if (document.getElementById('lightingLevelToggle')?.checked) {
+          document.getElementById('lightingLevelBlock').style.display = 'block';
+        }
+        if (document.getElementById('lightInstallationToggle')?.checked) {
+          document.getElementById('lightInstallationBlock').style.display = 'block';
+        }
+      }
+      if (document.getElementById('avSystemToggle')?.checked) {
+        document.getElementById('avSystemBlock').style.display = 'block';
+      }
+    }
+  }
+}, 300);
+
+// ========================================
+// MEDICAL EQUIPMENT ELECTRICAL REQUIREMENTS SECTION
+// ========================================
+
+// Electrical Requirement Toggle (NEW)
+const electricalRequirementToggle = document.getElementById('electricalRequirementToggle');
+const electricalRequirementBlock = document.getElementById('electricalRequirementBlock');
+if (electricalRequirementToggle && electricalRequirementBlock) {
+  electricalRequirementToggle.addEventListener('change', function() {
+    electricalRequirementBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Power Plug Toggle
+const powerPlugToggle = document.getElementById('powerPlugToggle');
+const powerPlugBlock = document.getElementById('powerPlugBlock');
+if (powerPlugToggle && powerPlugBlock) {
+  powerPlugToggle.addEventListener('change', function() {
+    powerPlugBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Power Cord Toggle
+const powerCordToggle = document.getElementById('powerCordToggle');
+const powerCordBlock = document.getElementById('powerCordBlock');
+if (powerCordToggle && powerCordBlock) {
+  powerCordToggle.addEventListener('change', function() {
+    powerCordBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Fuse Holder Toggle
+const fuseHolderToggle = document.getElementById('fuseHolderToggle');
+const fuseHolderBlock = document.getElementById('fuseHolderBlock');
+if (fuseHolderToggle && fuseHolderBlock) {
+  fuseHolderToggle.addEventListener('change', function() {
+    fuseHolderBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Transient Protection Toggle
+const transientProtectionToggle = document.getElementById('transientProtectionToggle');
+const transientProtectionBlock = document.getElementById('transientProtectionBlock');
+if (transientProtectionToggle && transientProtectionBlock) {
+  transientProtectionToggle.addEventListener('change', function() {
+    transientProtectionBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Circuit Breaker Toggle
+const circuitBreakerToggle = document.getElementById('circuitBreakerToggle');
+const circuitBreakerBlock = document.getElementById('circuitBreakerBlock');
+if (circuitBreakerToggle && circuitBreakerBlock) {
+  circuitBreakerToggle.addEventListener('change', function() {
+    circuitBreakerBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Distribution Box Toggle
+const distributionBoxToggle = document.getElementById('distributionBoxToggle');
+const distributionBoxBlock = document.getElementById('distributionBoxBlock');
+if (distributionBoxToggle && distributionBoxBlock) {
+  distributionBoxToggle.addEventListener('change', function() {
+    distributionBoxBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Internal Battery Toggle (with sub-components)
+const internalBatteryToggle = document.getElementById('internalBatteryToggle');
+const internalBatteryBlock = document.getElementById('internalBatteryBlock');
+if (internalBatteryToggle && internalBatteryBlock) {
+  internalBatteryToggle.addEventListener('change', function() {
+    internalBatteryBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Internal Battery Sub-components
+['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+  const toggle = document.getElementById(`internalBattery${subcomp}Toggle`);
+  const block = document.getElementById(`internalBattery${subcomp}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// External Battery Toggle (with sub-components)
+const externalBatteryToggle = document.getElementById('externalBatteryToggle');
+const externalBatteryBlock = document.getElementById('externalBatteryBlock');
+if (externalBatteryToggle && externalBatteryBlock) {
+  externalBatteryToggle.addEventListener('change', function() {
+    externalBatteryBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// External Battery Sub-components
+['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+  const toggle = document.getElementById(`externalBattery${subcomp}Toggle`);
+  const block = document.getElementById(`externalBattery${subcomp}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// UPS System Toggle (with sub-components)
+const upsSystemToggle = document.getElementById('upsSystemToggle');
+const upsSystemBlock = document.getElementById('upsSystemBlock');
+if (upsSystemToggle && upsSystemBlock) {
+  upsSystemToggle.addEventListener('change', function() {
+    upsSystemBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// UPS Sub-components
+['Coverage', 'PowerRating', 'Iec62040'].forEach(subcomp => {
+  const toggle = document.getElementById(`ups${subcomp}Toggle`);
+  const block = document.getElementById(`ups${subcomp}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// Compliance Certificate Toggles
+['iec61010', 'isoNsf', 'iec61326', 'iec60601', 'iec60529'].forEach(cert => {
+  const toggle = document.getElementById(`${cert}Toggle`);
+  const block = document.getElementById(`${cert}Block`);
+  if (toggle && block) {
+    toggle.addEventListener('change', function() {
+      block.style.display = this.checked ? 'block' : 'none';
+    });
+  }
+});
+
+// ========================================
+// AUTO-EXPAND ELECTRICAL REQUIREMENTS ON EDIT
+// ========================================
+
+setTimeout(function() {
+  console.log('Checking Electrical Requirements toggles...');
+  
+  // Check if any electrical requirement fields are enabled
+  const hasAnyElectricalFields = 
+    document.getElementById('powerPlugToggle')?.checked ||
+    document.getElementById('powerCordToggle')?.checked ||
+    document.getElementById('fuseHolderToggle')?.checked ||
+    document.getElementById('transientProtectionToggle')?.checked ||
+    document.getElementById('circuitBreakerToggle')?.checked ||
+    document.getElementById('distributionBoxToggle')?.checked ||
+    document.getElementById('internalBatteryToggle')?.checked ||
+    document.getElementById('externalBatteryToggle')?.checked ||
+    document.getElementById('upsSystemToggle')?.checked ||
+    document.getElementById('iec61010Toggle')?.checked ||
+    document.getElementById('isoNsfToggle')?.checked ||
+    document.getElementById('iec61326Toggle')?.checked ||
+    document.getElementById('iec60601Toggle')?.checked ||
+    document.getElementById('iec60529Toggle')?.checked;
+
+  console.log('hasAnyElectricalFields:', hasAnyElectricalFields);
+
+  if (hasAnyElectricalFields) {
+    console.log('Auto-expanding Electrical Requirements section (sub-fields detected)');
+    
+    // Show all checked blocks
+    if (document.getElementById('powerPlugToggle')?.checked) {
+      document.getElementById('powerPlugBlock').style.display = 'block';
+    }
+    if (document.getElementById('powerCordToggle')?.checked) {
+      document.getElementById('powerCordBlock').style.display = 'block';
+    }
+    if (document.getElementById('fuseHolderToggle')?.checked) {
+      document.getElementById('fuseHolderBlock').style.display = 'block';
+    }
+    if (document.getElementById('transientProtectionToggle')?.checked) {
+      document.getElementById('transientProtectionBlock').style.display = 'block';
+    }
+    if (document.getElementById('circuitBreakerToggle')?.checked) {
+      document.getElementById('circuitBreakerBlock').style.display = 'block';
+    }
+    if (document.getElementById('distributionBoxToggle')?.checked) {
+      document.getElementById('distributionBoxBlock').style.display = 'block';
+    }
+    
+    // Internal Battery
+    if (document.getElementById('internalBatteryToggle')?.checked) {
+      document.getElementById('internalBatteryBlock').style.display = 'block';
+      ['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+        const toggle = document.getElementById(`internalBattery${subcomp}Toggle`);
+        const block = document.getElementById(`internalBattery${subcomp}Block`);
+        if (toggle?.checked && block) {
+          block.style.display = 'block';
+        }
+      });
+    }
+    
+    // External Battery
+    if (document.getElementById('externalBatteryToggle')?.checked) {
+      document.getElementById('externalBatteryBlock').style.display = 'block';
+      ['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
+        const toggle = document.getElementById(`externalBattery${subcomp}Toggle`);
+        const block = document.getElementById(`externalBattery${subcomp}Block`);
+        if (toggle?.checked && block) {
+          block.style.display = 'block';
+        }
+      });
+    }
+    
+    // UPS System
+    if (document.getElementById('upsSystemToggle')?.checked) {
+      document.getElementById('upsSystemBlock').style.display = 'block';
+      ['Coverage', 'PowerRating', 'Iec62040'].forEach(subcomp => {
+        const toggle = document.getElementById(`ups${subcomp}Toggle`);
+        const block = document.getElementById(`ups${subcomp}Block`);
+        if (toggle?.checked && block) {
+          block.style.display = 'block';
+        }
+      });
+    }
+    
+    // Compliance Certificates
+    ['iec61010', 'isoNsf', 'iec61326', 'iec60601', 'iec60529'].forEach(cert => {
+      const toggle = document.getElementById(`${cert}Toggle`);
+      const block = document.getElementById(`${cert}Block`);
+      if (toggle?.checked && block) {
+        block.style.display = 'block';
+      }
+    });
+  }
+}, 300);
+
+// ========================================
+// DELIVERY, INSTALLATION & ACCEPTANCE SECTION
+// ========================================
+
+// Installation/Site Requirements Toggle
+const installationSiteRequirementsToggle = document.getElementById('installationSiteRequirementsToggle');
+const installationSiteRequirementsBlock = document.getElementById('installationSiteRequirementsBlock');
+if (installationSiteRequirementsToggle && installationSiteRequirementsBlock) {
+  installationSiteRequirementsToggle.addEventListener('change', function() {
+    installationSiteRequirementsBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Site Readiness Inspection Toggle
+const siteReadinessInspectionToggle = document.getElementById('siteReadinessInspectionToggle');
+const siteReadinessInspectionBlock = document.getElementById('siteReadinessInspectionBlock');
+if (siteReadinessInspectionToggle && siteReadinessInspectionBlock) {
+  siteReadinessInspectionToggle.addEventListener('change', function() {
+    siteReadinessInspectionBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Pre-Installation Commencement Toggle (with sub-components)
+const preInstallationCommencementToggle = document.getElementById('preInstallationCommencementToggle');
+const preInstallationCommencementBlock = document.getElementById('preInstallationCommencementBlock');
+if (preInstallationCommencementToggle && preInstallationCommencementBlock) {
+  preInstallationCommencementToggle.addEventListener('change', function() {
+    preInstallationCommencementBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Pre-Installation Sub-components
+const floorTrunkingCablingToggle = document.getElementById('floorTrunkingCablingToggle');
+const floorTrunkingCablingBlock = document.getElementById('floorTrunkingCablingBlock');
+if (floorTrunkingCablingToggle && floorTrunkingCablingBlock) {
+  floorTrunkingCablingToggle.addEventListener('change', function() {
+    floorTrunkingCablingBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+const backfillingScreedinToggle = document.getElementById('backfillingScreedinToggle');
+const backfillingScreedinBlock = document.getElementById('backfillingScreedinBlock');
+if (backfillingScreedinToggle && backfillingScreedinBlock) {
+  backfillingScreedinToggle.addEventListener('change', function() {
+    backfillingScreedinBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// Pre-Installation Completion Inspection Toggle
+const preInstallationInspectionToggle = document.getElementById('preInstallationInspectionToggle');
+const preInstallationInspectionBlock = document.getElementById('preInstallationInspectionBlock');
+if (preInstallationInspectionToggle && preInstallationInspectionBlock) {
+  preInstallationInspectionToggle.addEventListener('change', function() {
+    preInstallationInspectionBlock.style.display = this.checked ? 'block' : 'none';
+  });
+}
+
+// ========================================
+// AUTO-EXPAND DELIVERY & INSTALLATION ON EDIT
+// ========================================
+
+setTimeout(function() {
+  console.log('Checking Delivery & Installation toggles...');
+  
+  // Check if any optional delivery fields are enabled
+  const hasAnyDeliveryFields = 
+    document.getElementById('installationSiteRequirementsToggle')?.checked ||
+    document.getElementById('siteReadinessInspectionToggle')?.checked ||
+    document.getElementById('preInstallationCommencementToggle')?.checked ||
+    document.getElementById('preInstallationInspectionToggle')?.checked;
+
+  console.log('hasAnyDeliveryFields:', hasAnyDeliveryFields);
+
+  if (hasAnyDeliveryFields) {
+    console.log('Auto-expanding Delivery & Installation optional fields');
+    
+    // Show all checked blocks
+    if (document.getElementById('installationSiteRequirementsToggle')?.checked) {
+      document.getElementById('installationSiteRequirementsBlock').style.display = 'block';
+    }
+    if (document.getElementById('siteReadinessInspectionToggle')?.checked) {
+      document.getElementById('siteReadinessInspectionBlock').style.display = 'block';
+    }
+    if (document.getElementById('preInstallationCommencementToggle')?.checked) {
+      document.getElementById('preInstallationCommencementBlock').style.display = 'block';
+      
+      // Also expand sub-components if checked
+      if (document.getElementById('floorTrunkingCablingToggle')?.checked) {
+        document.getElementById('floorTrunkingCablingBlock').style.display = 'block';
+      }
+      if (document.getElementById('backfillingScreedinToggle')?.checked) {
+        document.getElementById('backfillingScreedinBlock').style.display = 'block';
+      }
+    }
+    if (document.getElementById('preInstallationInspectionToggle')?.checked) {
+      document.getElementById('preInstallationInspectionBlock').style.display = 'block';
     }
   }
 }, 300);

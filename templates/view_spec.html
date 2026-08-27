@@ -190,10 +190,125 @@
 </section>
 {% endif %}
 
+<!-- Medical Equipment Electrical Requirements -->
+<section class="detail-section">
+  <h2 class="section-title"><span class="section-title__index">08</span> Medical Equipment Electrical Requirements</h2>
+
+  {% if spec.has_electrical_requirement %}
+  <div class="detail-row">
+    <div class="detail-label">
+      Electrical Requirement
+      {% if spec.field_priorities.electrical_requirement_amp %}<span class="priority-badge {{ spec.field_priorities.electrical_requirement_amp }}">{{ spec.field_priorities.electrical_requirement_amp|priority_display }}</span>{% endif %}
+    </div>
+    <div class="detail-value {% if spec.field_priorities.electrical_requirement_amp %}priority-{{ spec.field_priorities.electrical_requirement_amp }}{% endif %}">
+      {% if spec.electrical_requirement_type == '400V' %}
+      400V &plusmn;10%, 50 &plusmn; 2Hz Three-phase. Three-phase mains electrical supply, in compliance with Singapore electricity standard.
+      {% else %}
+      230V &plusmn;10%, 50 &plusmn; 2Hz Single-phase. Single-phase mains electrical supply, in compliance with local electricity standard.
+      {% endif %}
+      Required amperage: {{ spec.electrical_requirement_amp }}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if spec.has_power_plug %}
+  {% include 'partials/detail_row.html' with label='Power Plug' value=spec.power_plug priority=spec.field_priorities.power_plug %}
+  {% endif %}
+  {% if spec.has_power_cord %}
+  {% include 'partials/detail_row.html' with label='Power Cord' value=spec.power_cord priority=spec.field_priorities.power_cord %}
+  {% endif %}
+  {% include 'partials/detail_row.html' with label='Power Consumption (kW)' value=spec.power_consumption priority=spec.field_priorities.power_consumption %}
+  {% if spec.has_fuse_holder %}
+  {% include 'partials/detail_row.html' with label='Fuse Holder' value=spec.fuse_holder priority=spec.field_priorities.fuse_holder %}
+  {% endif %}
+  {% if spec.has_transient_protection %}
+  {% include 'partials/detail_row.html' with label='Protection from Transient Power Disruptions' value=spec.transient_protection priority=spec.field_priorities.transient_protection %}
+  {% endif %}
+  {% if spec.has_circuit_breaker %}
+  {% include 'partials/detail_row.html' with label='Circuit Breaker' value=spec.circuit_breaker priority=spec.field_priorities.circuit_breaker %}
+  {% endif %}
+  {% if spec.has_distribution_box %}
+  {% include 'partials/detail_row.html' with label='Distribution Box' value=spec.distribution_box priority=spec.field_priorities.distribution_box %}
+  {% endif %}
+
+  {% if spec.has_internal_battery %}
+  <h3 class="subsection-title">Internal Battery</h3>
+  {% include 'partials/detail_row.html' with label='Internal Battery' value=spec.internal_battery priority=spec.field_priorities.internal_battery %}
+  {% if spec.has_internal_battery_type %}
+  {% include 'partials/detail_row.html' with label='Battery Type' value=spec.internal_battery_type priority=spec.field_priorities.internal_battery_type row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_internal_battery_operating_time %}
+  {% include 'partials/detail_row.html' with label='Operating Time (hr)' value=spec.internal_battery_operating_time priority=spec.field_priorities.internal_battery_operating_time row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_internal_battery_recharging_time %}
+  {% include 'partials/detail_row.html' with label='Recharging Time' value=spec.internal_battery_recharging_time priority=spec.field_priorities.internal_battery_recharging_time row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_internal_battery_indicator %}
+  {% include 'partials/detail_row.html' with label='Battery Indicator' value=spec.internal_battery_indicator priority=spec.field_priorities.internal_battery_indicator row_class='ml-6' %}
+  {% endif %}
+  {% endif %}
+
+  {% if spec.has_external_battery %}
+  <h3 class="subsection-title">External Battery</h3>
+  {% include 'partials/detail_row.html' with label='External Battery' value=spec.external_battery priority=spec.field_priorities.external_battery %}
+  {% if spec.has_external_battery_type %}
+  {% include 'partials/detail_row.html' with label='Battery Type' value=spec.external_battery_type priority=spec.field_priorities.external_battery_type row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_external_battery_operating_time %}
+  {% include 'partials/detail_row.html' with label='Operating Time (hr)' value=spec.external_battery_operating_time priority=spec.field_priorities.external_battery_operating_time row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_external_battery_recharging_time %}
+  {% include 'partials/detail_row.html' with label='Recharging Time' value=spec.external_battery_recharging_time priority=spec.field_priorities.external_battery_recharging_time row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_external_battery_indicator %}
+  {% include 'partials/detail_row.html' with label='Battery Indicator' value=spec.external_battery_indicator priority=spec.field_priorities.external_battery_indicator row_class='ml-6' %}
+  {% endif %}
+  {% endif %}
+
+  {% if spec.has_ups_system %}
+  <h3 class="subsection-title">Uninterruptible Power Supply (UPS) System</h3>
+  {% include 'partials/detail_row.html' with label='UPS System' value=spec.ups_system priority=spec.field_priorities.ups_system %}
+  {% if spec.has_ups_coverage %}
+  {% include 'partials/detail_row.html' with label='Coverage' value=spec.ups_coverage priority=spec.field_priorities.ups_coverage row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_ups_power_rating %}
+  {% include 'partials/detail_row.html' with label='Power Rating' value=spec.ups_power_rating priority=spec.field_priorities.ups_power_rating row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_ups_iec_62040 %}
+  {% include 'partials/detail_row.html' with label='IEC 62040 Compliance' value=spec.ups_iec_62040 priority=spec.field_priorities.ups_iec_62040 row_class='ml-6' %}
+  {% endif %}
+  {% endif %}
+
+  <h3 class="subsection-title">Compliance Certifications</h3>
+  {% if spec.has_iec_61010 %}
+  {% include 'partials/detail_row.html' with label='IEC 61010-1 Standard (Safety Requirements for Electrical Equipment)' value=spec.iec_61010 priority=spec.field_priorities.iec_61010 %}
+  {% endif %}
+  {% if spec.has_iso_nsf %}
+  {% include 'partials/detail_row.html' with label='ISO or NSF/ANSI Standards (Clean Room Safety and Biosafety Cabinet)' value=spec.iso_nsf priority=spec.field_priorities.iso_nsf %}
+  {% endif %}
+  {% if spec.has_iec_61326 %}
+  {% include 'partials/detail_row.html' with label='IEC 61326-1 Standard (Electromagnetic Compatibility)' value=spec.iec_61326 priority=spec.field_priorities.iec_61326 %}
+  {% endif %}
+  {% if spec.has_iec_60601 %}
+  {% include 'partials/detail_row.html' with label='IEC 60601-1 Standard (Medical Electrical Equipment Safety)' value=spec.iec_60601 priority=spec.field_priorities.iec_60601 %}
+  {% endif %}
+  {% if spec.has_iec_60529 %}
+  {% include 'partials/detail_row.html' with label='IEC 60529 Standard (IP Code, Enclosure Protection)' value=spec.iec_60529 priority=spec.field_priorities.iec_60529 %}
+  {% endif %}
+
+  <h3 class="subsection-title">Additional Requirements</h3>
+  {% include 'partials/detail_row.html' with label='Certifications related to Energy Efficiency' value=spec.energy_efficiency_cert priority=spec.field_priorities.energy_efficiency_cert %}
+  {% include 'partials/detail_row.html' with label='Medical Equipment Safety Alerts' value=spec.safety_alerts priority=spec.field_priorities.safety_alerts %}
+
+  {% if spec.electrical_requirements_remarks %}
+  {% include 'partials/detail_row.html' with label='Electrical Requirements Remarks' value=spec.electrical_requirements_remarks priority='' %}
+  {% endif %}
+</section>
+
 <!-- IT Requirements -->
 {% if spec.has_it_requirements %}
 <section class="detail-section">
-  <h2 class="section-title"><span class="section-title__index">08</span> IT Requirements</h2>
+  <h2 class="section-title"><span class="section-title__index">09</span> IT Requirements</h2>
 
   {% if spec.has_interface_system %}
   {% include 'partials/detail_row.html' with label='Interface with Information System' value=spec.interface_system priority=spec.field_priorities.interface_system %}
@@ -249,7 +364,7 @@
 <!-- AI Capabilities -->
 {% if spec.has_ai_capabilities %}
 <section class="detail-section">
-  <h2 class="section-title"><span class="section-title__index">09</span> Artificial Intelligence (AI) Capabilities</h2>
+  <h2 class="section-title"><span class="section-title__index">10</span> Artificial Intelligence (AI) Capabilities</h2>
 
   {% if spec.has_ai_capability_field %}
   {% include 'partials/detail_row.html' with label='Does the equipment include any AI Capability?' value=spec.ai_capability_field priority=spec.field_priorities.ai_capability_field %}
@@ -275,7 +390,7 @@
 <!-- Medical Gases Outlet -->
 {% if spec.has_medical_gases %}
 <section class="detail-section">
-  <h2 class="section-title"><span class="section-title__index">10</span> Medical Gases Outlet</h2>
+  <h2 class="section-title"><span class="section-title__index">11</span> Medical Gases Outlet</h2>
   {% if spec.medical_gases %}
   {% for gas in spec.medical_gases %}
   {% include 'partials/detail_row.html' with label=gas.name value=gas.value priority=gas.priority %}
@@ -287,9 +402,114 @@
 </section>
 {% endif %}
 
+<!-- Room Requirements -->
+{% if spec.has_room_requirements %}
+<section class="detail-section">
+  <h2 class="section-title"><span class="section-title__index">12</span> Room Requirements</h2>
+
+  {% if spec.has_shop_drawing %}
+  {% include 'partials/detail_row.html' with label='Shop Drawing' value=spec.shop_drawing priority=spec.field_priorities.shop_drawing %}
+  {% endif %}
+  {% if spec.has_pe_certification %}
+  {% include 'partials/detail_row.html' with label='PE Certification for floor/ceiling loading' value=spec.pe_certification priority=spec.field_priorities.pe_certification %}
+  {% endif %}
+  {% if spec.has_unistruct %}
+  {% include 'partials/detail_row.html' with label='Unistruct (ceiling-beam support) and Pendant Bracket' value=spec.unistruct priority=spec.field_priorities.unistruct %}
+  {% endif %}
+  {% if spec.has_builder_work_assessment %}
+  {% include 'partials/detail_row.html' with label='Assessment of builder work requirement' value=spec.builder_work_assessment priority=spec.field_priorities.builder_work_assessment %}
+  {% endif %}
+  {% if spec.has_ceiling_height %}
+  {% include 'partials/detail_row.html' with label='Minimum Ceiling Height, m' value=spec.ceiling_height priority=spec.field_priorities.ceiling_height %}
+  {% endif %}
+
+  {% if spec.has_warning_light %}
+  {% include 'partials/detail_row.html' with label='Wall-Mounted Warning Light' value=spec.warning_light priority=spec.field_priorities.warning_light %}
+  {% if spec.has_warning_light_dimensions %}
+  {% include 'partials/detail_row.html' with label='Dimensions (H × W × D, mm)' value=spec.warning_light_dimensions priority=spec.field_priorities.warning_light_dimensions row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_lighting_level %}
+  {% include 'partials/detail_row.html' with label='White Light Level' value=spec.lighting_level_white priority=spec.field_priorities.lighting_level_white row_class='ml-6' %}
+  {% include 'partials/detail_row.html' with label='Red Light Level' value=spec.lighting_level_red priority=spec.field_priorities.lighting_level_red row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_light_installation %}
+  {% include 'partials/detail_row.html' with label='Support Frames and Plates' value=spec.light_installation_frames priority=spec.field_priorities.light_installation_frames row_class='ml-6' %}
+  {% include 'partials/detail_row.html' with label='Access for Replacement' value=spec.light_installation_access priority=spec.field_priorities.light_installation_access row_class='ml-6' %}
+  {% endif %}
+  {% endif %}
+
+  {% if spec.has_av_system %}
+  {% include 'partials/detail_row.html' with label='Audio/Video Communication System' value=spec.av_system priority=spec.field_priorities.av_system %}
+  {% endif %}
+
+  {% if spec.room_temperature %}
+  {% include 'partials/detail_row.html' with label='Room Temperature' value=spec.room_temperature priority=spec.field_priorities.room_temperature %}
+  {% endif %}
+  {% if spec.room_humidity %}
+  {% include 'partials/detail_row.html' with label='Room Humidity' value=spec.room_humidity priority=spec.field_priorities.room_humidity %}
+  {% endif %}
+  {% if spec.room_other_requirements %}
+  {% include 'partials/detail_row.html' with label='Other Requirements' value=spec.room_other_requirements priority=spec.field_priorities.room_other_requirements %}
+  {% endif %}
+  {% if spec.room_requirements_remarks %}
+  {% include 'partials/detail_row.html' with label='Room Requirements Remarks' value=spec.room_requirements_remarks priority='' %}
+  {% endif %}
+</section>
+{% endif %}
+
+<!-- Delivery, Installation and Acceptance -->
+<section class="detail-section">
+  <h2 class="section-title"><span class="section-title__index">13</span> Delivery, Installation &amp; Acceptance</h2>
+
+  {% if spec.has_installation_site_requirements %}
+  {% include 'partials/detail_row.html' with label='Installation/Site Requirements' value=spec.installation_site_requirements priority=spec.field_priorities.installation_site_requirements %}
+  {% endif %}
+  {% if spec.has_site_readiness_inspection %}
+  {% include 'partials/detail_row.html' with label='Site Readiness Inspection' value=spec.site_readiness_inspection priority=spec.field_priorities.site_readiness_inspection %}
+  {% endif %}
+  {% if spec.has_pre_installation_commencement %}
+  {% include 'partials/detail_row.html' with label='Pre-Installation Commencement' value=spec.pre_installation_commencement priority=spec.field_priorities.pre_installation_commencement %}
+  {% if spec.has_floor_trunking_cabling %}
+  {% include 'partials/detail_row.html' with label='Floor Trunking and Cabling Works' value=spec.floor_trunking_cabling priority=spec.field_priorities.floor_trunking_cabling row_class='ml-6' %}
+  {% endif %}
+  {% if spec.has_backfilling_screeding %}
+  {% include 'partials/detail_row.html' with label='Backfilling and Floor Screeding' value=spec.backfilling_screeding priority=spec.field_priorities.backfilling_screeding row_class='ml-6' %}
+  {% endif %}
+  {% endif %}
+  {% if spec.has_pre_installation_inspection %}
+  {% include 'partials/detail_row.html' with label='Pre-Installation Completion Inspection' value=spec.pre_installation_inspection priority=spec.field_priorities.pre_installation_inspection %}
+  {% endif %}
+
+  <h3 class="subsection-title">Delivery Commencement</h3>
+  {% include 'partials/detail_row.html' with label='Delivery Arrangement' value=spec.delivery_commencement_arrangement priority=spec.field_priorities.delivery_commencement_arrangement %}
+  {% include 'partials/detail_row.html' with label='Delivery Confirmation' value=spec.delivery_commencement_confirmation priority=spec.field_priorities.delivery_commencement_confirmation %}
+  {% include 'partials/detail_row.html' with label='Delivery Lead Time' value=spec.delivery_lead_time priority=spec.field_priorities.delivery_lead_time %}
+
+  <h3 class="subsection-title">Installation Costs</h3>
+  {% include 'partials/detail_row.html' with label='Bidder Responsibility' value=spec.installation_costs_bidder_responsibility priority=spec.field_priorities.installation_costs_bidder_responsibility %}
+  {% include 'partials/detail_row.html' with label='Site Inspection Requirements' value=spec.installation_costs_site_inspection priority=spec.field_priorities.installation_costs_site_inspection %}
+  {% include 'partials/detail_row.html' with label='No Extra Claims' value=spec.installation_costs_no_extra_claims priority=spec.field_priorities.installation_costs_no_extra_claims %}
+
+  <h3 class="subsection-title">Acceptance, Testing &amp; Commissioning (T&amp;C)</h3>
+  {% include 'partials/detail_row.html' with label='Performance Testing' value=spec.acceptance_testing_performance priority=spec.field_priorities.acceptance_testing_performance %}
+  {% include 'partials/detail_row.html' with label='Test Procedures and Reports' value=spec.acceptance_testing_procedures priority=spec.field_priorities.acceptance_testing_procedures %}
+
+  <h3 class="subsection-title">Warranty Duration</h3>
+  {% include 'partials/detail_row.html' with label='Warranty Coverage' value=spec.warranty_duration_coverage priority=spec.field_priorities.warranty_duration_coverage %}
+  {% include 'partials/detail_row.html' with label='Preventive Maintenance' value=spec.warranty_preventive_maintenance priority=spec.field_priorities.warranty_preventive_maintenance %}
+  {% include 'partials/detail_row.html' with label='Model Updates' value=spec.warranty_model_updates priority=spec.field_priorities.warranty_model_updates %}
+
+  <h3 class="subsection-title">After Sales Support</h3>
+  {% include 'partials/detail_row.html' with label='After Sales Support' value=spec.after_sales_support priority=spec.field_priorities.after_sales_support %}
+
+  {% if spec.delivery_installation_remarks %}
+  {% include 'partials/detail_row.html' with label='Delivery & Installation Remarks' value=spec.delivery_installation_remarks priority='' %}
+  {% endif %}
+</section>
+
 <!-- Record metadata -->
 <section class="detail-section">
-  <h2 class="section-title"><span class="section-title__index">11</span> Record</h2>
+  <h2 class="section-title"><span class="section-title__index">14</span> Record</h2>
   {% include 'partials/detail_row.html' with label='Created At' value=spec.created_at|date:"Y-m-d H:i:s" priority='' %}
   {% include 'partials/detail_row.html' with label='Last Updated' value=spec.updated_at|date:"Y-m-d H:i:s" priority='' %}
 </section>
