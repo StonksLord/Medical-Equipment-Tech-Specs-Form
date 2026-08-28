@@ -16,6 +16,7 @@
 {% include 'partials/messages.html' %}
 
 <section class="panel">
+  {# Search and the draft filter share one GET form, so neither drops the other. #}
   <form method="get" class="flex flex-wrap items-end gap-3">
     <div class="min-w-60 grow">
       <label class="f-label" for="searchQuery">Search</label>
@@ -32,18 +33,27 @@
       <button type="submit" class="btn btn--primary">Search</button>
       <a href="{% url 'spec_list' %}" class="btn btn--quiet">Clear</a>
     </div>
-  </form>
 
-  <div class="toggle toggle--inline mt-4">
-    <input
-      class="toggle__box"
-      type="checkbox"
-      id="showDrafts"
-      {% if show_drafts %}checked{% endif %}
-      onchange="window.location.href='?drafts=' + this.checked"
-    >
-    <label class="toggle__label" for="showDrafts">Show drafts only</label>
-  </div>
+    {# Keep the active ordering when the filters change. #}
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <input type="hidden" name="dir" value="{{ direction }}">
+
+    <div class="toggle toggle--inline mt-4 w-full">
+      <input
+        class="toggle__box"
+        type="checkbox"
+        id="showDrafts"
+        name="drafts"
+        value="true"
+        data-auto-submit
+        {% if show_drafts %}checked{% endif %}
+      >
+      <label class="toggle__label" for="showDrafts">Show drafts only</label>
+      <noscript>
+        <button type="submit" class="btn btn--sm btn--quiet ml-2">Apply</button>
+      </noscript>
+    </div>
+  </form>
 </section>
 
 <section class="panel">
@@ -51,7 +61,13 @@
     <p class="kicker">
       {% if show_drafts %}Drafts{% else %}All records{% endif %}
     </p>
-    <p class="kicker">{{ specs|length }} record{{ specs|length|pluralize }}</p>
+    <p class="kicker">
+      {% if paginator.num_pages > 1 %}
+        {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ total_count }} record{{ total_count|pluralize }}
+      {% else %}
+        {{ total_count }} record{{ total_count|pluralize }}
+      {% endif %}
+    </p>
   </div>
 
   {% if specs %}
@@ -59,10 +75,10 @@
     <table class="data-table">
       <thead>
         <tr>
-          <th scope="col">UMDNS No.</th>
-          <th scope="col">UMDNS Term</th>
-          <th scope="col">Status</th>
-          <th scope="col">Created</th>
+          {% include 'partials/sort_header.html' with label='UMDNS No.' key='umdns_number' %}
+          {% include 'partials/sort_header.html' with label='UMDNS Term' key='umdns_term' %}
+          {% include 'partials/sort_header.html' with label='Status' key='status' %}
+          {% include 'partials/sort_header.html' with label='Created' key='created' %}
           <th scope="col" class="text-right">Actions</th>
         </tr>
       </thead>
@@ -94,6 +110,27 @@
       </tbody>
     </table>
   </div>
+
+  {% if paginator.num_pages > 1 %}
+  {% with page_query=base_query|add:'&sort='|add:sort|add:'&dir='|add:direction %}
+  <nav class="pager" aria-label="Register pages">
+    {% if page_obj.has_previous %}
+    <a class="btn btn--sm btn--quiet" href="?{{ page_query }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+    {% else %}
+    <span class="btn btn--sm btn--quiet is-disabled" aria-disabled="true">Previous</span>
+    {% endif %}
+
+    <span class="pager__status">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+    <a class="btn btn--sm btn--quiet" href="?{{ page_query }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+    {% else %}
+    <span class="btn btn--sm btn--quiet is-disabled" aria-disabled="true">Next</span>
+    {% endif %}
+  </nav>
+  {% endwith %}
+  {% endif %}
+
   {% else %}
   <div class="empty-note">
     <p class="kicker mb-2">No results</p>

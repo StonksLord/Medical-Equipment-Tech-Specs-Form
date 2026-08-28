@@ -37,7 +37,6 @@ document.getElementById('leaveWithoutSaving').addEventListener('click', () => {
 });
 
 document.getElementById('saveAndLeave').addEventListener('click', () => {
-  console.log('User confirmed: Save & Leave');
   
   window.closeModal('unsavedChangesModal');
   
@@ -467,7 +466,6 @@ function addMainComponent() {
     group: 'subcomponents',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Subcomponent moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
   
@@ -538,7 +536,6 @@ function addSubcomponent(parentId) {
     group: 'subsubcomponents',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Sub-subcomponent moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
   
@@ -607,9 +604,16 @@ function addSubSubcomponent(parentId) {
 
 function removeComponent(componentId) {
   const element = document.getElementById(componentId);
-  if (element && confirm('Are you sure you want to remove this component and all its subcomponents?')) {
-    element.remove();
-  }
+  if (!element) return;
+
+  window.confirmAction({
+    title: 'Remove component',
+    body: 'This removes the component and every subcomponent under it.',
+    confirmLabel: 'Remove',
+    danger: true
+  }).then(function (ok) {
+    if (ok) element.remove();
+  });
 }
 
 document.getElementById('addComponent').addEventListener('click', addMainComponent);
@@ -706,7 +710,6 @@ window.loadExistingComponents = loadExistingComponents;
 
 // Auto-load existing components when editing
 if (window.existingComponents && window.existingComponents.length > 0) {
-  console.log('Loading existing components:', window.existingComponents);
   loadExistingComponents(window.existingComponents);
 }
 
@@ -734,54 +737,45 @@ function addHiddenInput(name, value) {
   input.value = typeof value === 'string' ? value : JSON.stringify(value || []);
   form.appendChild(input);
   
-  console.log(`Added hidden input: ${name} = ${input.value.substring(0, 100)}...`);
   return input;
 }
 
 // Function to serialize all dynamic fields
 function serializeAllDynamicFields() {
-  console.log('Starting field serialization...');
   
   const customFields = Array.from(document.querySelectorAll('#customFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.custom-field-name')?.value || '',
     value: item.querySelector('.custom-field-value')?.value || '',
     priority: item.querySelector('.custom-field-priority')?.value || 'not_specified'
   })).filter(field => field.name && field.name.trim() !== '');
-  console.log('Custom fields:', customFields);
   
   const clinicalFields = Array.from(document.querySelectorAll('#clinicalFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.clinical-field-name')?.value || '',
     value: item.querySelector('.clinical-field-value')?.value || '',
     priority: item.querySelector('.clinical-field-priority')?.value || 'not_specified'
   }));
-  console.log('Clinical fields:', clinicalFields);
   
   const accessoriesFields = Array.from(document.querySelectorAll('#accessoriesFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.accessories-field-name')?.value || '',
     value: item.querySelector('.accessories-field-value')?.value || '',
     priority: item.querySelector('.accessories-field-priority')?.value || 'not_specified'
   }));
-  console.log('Accessories fields:', accessoriesFields);
   
   const startupFields = Array.from(document.querySelectorAll('#startupFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.startup-field-name')?.value || '',
     value: item.querySelector('.startup-field-value')?.value || '',
     priority: item.querySelector('.startup-field-priority')?.value || 'not_specified'
   }));
-  console.log('Startup fields:', startupFields);
   
   const componentsData = serializeComponents();
-  console.log('Components data:', componentsData);
   
   const comparisonData = window.serializeComparisonTable ? window.serializeComparisonTable() : [];
-  console.log('Comparison data:', comparisonData);
 
   const medicalGasesFields = Array.from(document.querySelectorAll('#medicalGasesFieldsContainer .custom-field-item')).map(item => ({
     name: item.querySelector('.medical-gas-name')?.value || '',
     value: item.querySelector('.medical-gas-value')?.value || '',
     priority: item.querySelector('.medical-gas-priority')?.value || 'not_specified'
   }));
-  console.log('Medical Gases fields:', medicalGasesFields);
   
   return {
     customFields,
@@ -796,15 +790,12 @@ function serializeAllDynamicFields() {
 
 // On form submit (regular submission)
 form.addEventListener('submit', function(e) {
-  console.log('Form submit event triggered');
-  console.log('Submit button clicked:', e.submitter?.id);
   
   // Don't prevent default - let form submit normally
   formChanged = false;
   
   const data = serializeAllDynamicFields();
   
-  console.log('Adding hidden inputs to form...');
   
   addHiddenInput('custom_fields', data.customFields);
   addHiddenInput('clinical_applications', data.clinicalFields);
@@ -814,7 +805,6 @@ form.addEventListener('submit', function(e) {
   addHiddenInput('comparison_table_data', data.comparisonData);
   addHiddenInput('medical_gases', data.medicalGasesFields); 
   
-  console.log('All hidden inputs added, form will submit now');
 });
 
 // Save as draft button
@@ -822,26 +812,14 @@ saveDraftBtn.addEventListener('click', function(e) {
   e.preventDefault();
   e.stopPropagation();
   
-  console.log('==========================================');
-  console.log('SAVE AS DRAFT CLICKED');
-  console.log('==========================================');
   
   formChanged = false;
-  
-  // Log all form data BEFORE serialization
-  console.log('Regular form fields:');
-  const formData = new FormData(form);
-  for (let [key, value] of formData.entries()) {
-    console.log(`${key}: ${value}`);
-  }
   
   // Serialize all dynamic fields
   const data = serializeAllDynamicFields();
   
-  console.log('Adding is_draft flag...');
   addHiddenInput('is_draft', 'true');
   
-  console.log('Adding dynamic field data...');
   addHiddenInput('custom_fields', data.customFields);
   addHiddenInput('clinical_applications', data.clinicalFields);
   addHiddenInput('accessories_required', data.accessoriesFields);
@@ -850,23 +828,9 @@ saveDraftBtn.addEventListener('click', function(e) {
   addHiddenInput('comparison_table_data', data.comparisonData);
   addHiddenInput('medical_gases', data.medicalGasesFields); 
   
-  console.log('Final FormData before submission:');
-  const finalFormData = new FormData(form);
-  for (let [key, value] of finalFormData.entries()) {
-    if (key.includes('field') || key === 'is_draft') {
-      console.log(`${key}: ${value.substring(0, 200)}...`);
-    } else {
-      console.log(`${key}: ${value}`);
-    }
-  }
-  
-  console.log('Submitting form in 100ms...');
-  
-  // Submit the form
-  setTimeout(() => {
-    console.log('Form.submit() called now!');
-    form.submit();
-  }, 100);
+  // form.submit() rather than requestSubmit(): a draft is allowed to be
+  // incomplete, so it must bypass HTML5 validation.
+  form.submit();
 });
 
 // ========================================
@@ -898,14 +862,12 @@ window.addSubSubcomponent = addSubSubcomponent;
 // ========================================
 
 function initializePriorityColorCoding() {
-  console.log('Initializing priority color coding...');
   
   // Find all priority selectors
   document.querySelectorAll('.priority-selector').forEach(selector => {
     const fieldName = selector.name?.replace('priority_', '');
     const targetField = document.querySelector(`.priority-field[data-field-name="${fieldName}"]`);
     
-    console.log(`Found selector for: ${fieldName}`, targetField ? '' : '');
     
     if (targetField) {
       // Apply initial color based on current selection
@@ -913,7 +875,6 @@ function initializePriorityColorCoding() {
       
       // Add change listener
       selector.addEventListener('change', function() {
-        console.log(`Priority changed for ${fieldName}: ${this.value}`);
         applyPriorityColor(this, targetField);
       });
     }
@@ -924,12 +885,10 @@ function applyPriorityColor(selector, field) {
   const priority = selector.value;
   field.classList.remove('priority-required', 'priority-preferred', 'priority-not_specified');
   field.classList.add(`priority-${priority}`);
-  console.log(`Applied color: priority-${priority}`);
 }
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('DOM loaded, initializing priority color coding...');
   initializePriorityColorCoding();
 });
 
@@ -944,13 +903,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     !window.existingComponents || 
                     window.existingComponents.length === 0;
 
-  console.log('Checking if new spec...');
-  console.log('window.existingComponents:', window.existingComponents);
-  console.log('isNewSpec:', isNewSpec);
 
   if (isNewSpec) {
-    console.log('Setting default priorities for new spec...');
-    
     // Define which fields should have which default priority
     const defaultPriorities = {
       'manufacturer_name': 'not_specified',
@@ -976,32 +930,16 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Apply default priorities after a short delay (to ensure DOM is ready)
     setTimeout(() => {
-      let appliedCount = 0;
-      
       Object.keys(defaultPriorities).forEach(fieldName => {
         const selector = document.querySelector(`select[name="priority_${fieldName}"]`);
         const field = document.querySelector(`.priority-field[data-field-name="${fieldName}"]`);
         
-        if (selector && field) {
-          // Set the dropdown value
-          selector.value = defaultPriorities[fieldName];
-          
-          // Apply the color coding
-          applyPriorityColor(selector, field);
-          
-          appliedCount++;
-          console.log(`Set ${fieldName} priority to ${defaultPriorities[fieldName]}`);
-        } else {
-          console.log(`Could not find selector or field for ${fieldName}`);
-          if (!selector) console.log(`Missing selector: select[name="priority_${fieldName}"]`);
-          if (!field) console.log(`Missing field: .priority-field[data-field-name="${fieldName}"]`);
-        }
+        if (!selector || !field) return;
+
+        selector.value = defaultPriorities[fieldName];
+        applyPriorityColor(selector, field);
       });
-      
-      console.log(`Applied ${appliedCount} default priorities!`);
     }, 200); // Slightly longer delay
-  } else {
-    console.log('Editing existing spec - keeping saved priorities');
   }
 });
 
@@ -1105,114 +1043,6 @@ cyberToggles.forEach(({ toggle, block, input, defaultText }) => {
 });
 
 // ========================================
-// AUTO-EXPAND IT REQUIREMENTS ON EDIT
-// ========================================
-
-// Move this AFTER the toggle listeners are set up
-setTimeout(function() {
-  console.log('Checking IT Requirements toggles...');
-  
-  // Check if any IT requirement sub-toggles are checked
-  const hasAnyITFields = 
-    document.getElementById('interfaceSystemToggle')?.checked ||
-    document.getElementById('dicomToggle')?.checked ||
-    document.getElementById('networkingToggle')?.checked ||
-    document.getElementById('middlewareToggle')?.checked ||
-    document.getElementById('commProtocolToggle')?.checked ||
-    document.getElementById('dataPortToggle')?.checked ||
-    document.getElementById('upgradeableToggle')?.checked ||
-    document.getElementById('remoteSupportToggle')?.checked ||
-    document.getElementById('cybersecurityToggle')?.checked;
-
-  console.log('hasAnyITFields:', hasAnyITFields);
-
-  // If any IT fields are enabled, automatically expand the IT Requirements section
-  if (hasAnyITFields) {
-    const itToggle = document.getElementById('itRequirementsToggle');
-    const itBlock = document.getElementById('itRequirementsBlock');
-    
-    if (itToggle && itBlock) {
-      console.log('Auto-expanding IT Requirements section (sub-fields detected)');
-      itToggle.checked = true;
-      itBlock.style.display = 'block';
-      
-      // Also show any checked sub-blocks
-      if (document.getElementById('interfaceSystemToggle')?.checked) {
-        document.getElementById('interfaceSystemBlock').style.display = 'block';
-      }
-      if (document.getElementById('dicomToggle')?.checked) {
-        document.getElementById('dicomBlock').style.display = 'block';
-      }
-      if (document.getElementById('networkingToggle')?.checked) {
-        document.getElementById('networkingBlock').style.display = 'block';
-      }
-      if (document.getElementById('middlewareToggle')?.checked) {
-        document.getElementById('middlewareBlock').style.display = 'block';
-      }
-      if (document.getElementById('commProtocolToggle')?.checked) {
-        document.getElementById('commProtocolBlock').style.display = 'block';
-      }
-      if (document.getElementById('dataPortToggle')?.checked) {
-        document.getElementById('dataPortBlock').style.display = 'block';
-      }
-      if (document.getElementById('upgradeableToggle')?.checked) {
-        document.getElementById('upgradeableBlock').style.display = 'block';
-      }
-      if (document.getElementById('remoteSupportToggle')?.checked) {
-        document.getElementById('remoteSupportBlock').style.display = 'block';
-      }
-    }
-  }
-
-  // Check if any Cybersecurity sub-toggles are checked
-  const hasAnyCyberFields = 
-    document.getElementById('softwareVersionToggle')?.checked ||
-    document.getElementById('antivirusToggle')?.checked ||
-    document.getElementById('mds2Toggle')?.checked ||
-    document.getElementById('deactivationToggle')?.checked ||
-    document.getElementById('securityMeasuresToggle')?.checked;
-
-  console.log('hasAnyCyberFields:', hasAnyCyberFields);
-
-  // If any Cybersecurity fields are enabled, automatically expand the Cybersecurity section
-  if (hasAnyCyberFields) {
-    const cyberToggle = document.getElementById('cybersecurityToggle');
-    const cyberBlock = document.getElementById('cybersecurityBlock');
-    
-    if (cyberToggle && cyberBlock) {
-      console.log('Auto-expanding Cybersecurity section (sub-fields detected)');
-      cyberToggle.checked = true;
-      cyberBlock.style.display = 'block';
-      
-      // Also expand IT Requirements if Cybersecurity is enabled
-      const itToggle = document.getElementById('itRequirementsToggle');
-      const itBlock = document.getElementById('itRequirementsBlock');
-      if (itToggle && itBlock) {
-        itToggle.checked = true;
-        itBlock.style.display = 'block';
-      }
-      
-      // Show any checked cyber sub-blocks
-      if (document.getElementById('softwareVersionToggle')?.checked) {
-        document.getElementById('softwareVersionBlock').style.display = 'block';
-      }
-      if (document.getElementById('antivirusToggle')?.checked) {
-        document.getElementById('antivirusBlock').style.display = 'block';
-      }
-      if (document.getElementById('mds2Toggle')?.checked) {
-        document.getElementById('mds2Block').style.display = 'block';
-      }
-      if (document.getElementById('deactivationToggle')?.checked) {
-        document.getElementById('deactivationBlock').style.display = 'block';
-      }
-      if (document.getElementById('securityMeasuresToggle')?.checked) {
-        document.getElementById('securityMeasuresBlock').style.display = 'block';
-      }
-    }
-  }
-}, 300); // Wait 300ms for all toggles to be initialized
-
-// ========================================
 // AI CAPABILITIES SECTION TOGGLE
 // ========================================
 
@@ -1259,56 +1089,6 @@ aiToggles.forEach(({ toggle, block, input, defaultText }) => {
     });
   }
 });
-
-// ========================================
-// AUTO-EXPAND AI CAPABILITIES ON EDIT
-// ========================================
-
-// Update the auto-expand setTimeout to include AI Capabilities
-setTimeout(function() {
-  console.log('Checking AI Capabilities toggles...');
-  
-  // ...existing IT Requirements checks...
-  
-  // Check if any AI Capabilities sub-toggles are checked
-  const hasAnyAIFields = 
-    document.getElementById('aiCapabilityFieldToggle')?.checked ||
-    document.getElementById('aiIntendedUseToggle')?.checked ||
-    document.getElementById('aiPatientImpactToggle')?.checked ||
-    document.getElementById('aiRiskClassificationToggle')?.checked ||
-    document.getElementById('aiEmbeddedToggle')?.checked;
-
-  console.log('hasAnyAIFields:', hasAnyAIFields);
-
-  // If any AI fields are enabled, automatically expand the AI Capabilities section
-  if (hasAnyAIFields) {
-    const aiToggle = document.getElementById('aiCapabilitiesToggle');
-    const aiBlock = document.getElementById('aiCapabilitiesBlock');
-    
-    if (aiToggle && aiBlock) {
-      console.log('Auto-expanding AI Capabilities section (sub-fields detected)');
-      aiToggle.checked = true;
-      aiBlock.style.display = 'block';
-      
-      // Also show any checked sub-blocks
-      if (document.getElementById('aiCapabilityFieldToggle')?.checked) {
-        document.getElementById('aiCapabilityFieldBlock').style.display = 'block';
-      }
-      if (document.getElementById('aiIntendedUseToggle')?.checked) {
-        document.getElementById('aiIntendedUseBlock').style.display = 'block';
-      }
-      if (document.getElementById('aiPatientImpactToggle')?.checked) {
-        document.getElementById('aiPatientImpactBlock').style.display = 'block';
-      }
-      if (document.getElementById('aiRiskClassificationToggle')?.checked) {
-        document.getElementById('aiRiskClassificationBlock').style.display = 'block';
-      }
-      if (document.getElementById('aiEmbeddedToggle')?.checked) {
-        document.getElementById('aiEmbeddedBlock').style.display = 'block';
-      }
-    }
-  }
-}, 300); // Wait 300ms for all toggles to be initialized
 
 // ========================================
 // MEDICAL GASES OUTLET SECTION
@@ -1405,34 +1185,6 @@ if (window.existingMedicalGases && window.existingMedicalGases.length > 0) {
 window.removeMedicalGasField = removeMedicalGasField;
 
 // ========================================
-// AUTO-EXPAND MEDICAL GASES ON EDIT
-// ========================================
-
-// Update the auto-expand setTimeout to include Medical Gases
-setTimeout(function() {
-  console.log('Checking Medical Gases section...');
-  
-  // Check if any medical gas fields exist
-  const hasMedicalGasFields = 
-    window.existingMedicalGases && 
-    window.existingMedicalGases.length > 0;
-
-  console.log('hasMedicalGasFields:', hasMedicalGasFields);
-
-  // If any medical gas fields exist, automatically expand the section
-  if (hasMedicalGasFields) {
-    const gasToggle = document.getElementById('medicalGasesToggle');
-    const gasBlock = document.getElementById('medicalGasesBlock');
-    
-    if (gasToggle && gasBlock) {
-      console.log('Auto-expanding Medical Gases section (fields detected)');
-      gasToggle.checked = true;
-      gasBlock.style.display = 'block';
-    }
-  }
-}, 300);
-
-// ========================================
 // DRAG AND DROP FUNCTIONALITY
 // ========================================
 
@@ -1446,7 +1198,6 @@ if (customFieldsContainer) {
     dragClass: 'sortable-drag',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Custom field moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
 }
@@ -1459,7 +1210,6 @@ if (clinicalFieldsContainer) {
     ghostClass: 'sortable-ghost',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Clinical field moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
 }
@@ -1472,7 +1222,6 @@ if (accessoriesFieldsContainer) {
     ghostClass: 'sortable-ghost',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Accessory field moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
 }
@@ -1485,7 +1234,6 @@ if (startupFieldsContainer) {
     ghostClass: 'sortable-ghost',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Startup consumable moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
 }
@@ -1498,7 +1246,6 @@ if (medicalGasesFieldsContainer) {
     ghostClass: 'sortable-ghost',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Medical gas field moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
 }
@@ -1512,7 +1259,6 @@ if (componentsContainer) {
     ghostClass: 'sortable-ghost',
     onEnd: function(evt) {
       formChanged = true;
-      console.log(`Component moved from ${evt.oldIndex} to ${evt.newIndex}`);
     }
   });
 }
@@ -1595,72 +1341,6 @@ warningLightSubToggles.forEach(({ toggle, block, input, defaultText }) => {
     });
   }
 });
-
-// ========================================
-// AUTO-EXPAND ROOM REQUIREMENTS ON EDIT
-// ========================================
-
-setTimeout(function() {
-  console.log('Checking Room Requirements section...');
-  
-  // Check if any room requirement sub-toggles are checked
-  const hasAnyRoomFields = 
-    document.getElementById('shopDrawingToggle')?.checked ||
-    document.getElementById('peCertificationToggle')?.checked ||
-    document.getElementById('unistructToggle')?.checked ||
-    document.getElementById('builderWorkToggle')?.checked ||
-    document.getElementById('ceilingHeightToggle')?.checked ||
-    document.getElementById('warningLightToggle')?.checked ||
-    document.getElementById('avSystemToggle')?.checked;
-
-  console.log('hasAnyRoomFields:', hasAnyRoomFields);
-
-  // If any room fields are enabled, automatically expand the section
-  if (hasAnyRoomFields) {
-    const roomToggle = document.getElementById('roomRequirementsToggle');
-    const roomBlock = document.getElementById('roomRequirementsBlock');
-    
-    if (roomToggle && roomBlock) {
-      console.log('Auto-expanding Room Requirements section (sub-fields detected)');
-      roomToggle.checked = true;
-      roomBlock.style.display = 'block';
-      
-      // Show any checked sub-blocks
-      if (document.getElementById('shopDrawingToggle')?.checked) {
-        document.getElementById('shopDrawingBlock').style.display = 'block';
-      }
-      if (document.getElementById('peCertificationToggle')?.checked) {
-        document.getElementById('peCertificationBlock').style.display = 'block';
-      }
-      if (document.getElementById('unistructToggle')?.checked) {
-        document.getElementById('unistructBlock').style.display = 'block';
-      }
-      if (document.getElementById('builderWorkToggle')?.checked) {
-        document.getElementById('builderWorkBlock').style.display = 'block';
-      }
-      if (document.getElementById('ceilingHeightToggle')?.checked) {
-        document.getElementById('ceilingHeightBlock').style.display = 'block';
-      }
-      if (document.getElementById('warningLightToggle')?.checked) {
-        document.getElementById('warningLightBlock').style.display = 'block';
-        
-        // Also expand warning light sub-components if checked
-        if (document.getElementById('warningLightDimensionsToggle')?.checked) {
-          document.getElementById('warningLightDimensionsBlock').style.display = 'block';
-        }
-        if (document.getElementById('lightingLevelToggle')?.checked) {
-          document.getElementById('lightingLevelBlock').style.display = 'block';
-        }
-        if (document.getElementById('lightInstallationToggle')?.checked) {
-          document.getElementById('lightInstallationBlock').style.display = 'block';
-        }
-      }
-      if (document.getElementById('avSystemToggle')?.checked) {
-        document.getElementById('avSystemBlock').style.display = 'block';
-      }
-    }
-  }
-}, 300);
 
 // ========================================
 // MEDICAL EQUIPMENT ELECTRICAL REQUIREMENTS SECTION
@@ -1801,102 +1481,6 @@ if (upsSystemToggle && upsSystemBlock) {
 });
 
 // ========================================
-// AUTO-EXPAND ELECTRICAL REQUIREMENTS ON EDIT
-// ========================================
-
-setTimeout(function() {
-  console.log('Checking Electrical Requirements toggles...');
-  
-  // Check if any electrical requirement fields are enabled
-  const hasAnyElectricalFields = 
-    document.getElementById('powerPlugToggle')?.checked ||
-    document.getElementById('powerCordToggle')?.checked ||
-    document.getElementById('fuseHolderToggle')?.checked ||
-    document.getElementById('transientProtectionToggle')?.checked ||
-    document.getElementById('circuitBreakerToggle')?.checked ||
-    document.getElementById('distributionBoxToggle')?.checked ||
-    document.getElementById('internalBatteryToggle')?.checked ||
-    document.getElementById('externalBatteryToggle')?.checked ||
-    document.getElementById('upsSystemToggle')?.checked ||
-    document.getElementById('iec61010Toggle')?.checked ||
-    document.getElementById('isoNsfToggle')?.checked ||
-    document.getElementById('iec61326Toggle')?.checked ||
-    document.getElementById('iec60601Toggle')?.checked ||
-    document.getElementById('iec60529Toggle')?.checked;
-
-  console.log('hasAnyElectricalFields:', hasAnyElectricalFields);
-
-  if (hasAnyElectricalFields) {
-    console.log('Auto-expanding Electrical Requirements section (sub-fields detected)');
-    
-    // Show all checked blocks
-    if (document.getElementById('powerPlugToggle')?.checked) {
-      document.getElementById('powerPlugBlock').style.display = 'block';
-    }
-    if (document.getElementById('powerCordToggle')?.checked) {
-      document.getElementById('powerCordBlock').style.display = 'block';
-    }
-    if (document.getElementById('fuseHolderToggle')?.checked) {
-      document.getElementById('fuseHolderBlock').style.display = 'block';
-    }
-    if (document.getElementById('transientProtectionToggle')?.checked) {
-      document.getElementById('transientProtectionBlock').style.display = 'block';
-    }
-    if (document.getElementById('circuitBreakerToggle')?.checked) {
-      document.getElementById('circuitBreakerBlock').style.display = 'block';
-    }
-    if (document.getElementById('distributionBoxToggle')?.checked) {
-      document.getElementById('distributionBoxBlock').style.display = 'block';
-    }
-    
-    // Internal Battery
-    if (document.getElementById('internalBatteryToggle')?.checked) {
-      document.getElementById('internalBatteryBlock').style.display = 'block';
-      ['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
-        const toggle = document.getElementById(`internalBattery${subcomp}Toggle`);
-        const block = document.getElementById(`internalBattery${subcomp}Block`);
-        if (toggle?.checked && block) {
-          block.style.display = 'block';
-        }
-      });
-    }
-    
-    // External Battery
-    if (document.getElementById('externalBatteryToggle')?.checked) {
-      document.getElementById('externalBatteryBlock').style.display = 'block';
-      ['Type', 'OperatingTime', 'RechargingTime', 'Indicator'].forEach(subcomp => {
-        const toggle = document.getElementById(`externalBattery${subcomp}Toggle`);
-        const block = document.getElementById(`externalBattery${subcomp}Block`);
-        if (toggle?.checked && block) {
-          block.style.display = 'block';
-        }
-      });
-    }
-    
-    // UPS System
-    if (document.getElementById('upsSystemToggle')?.checked) {
-      document.getElementById('upsSystemBlock').style.display = 'block';
-      ['Coverage', 'PowerRating', 'Iec62040'].forEach(subcomp => {
-        const toggle = document.getElementById(`ups${subcomp}Toggle`);
-        const block = document.getElementById(`ups${subcomp}Block`);
-        if (toggle?.checked && block) {
-          block.style.display = 'block';
-        }
-      });
-    }
-    
-    // Compliance Certificates
-    ['iec61010', 'isoNsf', 'iec61326', 'iec60601', 'iec60529'].forEach(cert => {
-      const toggle = document.getElementById(`${cert}Toggle`);
-      const block = document.getElementById(`${cert}Block`);
-      if (toggle?.checked && block) {
-        block.style.display = 'block';
-      }
-    });
-  }
-}, 300);
-
-// ========================================
 // DELIVERY, INSTALLATION & ACCEPTANCE SECTION
 // ========================================
 
@@ -1953,45 +1537,113 @@ if (preInstallationInspectionToggle && preInstallationInspectionBlock) {
   });
 }
 
+
 // ========================================
-// AUTO-EXPAND DELIVERY & INSTALLATION ON EDIT
+// OPTIONAL BLOCK VISIBILITY ON LOAD
+//
+// Every optional block is controlled by a checkbox whose id is the block id
+// with "Block" swapped for "Toggle". That lets the saved state be derived
+// from the DOM in one pass, instead of six timed passes that each hard-coded
+// their own list of pairs and drifted apart.
 // ========================================
 
-setTimeout(function() {
-  console.log('Checking Delivery & Installation toggles...');
-  
-  // Check if any optional delivery fields are enabled
-  const hasAnyDeliveryFields = 
-    document.getElementById('installationSiteRequirementsToggle')?.checked ||
-    document.getElementById('siteReadinessInspectionToggle')?.checked ||
-    document.getElementById('preInstallationCommencementToggle')?.checked ||
-    document.getElementById('preInstallationInspectionToggle')?.checked;
+const OPTIONAL_SELECTOR = '.optional-field, .optional-section';
 
-  console.log('hasAnyDeliveryFields:', hasAnyDeliveryFields);
+function setBlockVisible(block, visible) {
+  block.style.display = visible ? 'block' : 'none';
+}
 
-  if (hasAnyDeliveryFields) {
-    console.log('Auto-expanding Delivery & Installation optional fields');
-    
-    // Show all checked blocks
-    if (document.getElementById('installationSiteRequirementsToggle')?.checked) {
-      document.getElementById('installationSiteRequirementsBlock').style.display = 'block';
-    }
-    if (document.getElementById('siteReadinessInspectionToggle')?.checked) {
-      document.getElementById('siteReadinessInspectionBlock').style.display = 'block';
-    }
-    if (document.getElementById('preInstallationCommencementToggle')?.checked) {
-      document.getElementById('preInstallationCommencementBlock').style.display = 'block';
-      
-      // Also expand sub-components if checked
-      if (document.getElementById('floorTrunkingCablingToggle')?.checked) {
-        document.getElementById('floorTrunkingCablingBlock').style.display = 'block';
-      }
-      if (document.getElementById('backfillingScreedinToggle')?.checked) {
-        document.getElementById('backfillingScreedinBlock').style.display = 'block';
-      }
-    }
-    if (document.getElementById('preInstallationInspectionToggle')?.checked) {
-      document.getElementById('preInstallationInspectionBlock').style.display = 'block';
+function blockForToggle(toggle) {
+  if (!toggle.id || !toggle.id.endsWith('Toggle')) return null;
+  return document.getElementById(toggle.id.slice(0, -'Toggle'.length) + 'Block');
+}
+
+// Open every optional block above `el` and tick the checkbox that controls it,
+// so a saved sub-field is never left buried inside a collapsed parent.
+function revealAncestorBlocks(el) {
+  let parent = el.parentElement;
+  while (parent) {
+    const block = parent.closest(OPTIONAL_SELECTOR);
+    if (!block) break;
+
+    setBlockVisible(block, true);
+    const toggle = document.getElementById(block.id.slice(0, -'Block'.length) + 'Toggle');
+    if (toggle && !toggle.checked) toggle.checked = true;
+
+    parent = block.parentElement;
+  }
+}
+
+function initOptionalBlocks() {
+  // Only ever expands. Collapsing stays with the change listeners, which also
+  // restore each field's default text.
+  document.querySelectorAll('input[type="checkbox"][id$="Toggle"]').forEach((toggle) => {
+    if (!toggle.checked) return;
+
+    const block = blockForToggle(toggle);
+    if (!block) return;
+
+    setBlockVisible(block, true);
+    revealAncestorBlocks(block);
+  });
+
+  // Medical gases are driven by saved rows rather than by a checkbox.
+  if (window.existingMedicalGases && window.existingMedicalGases.length > 0) {
+    const gasToggle = document.getElementById('medicalGasesToggle');
+    const gasBlock = document.getElementById('medicalGasesBlock');
+    if (gasToggle && gasBlock) {
+      gasToggle.checked = true;
+      setBlockVisible(gasBlock, true);
     }
   }
-}, 300);
+}
+
+// ========================================
+// REQUIRED FIELDS INSIDE HIDDEN BLOCKS
+//
+// A required control that is display:none blocks submission with a console
+// error and no visible feedback, so the Submit button just looks dead. Drop
+// `required` while a control is hidden and put it back when it is shown.
+// ========================================
+
+// An optional block is display:none in the stylesheet and is revealed by an
+// inline display:block, so "inline display is not block" is exactly what
+// hidden means here. Cheaper and more predictable than offsetParent, which
+// also reads as hidden mid-layout and in print contexts.
+function isInsideHiddenBlock(el) {
+  let parent = el.parentElement;
+  while (parent) {
+    const block = parent.closest(OPTIONAL_SELECTOR);
+    if (!block) return false;
+    if (block.style.display !== 'block') return true;
+    parent = block.parentElement;
+  }
+  return false;
+}
+
+function syncHiddenRequired() {
+  document
+    .querySelectorAll('[required], [data-was-required]')
+    .forEach((el) => {
+      if (!el.form) return;
+
+      const isHidden = isInsideHiddenBlock(el);
+
+      if (isHidden && el.required) {
+        el.dataset.wasRequired = '1';
+        el.required = false;
+      } else if (!isHidden && el.dataset.wasRequired) {
+        el.required = true;
+        delete el.dataset.wasRequired;
+      }
+    });
+}
+
+initOptionalBlocks();
+syncHiddenRequired();
+
+// Any toggle can change what is visible, so re-sync after every change. The
+// capture-phase click on Submit is the backstop: it runs before the browser
+// validates the form.
+form.addEventListener('change', syncHiddenRequired);
+submitBtn.addEventListener('click', syncHiddenRequired, true);

@@ -174,7 +174,14 @@ if (panelMode === 'edit') {
   
   // Clear All
   document.getElementById('clearComparison')?.addEventListener('click', () => {
-    if (confirm('Are you sure you want to clear all comparison data?')) {
+    window.confirmAction({
+      title: 'Clear comparison',
+      body: 'This clears every column and row in the comparison table.',
+      confirmLabel: 'Clear all',
+      danger: true
+    }).then((ok) => {
+      if (!ok) return;
+
       // Reset to initial state
       const tbody = document.getElementById('compTableBody');
       tbody.innerHTML = `
@@ -199,7 +206,7 @@ if (panelMode === 'edit') {
       `;
       
       columnCount = 1;
-    }
+    });
   });
 }
 
@@ -321,13 +328,20 @@ function loadComparisonData(data) {
 // ========================================
 
 function removeCompColumn(colIndex) {
-  if (confirm('Remove this column?')) {
+  window.confirmAction({
+    title: 'Remove column',
+    body: 'This removes the column and its values from every row.',
+    confirmLabel: 'Remove',
+    danger: true
+  }).then((ok) => {
+    if (!ok) return;
+
     // Remove header
     const headers = document.querySelectorAll('#compTableHeader th');
     if (headers[colIndex]) {
       headers[colIndex].remove();
     }
-    
+
     // Remove cells from each row
     document.querySelectorAll('#compTableBody tr').forEach(row => {
       const cells = row.querySelectorAll('td');
@@ -335,13 +349,21 @@ function removeCompColumn(colIndex) {
         cells[colIndex].remove();
       }
     });
-  }
+  });
 }
 
 function removeCompRow(btn) {
-  if (confirm('Remove this row?')) {
-    btn.closest('tr').remove();
-  }
+  const row = btn.closest('tr');
+  if (!row) return;
+
+  window.confirmAction({
+    title: 'Remove row',
+    body: 'This removes the row from the comparison table.',
+    confirmLabel: 'Remove',
+    danger: true
+  }).then((ok) => {
+    if (ok) row.remove();
+  });
 }
 
 // Make functions global

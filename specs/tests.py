@@ -352,3 +352,143 @@ class SpecificationLifecycleTests(TestCase):
 
         self.client.post(reverse('delete_spec', args=[spec.pk]))
         self.assertEqual(Specification.objects.count(), 0)
+
+
+class InjectedDataTests(TestCase):
+    """
+    Saved JSON reaches the page through json_script, never interpolated into a
+    script block. Interpolating a JSONField emits Python repr (None, True,
+    single quotes), which is a syntax error in JavaScript and takes the whole
+    inline block down with it.
+    """
+
+    def test_edit_page_emits_parseable_json(self):
+        spec = Specification.objects.create(
+            umdns_number=1, umdns_term='Term', total_quantity=1,
+            location_quantity='A', description='D',
+            custom_fields=[{
+                'name': "Manufacturer's warranty </script><script>bad()</script>",
+                'value': '5 years',
+                'note': None,
+                'active': True,
+            }],
+            comparison_table_data={'headers': ['Specification'], 'rows': []},
+        )
+        html = self.client.get(
+            reverse('spec_form_page1_edit', args=[spec.pk])).content.decode()
+
+        blocks = dict(re.findall(
+            r'<script id="(data-[\w-]+)" type="application/json">(.*?)</script>',
+            html, re.S))
+        self.assertIn('data-custom-fields', blocks)
+
+        payload = json.loads(blocks['data-custom-fields'])
+        self.assertEqual(payload[0]['note'], None)
+        self.assertEqual(payload[0]['active'], True)
+        self.assertIn("Manufacturer's warranty", payload[0]['name'])
+
+        # The closing tag must be escaped so it cannot break out of the block.
+        self.assertNotIn('</script><script>bad()', blocks['data-custom-fields'])
+
+        # And no payload may be interpolated straight into a script assignment.
+        self.assertNotRegex(html, r'window\.existing\w+ = [\[{]')
+
+
+class RegisterFilterTests(TestCase):
+    """Search, draft filter, ordering and paging must not cancel each other."""
+
+    @staticmethod
+    def _make(n, **kwargs):
+        kwargs.setdefault('umdns_term', f'Term {n:03d}')
+        return Specification.objects.create(
+            umdns_number=n, total_quantity=1,
+            location_quantity='A', description='D', **kwargs)
+
+    def test_search_and_draft_filter_are_submitted_together(self):
+        html = self.client.get(
+            reverse('spec_list'), {'q': 'pump', 'drafts': 'true'}).content.decode()
+
+        # One GET form carries both, so neither drops the other.
+        self.assertIn('value="pump"', html)
+        self.assertIn('name="drafts"', html)
+        self.assertIn('name="sort"', html)
+        self.assertIn('name="dir"', html)
+
+    def test_draft_filter_keeps_the_search_term(self):
+        self._make(1, umdns_term='Ventilator', is_draft=True)
+        self._make(2, umdns_term='Infusion Pump', is_draft=True)
+
+        html = self.client.get(
+            reverse('spec_list'),
+            {'q': 'Ventilator', 'drafts': 'true'}).content.decode()
+        self.assertIn('Ventilator', html)
+        self.assertNotIn('Infusion Pump', html)
+
+    def test_sorting_orders_both_ways(self):
+        for n in (3, 1, 2):
+            self._make(n)
+
+        def terms(params):
+            html = self.client.get(reverse('spec_list'), params).content.decode()
+            return re.findall(r'Term (\d{3})', html)
+
+        self.assertEqual(terms({'sort': 'umdns_term', 'dir': 'asc'}),
+                         ['001', '002', '003'])
+        self.assertEqual(terms({'sort': 'umdns_term', 'dir': 'desc'}),
+                         ['003', '002', '001'])
+
+    def test_unknown_sort_parameters_fall_back(self):
+        self._make(1)
+        response = self.client.get(
+            reverse('spec_list'),
+            {'sort': 'umdns_term); DROP TABLE', 'dir': 'sideways'})
+        self.assertEqual(response.status_code, 200)
+
+    def test_paging_splits_records_without_repeating_any(self):
+        for n in range(1, 31):
+            self._make(n)
+
+        first = self.client.get(reverse('spec_list')).content.decode()
+        second = self.client.get(reverse('spec_list'), {'page': '2'}).content.decode()
+
+        page_one = re.findall(r'Term (\d{3})', first)
+        page_two = re.findall(r'Term (\d{3})', second)
+
+        self.assertEqual(len(page_one), 25)
+        self.assertEqual(len(page_two), 5)
+        self.assertEqual(set(page_one) & set(page_two), set())
+        self.assertEqual(len(set(page_one) | set(page_two)), 30)
+
+    def test_out_of_range_page_still_renders(self):
+        self._make(1)
+        for page in ('999', 'not-a-number'):
+            response = self.client.get(reverse('spec_list'), {'page': page})
+            self.assertEqual(response.status_code, 200)
+
+
+class HiddenRequiredFieldTests(TestCase):
+    """
+    A required control inside a collapsed block blocks submission with a
+    console-only error, so the Submit button looks dead. The form ships the
+    script that strips `required` while a block is hidden; this guards the
+    markup contract that script relies on.
+    """
+
+    def test_optional_blocks_are_addressable_by_convention(self):
+        html = self.client.get(reverse('spec_form_page1')).content.decode()
+        ids = set(re.findall(r'id="([\w-]+)"', html))
+
+        toggles = {i for i in ids if i.endswith('Toggle')}
+        # comparisonToggle opens the comparison panel, it has no block.
+        toggles.discard('comparisonToggle')
+
+        for toggle in toggles:
+            block = toggle[:-len('Toggle')] + 'Block'
+            self.assertIn(block, ids,
+                          f'{toggle} has no matching {block}; the visibility '
+                          f'script pairs them by name')
+
+    def test_optional_blocks_stay_hidden_by_default(self):
+        html = self.client.get(reverse('spec_form_page1')).content.decode()
+        self.assertIn('optional-field', html)
+        self.assertIn('optional-section', html)

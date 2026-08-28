@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static spec_filters %}
 {% load spec_filters %}
 
 {% block title %}Specification #{{ spec.umdns_number }} · Technical Specifications{% endblock %}
@@ -526,12 +526,22 @@
 <!-- Include Comparison Panel (View Mode) -->
 {% include 'partials/comparison_panel.html' with panel_mode='view' %}
 
-<!-- Pass existing comparison data to JavaScript -->
+<!-- Saved comparison data as JSON. json_script escapes it properly. -->
+{{ spec.comparison_table_data|json_script:"data-comparison" }}
+
 <script>
-  {% if spec.comparison_table_data %}
-    window.existingComparisonData = {{ spec.comparison_table_data|safe }};
-  {% endif %}
+  (function () {
+    'use strict';
+    const el = document.getElementById('data-comparison');
+    if (!el) return;
+    try {
+      const value = JSON.parse(el.textContent);
+      if (value !== null) window.existingComparisonData = value;
+    } catch (err) {
+      /* leave the panel empty rather than breaking the page */
+    }
+  })();
 </script>
 
-<script src="{% static 'js/comparison_panel.js' %}"></script>
+<script src="{% static_v 'js/comparison_panel.js' %}"></script>
 {% endblock %}

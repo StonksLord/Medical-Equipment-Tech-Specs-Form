@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="TS">
+  <rect width="32" height="32" fill="#e8e6e0"/>
+  <rect x="1.5" y="1.5" width="29" height="29" fill="none" stroke="#23241f" stroke-width="2"/>
+  <text x="16" y="22.5" text-anchor="middle"
+        font-family="ui-monospace, Consolas, monospace" font-size="15" font-weight="700"
+        fill="#1f5347">TS</text>
+</svg>

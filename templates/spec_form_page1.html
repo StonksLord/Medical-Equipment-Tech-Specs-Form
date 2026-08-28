@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static spec_filters %}
 
 {% block title %}{% if spec %}Edit{% else %}New{% endif %} Specification · Technical Specifications{% endblock %}
 
@@ -25,11 +25,30 @@
   Technical Data Sheet, etc., and each reference shall be highlighted and/or labelled.
 </p>
 
+<nav class="section-nav" aria-label="Form sections">
+  <p class="kicker section-nav__head">Sections</p>
+  <ol class="section-nav__list">
+    <li><a class="section-nav__link" href="#section-general-information"><span class="section-nav__num">01</span> General Information</a></li>
+    <li><a class="section-nav__link" href="#section-device-information"><span class="section-nav__num">02</span> Device Information</a></li>
+    <li><a class="section-nav__link" href="#section-clinical-applications"><span class="section-nav__num">03</span> Clinical Applications / Procedures</a></li>
+    <li><a class="section-nav__link" href="#section-components"><span class="section-nav__num">04</span> Components &amp; Specifications</a></li>
+    <li><a class="section-nav__link" href="#section-accessories"><span class="section-nav__num">05</span> Accessories Required</a></li>
+    <li><a class="section-nav__link" href="#section-consumables"><span class="section-nav__num">06</span> Start-Up Consumables</a></li>
+    <li><a class="section-nav__link" href="#section-physical-attributes"><span class="section-nav__num">07</span> Device Physical Attributes</a></li>
+    <li><a class="section-nav__link" href="#section-electrical"><span class="section-nav__num">08</span> Medical Equipment Electrical Requirements</a></li>
+    <li><a class="section-nav__link" href="#section-it-requirements"><span class="section-nav__num">09</span> IT Requirements</a></li>
+    <li><a class="section-nav__link" href="#section-ai-capabilities"><span class="section-nav__num">10</span> Artificial Intelligence (AI) Capabilities</a></li>
+    <li><a class="section-nav__link" href="#section-medical-gases"><span class="section-nav__num">11</span> Medical Gases Outlet</a></li>
+    <li><a class="section-nav__link" href="#section-room-requirements"><span class="section-nav__num">12</span> Room Requirements</a></li>
+    <li><a class="section-nav__link" href="#section-delivery-installation"><span class="section-nav__num">13</span> Delivery, Installation &amp; Acceptance</a></li>
+  </ol>
+</nav>
+
 <form method="post" enctype="multipart/form-data">
   {% csrf_token %}
 
   <!-- General Information Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-general-information" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">01</span> General Information</h2>
 
     <div class="f-grid mb-4">
@@ -71,7 +90,7 @@
   </section>
 
   <!-- Device Information Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-device-information" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">02</span> Device Information</h2>
 
     <div class="f-grid">
@@ -102,7 +121,7 @@
   </section>
 
   <!-- Clinical Applications/Procedures Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-clinical-applications" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">03</span> Clinical Applications / Procedures</h2>
 
     <div id="clinicalFieldsContainer"></div>
@@ -116,7 +135,7 @@
   </section>
 
   <!-- Components & Specifications Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-components" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">04</span> Components &amp; Specifications</h2>
 
     <div id="componentsContainer"></div>
@@ -129,7 +148,7 @@
   </section>
 
   <!-- Accessories Required Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-accessories" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">05</span> Accessories Required</h2>
 
     <div id="accessoriesFieldsContainer"></div>
@@ -143,7 +162,7 @@
   </section>
 
   <!-- Start-Up Consumables Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-consumables" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">06</span> Start-Up Consumables</h2>
 
     <div id="startupFieldsContainer"></div>
@@ -157,7 +176,7 @@
   </section>
 
   <!-- Device Physical Attributes Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-physical-attributes" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">07</span> Device Physical Attributes</h2>
 
     <div class="f-grid">
@@ -167,7 +186,7 @@
   </section>
 
   <!-- Medical Equipment Electrical Requirements Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-electrical" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">08</span> Medical Equipment Electrical Requirements</h2>
 
     <div class="f-field">
@@ -293,7 +312,7 @@
   </section>
 
   <!-- IT Requirements Section (Optional) -->
-  <section class="form-section">
+  <section class="form-section" id="section-it-requirements" tabindex="-1">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
       <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">09</span> IT Requirements</h2>
       <div class="toggle toggle--inline">
@@ -355,7 +374,7 @@
   </section>
 
   <!-- AI Capabilities Section (Optional) -->
-  <section class="form-section">
+  <section class="form-section" id="section-ai-capabilities" tabindex="-1">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
       <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">10</span> Artificial Intelligence (AI) Capabilities</h2>
       <div class="toggle toggle--inline">
@@ -381,7 +400,7 @@
   </section>
 
   <!-- Medical Gases Outlet Section (Optional) -->
-  <section class="form-section">
+  <section class="form-section" id="section-medical-gases" tabindex="-1">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
       <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">11</span> Medical Gases Outlet</h2>
       <div class="toggle toggle--inline">
@@ -404,7 +423,7 @@
   </section>
 
   <!-- Room Requirements Section (Optional) -->
-  <section class="form-section">
+  <section class="form-section" id="section-room-requirements" tabindex="-1">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
       <h2 class="section-title mb-0 grow border-none pb-0"><span class="section-title__index">12</span> Room Requirements</h2>
       <div class="toggle toggle--inline">
@@ -481,7 +500,7 @@
   </section>
 
   <!-- Delivery, Installation and Acceptance Section -->
-  <section class="form-section">
+  <section class="form-section" id="section-delivery-installation" tabindex="-1">
     <h2 class="section-title"><span class="section-title__index">13</span> Delivery, Installation &amp; Acceptance</h2>
 
     <!-- Installation/Site Requirements: the default runs to several lines, so it is written out here -->
@@ -604,38 +623,46 @@ e. Risk Assessment for installation, operating and servicing of equipment (This 
 <!-- Include Comparison Panel (Edit Mode) -->
 {% include 'partials/comparison_panel.html' with panel_mode='edit' %}
 
-<!-- Pass existing comparison data to JavaScript -->
+<!-- Saved dynamic-section data, serialised as JSON for the scripts below.
+     json_script escapes the payload properly; never interpolate a JSONField
+     straight into a script block, that emits Python repr (None/True) and
+     breaks the whole block. -->
+{% if spec %}
+  {{ spec.comparison_table_data|json_script:"data-comparison" }}
+  {{ spec.components|json_script:"data-components" }}
+  {{ spec.custom_fields|json_script:"data-custom-fields" }}
+  {{ spec.clinical_applications|json_script:"data-clinical-fields" }}
+  {{ spec.accessories_required|json_script:"data-accessories-fields" }}
+  {{ spec.startup_consumables|json_script:"data-startup-fields" }}
+  {{ spec.medical_gases|json_script:"data-medical-gases" }}
+{% endif %}
+
 <script>
-  {% if spec.comparison_table_data %}
-    window.existingComparisonData = {{ spec.comparison_table_data|safe }};
-  {% endif %}
+  (function () {
+    'use strict';
 
-  {% if spec.components %}
-    window.existingComponents = {{ spec.components|safe }};
-  {% endif %}
+    function readJson(id) {
+      const el = document.getElementById(id);
+      if (!el) return undefined;
+      try {
+        const value = JSON.parse(el.textContent);
+        return value === null ? undefined : value;
+      } catch (err) {
+        return undefined;
+      }
+    }
 
-  {% if spec.custom_fields %}
-    window.existingCustomFields = {{ spec.custom_fields|safe }};
-  {% endif %}
-
-  {% if spec.clinical_applications %}
-    window.existingClinicalFields = {{ spec.clinical_applications|safe }};
-  {% endif %}
-
-  {% if spec.accessories_required %}
-    window.existingAccessoriesFields = {{ spec.accessories_required|safe }};
-  {% endif %}
-
-  {% if spec.startup_consumables %}
-    window.existingStartupFields = {{ spec.startup_consumables|safe }};
-  {% endif %}
-
-  {% if spec.medical_gases %}
-    window.existingMedicalGases = {{ spec.medical_gases|safe }};
-  {% endif %}
+    window.existingComparisonData = readJson('data-comparison');
+    window.existingComponents = readJson('data-components');
+    window.existingCustomFields = readJson('data-custom-fields');
+    window.existingClinicalFields = readJson('data-clinical-fields');
+    window.existingAccessoriesFields = readJson('data-accessories-fields');
+    window.existingStartupFields = readJson('data-startup-fields');
+    window.existingMedicalGases = readJson('data-medical-gases');
+  })();
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-<script src="{% static 'js/spec_form.js' %}"></script>
-<script src="{% static 'js/comparison_panel.js' %}"></script>
+<script src="{% static_v 'js/vendor/sortable.min.js' %}"></script>
+<script src="{% static_v 'js/spec_form.js' %}"></script>
+<script src="{% static_v 'js/comparison_panel.js' %}"></script>
 {% endblock %}

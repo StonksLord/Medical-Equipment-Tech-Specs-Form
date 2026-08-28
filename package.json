@@ -1,7 +1,7 @@
 {
   "name": "medical-equipement-tech-specs-form",
   "version": "1.0.0",
-  "description": "Django app for managing medical device technical specifications. This package.json exists only to build the Tailwind CSS bundle.",
+  "description": "Django app for managing medical device technical specifications. This package.json builds the Tailwind CSS bundle and pins the vendored SortableJS copy.",
   "scripts": {
     "build:css": "tailwindcss -i ./static/css/src/app.css -o ./static/css/app.css --minify",
     "watch:css": "tailwindcss -i ./static/css/src/app.css -o ./static/css/app.css --watch"
@@ -20,5 +20,8 @@
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",
     "tailwindcss": "^4.3.3"
+  },
+  "dependencies": {
+    "sortablejs": "1.15.6"
   }
 }

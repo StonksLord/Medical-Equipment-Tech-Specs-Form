@@ -1,0 +1,28 @@
+{% comment %}
+One sortable column header.
+
+Params:
+  label       visible header text
+  key         sort key understood by spec_list (SPEC_SORT_FIELDS)
+  sort        the column currently sorted on
+  direction   'asc' or 'desc'
+  base_query  current filters as a query string, without sort/dir/page
+  th_class    optional extra class on the cell
+{% endcomment %}
+{% if sort == key %}
+<th scope="col" class="{{ th_class }}" aria-sort="{% if direction == 'asc' %}ascending{% else %}descending{% endif %}">
+  <a class="sort-link sort-link--active"
+     href="?{% if base_query %}{{ base_query }}&amp;{% endif %}sort={{ key }}&amp;dir={% if direction == 'asc' %}desc{% else %}asc{% endif %}">
+    {{ label }}
+    <span class="sort-link__dir" aria-hidden="true">{% if direction == 'asc' %}asc{% else %}desc{% endif %}</span>
+    <span class="sr-only">, sorted {% if direction == 'asc' %}ascending{% else %}descending{% endif %}, activate to reverse</span>
+  </a>
+</th>
+{% else %}
+<th scope="col" class="{{ th_class }}">
+  <a class="sort-link"
+     href="?{% if base_query %}{{ base_query }}&amp;{% endif %}sort={{ key }}&amp;dir=asc">
+    {{ label }}<span class="sr-only">, activate to sort ascending</span>
+  </a>
+</th>
+{% endif %}

@@ -2,6 +2,7 @@
 
 @source "../../../templates";
 @source "../../../static/js";
+@source not "../../../static/js/vendor";
 
 /* ==========================================================================
    DESIGN TOKENS
@@ -106,6 +107,49 @@
   /* Native controls follow the palette instead of the OS blue */
   input[type="checkbox"] {
     accent-color: var(--color-accent);
+  }
+
+  /* Visible only to assistive technology. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* First tab stop on every page. Sits off-screen until focused. */
+  .skip-link {
+    position: absolute;
+    left: 0;
+    top: -3rem;
+    z-index: 1200;
+    background: var(--color-accent);
+    color: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.5rem 0.875rem;
+  }
+
+  .skip-link:focus {
+    top: 0;
+    color: var(--color-surface);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  /* Page behind an open dialog must not scroll. */
+  body.has-modal {
+    overflow: hidden;
   }
 }
 
@@ -715,6 +759,126 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Sortable column headers. The direction reads as a word, not a glyph. */
+  .sort-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    color: inherit;
+    text-decoration: none;
+    font: inherit;
+  }
+
+  .sort-link:hover {
+    color: var(--color-ink);
+  }
+
+  .sort-link--active {
+    color: var(--color-ink);
+  }
+
+  .sort-link__dir {
+    font-size: 0.625rem;
+    color: var(--color-accent);
+    border: 1px solid var(--color-line-strong);
+    padding: 0 0.25rem;
+  }
+
+  /* --- Section index ---------------------------------------------------- */
+  /* Wayfinding for the long form. Numbers match the section headings. */
+
+  .section-nav {
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    padding: 1rem 1.25rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .section-nav__head {
+    margin-bottom: 0.75rem;
+  }
+
+  .section-nav__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.375rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .section-nav__link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    font-size: 0.8125rem;
+    padding-block: 0.125rem;
+  }
+
+  .section-nav__link:hover {
+    color: var(--color-accent);
+  }
+
+  .section-nav__num {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    color: var(--color-muted);
+    border: 1px solid var(--color-line);
+    padding: 0 0.25rem;
+    flex: none;
+  }
+
+  @media (max-width: 1023px) {
+    .section-nav__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .section-nav__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Anchor jumps should not land flush against the viewport edge. */
+  .form-section,
+  .detail-section {
+    scroll-margin-top: 1.5rem;
+  }
+
+  .form-section:focus {
+    outline: none;
+  }
+
+  /* --- Pager ------------------------------------------------------------ */
+
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .pager__status {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .btn.is-disabled {
+    color: var(--color-muted);
+    border-color: var(--color-line);
+    background: var(--color-surface-sunk);
+    pointer-events: none;
+  }
+
   /* --- Detail (read-only) view ----------------------------------------- */
 
   .detail-row {
@@ -1232,5 +1396,78 @@
     #resizeHandle {
       display: none;
     }
+  }
+}
+
+/* ==========================================================================
+   PRINT
+   The detail view is a tender document, so it has to come out of a printer
+   cleanly: no chrome, no interactive furniture, sections kept whole.
+   ========================================================================== */
+
+@media print {
+  .app-bar,
+  .page-actions,
+  .skip-link,
+  .section-nav,
+  .modal,
+  .toast,
+  .notice__close,
+  #comparisonPanel,
+  #comparisonToggle,
+  #resizeHandle,
+  .pager,
+  footer {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10pt;
+  }
+
+  .shell {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .panel,
+  .detail-section,
+  .form-section {
+    border-color: #999;
+    background: transparent;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .section-title,
+  .subsection-title {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .detail-row {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .priority-badge,
+  .badge {
+    border: 1px solid #666;
+    background: transparent;
+    color: #000;
+  }
+
+  /* Spell out link targets, since a printed page cannot be clicked. */
+  .detail-value a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #444;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
   }
 }

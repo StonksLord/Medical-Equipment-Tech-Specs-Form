@@ -8,12 +8,16 @@ from django.http import JsonResponse, HttpResponse
 from django.db.models import Q
 from django.utils import timezone
 from django.contrib import messages
+from django.core.paginator import Paginator
+import logging
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
 
 from .models import Specification
 import json
+
+logger = logging.getLogger(__name__)
 
 
 def spec_form_page1(request, spec_id=None):
@@ -49,7 +53,7 @@ def spec_form_page1(request, spec_id=None):
                 
         except json.JSONDecodeError as e:
             messages.error(request, f'Error parsing field data: {str(e)}')
-            print(f"JSON Parse Error: {str(e)}")
+            logger.warning('Could not parse posted field data: %s', e)
             return redirect('spec_form_page1')
         
         # Create or update specification
@@ -738,9 +742,6 @@ def spec_form_page1(request, spec_id=None):
             if field not in field_priorities:
                 field_priorities[field] = 'not_specified'
 
-        # Log what was extracted
-        print(f"Field priorities extracted: {len(field_priorities)} fields")
-
         spec.field_priorities = field_priorities
         
         # Set JSON fields (parsed earlier) - THIS IS THE KEY FIX!
@@ -808,7 +809,7 @@ def spec_form_page1_edit(request, spec_id):
             
         except json.JSONDecodeError as e:
             messages.error(request, f'Error parsing field data: {str(e)}')
-            print(f"JSON Parse Error: {str(e)}")
+            logger.warning('Could not parse posted field data: %s', e)
             return redirect('spec_form_page1_edit', spec_id=spec.pk)
         
         new_umdns = safe_int(request.POST.get("umdns_number"))
@@ -1161,9 +1162,6 @@ def spec_form_page1_edit(request, spec_id):
             if field not in field_priorities:
                 field_priorities[field] = 'not_specified'
 
-        # Log what was extracted
-        print(f"Field priorities extracted: {len(field_priorities)} fields")
-
         spec.field_priorities = field_priorities
         spec.is_draft = is_draft
         
@@ -1183,19 +1181,39 @@ def spec_form_page1_edit(request, spec_id):
     return render(request, "spec_form_page1.html", {"spec": spec})
 
 
+# Column keys the register may be sorted by, mapped to their ORM ordering.
+# Anything not in here is ignored, so a hand-edited query string cannot inject
+# an ordering expression.
+SPEC_SORT_FIELDS = {
+    'umdns_number': 'umdns_number',
+    'umdns_term': 'umdns_term',
+    'status': 'is_draft',
+    'created': 'created_at',
+}
+SPEC_SORT_DEFAULT = 'created'
+SPEC_PAGE_SIZE = 25
+
+
 def spec_list(request):
-    """Display list of all specifications with search and filter capabilities."""
+    """Display list of all specifications with search, filter, sort and paging."""
     # Get query parameters
     query = request.GET.get('q', '').strip()
     show_drafts = request.GET.get('drafts', '').lower() == 'true'
-    
+    sort = request.GET.get('sort', SPEC_SORT_DEFAULT)
+    direction = request.GET.get('dir', 'desc')
+
+    if sort not in SPEC_SORT_FIELDS:
+        sort = SPEC_SORT_DEFAULT
+    if direction not in ('asc', 'desc'):
+        direction = 'desc'
+
     # Start with all specs
     specs = Specification.objects.all()
-    
+
     # Filter by draft status if requested
     if show_drafts:
         specs = specs.filter(is_draft=True)
-    
+
     # Filter by search query
     if query:
         specs = specs.filter(
@@ -1205,16 +1223,35 @@ def spec_list(request):
             Q(brand__icontains=query) |
             Q(model_name__icontains=query)
         )
-    
-    # Order by most recent first
-    specs = specs.order_by('-created_at')
-    
+
+    # Apply the chosen ordering, newest first by default. pk is a stable
+    # tie-breaker so paging cannot show the same record on two pages.
+    order = SPEC_SORT_FIELDS[sort]
+    if direction == 'desc':
+        order = '-' + order
+    specs = specs.order_by(order, '-pk')
+
+    total_count = specs.count()
+    page = Paginator(specs, SPEC_PAGE_SIZE).get_page(request.GET.get('page'))
+
+    # Query string carrying the current filters, for links that change only
+    # one parameter (sort headers, page links).
+    base_params = request.GET.copy()
+    for key in ('page', 'sort', 'dir'):
+        base_params.pop(key, None)
+
     context = {
-        'specs': specs,
+        'specs': page.object_list,
+        'page_obj': page,
+        'paginator': page.paginator,
+        'total_count': total_count,
         'query': query,
-        'show_drafts': show_drafts
+        'show_drafts': show_drafts,
+        'sort': sort,
+        'direction': direction,
+        'base_query': base_params.urlencode(),
     }
-    
+
     return render(request, 'spec_list.html', context)
 
 
